@@ -9,13 +9,15 @@ import com.oalgocraft.mind.api.MindEvent;
 import com.oalgocraft.mind.api.RpcHandler;
 import com.oalgocraft.mind.bridge.EventBusStream;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Deque;
-import java.util.EnumMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -35,10 +37,18 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -50,19 +60,24 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -81,23 +96,32 @@ import org.slf4j.LoggerFactory;
  * <p>Ticks on {@link ClientTickEvent.Post} and applies minimal, priority-ordered overrides via
  * {@link MovementInputUpdateEvent} only while an emergency reflex is actively engaged:
  * <ol>
- *   <li><b>Fall Save / MLG:</b> survival water bucket, slime, hay bale, cobweb, powder snow, or
- *       flight rescue when {@code fallDistance > mlgFallDistance} and ground approaches.</li>
- *   <li><b>Lava / Fire Emergency:</b> places water bucket at feet (outside the Nether) and steers
- *       toward nearest water or dry solid block.</li>
- *   <li><b>Drowning Rescue:</b> holds jump and aims upward when {@code airSupply < airThreshold}.</li>
+ *   <li><b>Fall Save / MLG / Elytra / Feather Fall:</b> velocity-aware {@code <1 tick} fall save
+ *       accounting for Feather Falling &amp; Protection EPF, Slow Falling, landing block mitigation,
+ *       Elytra glide deployment, flight rescue, pre-armed MLG water/slime/hay/cobweb/powder snow,
+ *       and Slow Falling potions.</li>
+ *   <li><b>Suffocation Recovery:</b> instant crouch-escape, adjacent step-out, or fastest-tool
+ *       head-block emergency excavation when trapped inside solid/falling blocks.</li>
+ *   <li><b>Lava / Fire Emergency:</b> Fire Resistance awareness, water bucket extinguish (outside
+ *       the Nether), instant splash/drinkable Fire Resistance potion, and zero-alloc escape
+ *       steering toward nearest water or dry solid bank.</li>
+ *   <li><b>Drowning Rescue:</b> Water Breathing / Conduit Power awareness, upward surfacing,
+ *       open water column / air pocket search, Water Breathing potion fallback, and sealed-ceiling
+ *       emergency breakout.</li>
  *   <li><b>Creeper / Hostile / Projectile Reflex:</b> reacts to {@code AudioSenseEngine} DANGER
- *       alerts and {@code EntityRadar} / world threats with shield blocking and low-HP retreat.</li>
- *   <li><b>Auto-Armor &amp; Offhand:</b> equips strictly higher-protection armor and keeps Totem of
- *       Undying or Shield in offhand during danger.</li>
- *   <li><b>Auto-Eat / Auto-Drink:</b> eats highest-scoring edible food when hungry or healing,
- *       with soft-reflection Tough As Nails thirst support.</li>
+ *       alerts and world threats with shield blocking and low-HP retreat.</li>
+ *   <li><b>Auto-Armor &amp; Clean Shield/Totem Offhand:</b> {@code <1 tick} urgent Totem/Shield
+ *       switching without oscillation, conserving Totems on minor scrapes, plus strict-upgrade
+ *       auto-armor.</li>
+ *   <li><b>Smart Food / Potion / Drink Priority:</b> emergency Healing/Regen/Milk potions,
+ *       conservation-aware food scoring (never wasting Golden Apples on minor scrapes), and
+ *       soft-reflection Tough As Nails thirst support.</li>
  *   <li><b>Auto-Torch:</b> optional toggle placing torches when {@code blockLight == 0}.</li>
  * </ol>
  *
- * <p>Pure policy helpers ({@link #shouldEat}, {@link #shouldWaterMlg}, {@link #chooseBestFoodScore},
- * {@link #computeArmorScore}, etc.) have zero Minecraft dependencies and can be tested directly
- * with JUnit 5 without booting Minecraft.
+ * <p>Pure policy helpers and the zero-GC {@link #evaluateReflexes(ReflexInput, ReflexDecision)}
+ * kernel have zero Minecraft runtime dependencies and can be tested directly with JUnit 5 without
+ * booting Minecraft.
  */
 public final class SurvivalReflexEngine {
     private static final Logger LOG = LoggerFactory.getLogger("oalgomind.survival");
@@ -120,6 +144,7 @@ public final class SurvivalReflexEngine {
     public static final int INVENTORY_OFFHAND_MENU_SLOT = 45;
 
     private static final int ARMOR_CHECK_INTERVAL_TICKS = 15;
+    private static final int OFFHAND_SWAP_COOLDOWN_TICKS = 6;
     private static final int RECENT_ACTIONS_LIMIT = 40;
     private static final long AUDIO_DANGER_TTL_MS = 2000L;
     private static final double AUDIO_DANGER_MAX_DIST = 12.0;
@@ -127,15 +152,35 @@ public final class SurvivalReflexEngine {
     private static final int MAX_EAT_DURATION_TICKS = 52;
     private static final int WATER_PICKUP_DELAY_TICKS = 10;
     private static final int WATER_PICKUP_MAX_WAIT_TICKS = 100;
+    private static final int MAX_REGISTRY_CACHE_ENTRIES = 16_384;
 
-    private static final Set<String> HARMFUL_FOOD_IDS = Set.of(
-            "minecraft:rotten_flesh",
-            "minecraft:poisonous_potato",
-            "minecraft:spider_eye",
-            "minecraft:pufferfish",
-            "minecraft:suspicious_stew",
-            "minecraft:chorus_fruit"
-    );
+    // Compact primitive throttle slot IDs (zero-alloc throttle check prior to JSON/string work)
+    private static final int THROTTLE_FALL_FLIGHT = 0;
+    private static final int THROTTLE_FALL_ELYTRA = 1;
+    private static final int THROTTLE_FALL_MLG = 2;
+    private static final int THROTTLE_SUFFOCATION = 3;
+    private static final int THROTTLE_LAVA_WATER = 4;
+    private static final int THROTTLE_LAVA_EVAC = 5;
+    private static final int THROTTLE_LAVA_POTION = 6;
+    private static final int THROTTLE_DROWNING = 7;
+    private static final int THROTTLE_COMBAT_RETREAT = 8;
+    private static final int THROTTLE_COMBAT_SHIELD = 9;
+    private static final int THROTTLE_STARVING = 10;
+    private static final int THROTTLE_POTION_HEAL = 11;
+    private static final int THROTTLE_SLOTS = 12;
+
+    // Fixed cardinal offsets for zero-alloc neighbor probing
+    private static final int[] CARDINAL_DX = {1, -1, 0, 0};
+    private static final int[] CARDINAL_DZ = {0, 0, 1, -1};
+    private static final EquipmentSlot[] ARMOR_SLOTS = {
+            EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
+    };
+    private static final int[] ARMOR_MENU_SLOTS = {
+            INVENTORY_ARMOR_MENU_SLOT_HEAD,
+            INVENTORY_ARMOR_MENU_SLOT_CHEST,
+            INVENTORY_ARMOR_MENU_SLOT_LEGS,
+            INVENTORY_ARMOR_MENU_SLOT_FEET
+    };
 
     private static final List<String> MLG_PRIORITY_IDS = List.of(
             "minecraft:water_bucket",
@@ -145,17 +190,55 @@ public final class SurvivalReflexEngine {
             "minecraft:powder_snow_bucket"
     );
 
-    private static final Field MOVE_VECTOR_FIELD = resolveMoveVectorField();
+    // Pre-allocated immutable singleton reflex name lists (0 alloc in steady-state active ticks)
+    private static final Map<String, List<String>> SINGLETON_REFLEX_LISTS = Map.ofEntries(
+            Map.entry("fall_flight_rescue", List.of("fall_flight_rescue")),
+            Map.entry("fall_elytra_save", List.of("fall_elytra_save")),
+            Map.entry("fall_save_mlg", List.of("fall_save_mlg")),
+            Map.entry("fall_pre_arm_mlg", List.of("fall_pre_arm_mlg")),
+            Map.entry("suffocation_recovery", List.of("suffocation_recovery")),
+            Map.entry("lava_emergency", List.of("lava_emergency")),
+            Map.entry("fire_emergency", List.of("fire_emergency")),
+            Map.entry("drowning_rescue", List.of("drowning_rescue")),
+            Map.entry("creeper_retreat", List.of("creeper_retreat")),
+            Map.entry("audio_danger_reflex", List.of("audio_danger_reflex")),
+            Map.entry("low_hp_retreat", List.of("low_hp_retreat")),
+            Map.entry("projectile_block", List.of("projectile_block")),
+            Map.entry("creeper_reflex", List.of("creeper_reflex")),
+            Map.entry("shield_block", List.of("shield_block")),
+            Map.entry("auto_eat", List.of("auto_eat")),
+            Map.entry("auto_drink", List.of("auto_drink")),
+            Map.entry("emergency_potion", List.of("emergency_potion")),
+            Map.entry("auto_torch", List.of("auto_torch"))
+    );
 
-    // Tough As Nails soft-reflection handles (zero compile-time dependency)
+    // Immutable registry metadata caches (bounded, zero per-tick Identifier.toString / lowercase allocs)
+    private static final ConcurrentHashMap<Item, ItemMeta> ITEM_META_CACHE = new ConcurrentHashMap<>(256);
+    private static final ConcurrentHashMap<EntityType<?>, String> ENTITY_TYPE_ID_CACHE = new ConcurrentHashMap<>(128);
+    private static final ConcurrentHashMap<Block, Boolean> BLOCK_FIRE_CACHE = new ConcurrentHashMap<>(128);
+    private static final ConcurrentHashMap<Block, Double> LANDING_MITIGATION_CACHE = new ConcurrentHashMap<>(128);
+    private static final ConcurrentHashMap<Potion, PotionRole> POTION_ROLE_CACHE = new ConcurrentHashMap<>(64);
+    private static final ConcurrentHashMap<Holder<Enchantment>, Integer> ENCHANT_CLASS_CACHE = new ConcurrentHashMap<>(64);
+
+    // Enchantment classification flags packed into a small int
+    private static final int ENCH_PROTECTION = 1;
+    private static final int ENCH_SPECIAL_PROT = 2;
+    private static final int ENCH_FEATHER_FALLING = 4;
+    private static final int ENCH_BINDING_CURSE = 8;
+
+    private static final MethodHandle MOVE_VECTOR_SETTER = resolveMoveVectorSetter();
+
+    // Tough As Nails soft-reflection MethodHandles (zero compile-time dependency, zero varargs alloc)
     private static volatile boolean tanProbed = false;
-    private static volatile Method tanGetThirstMethod = null;
-    private static volatile Method tanThirstValueMethod = null;
-    private static volatile Method tanMaxThirstMethod = null;
+    private static volatile MethodHandle tanGetThirstHandle = null;
+    private static volatile MethodHandle tanThirstValueIntHandle = null;
+    private static volatile MethodHandle tanThirstValueObjHandle = null;
+    private static volatile MethodHandle tanMaxThirstIntHandle = null;
+    private static volatile MethodHandle tanMaxThirstObjHandle = null;
 
-    // OalgoCraft AgeLock soft-reflection handles (zero compile-time dependency)
+    // OalgoCraft AgeLock soft-reflection MethodHandle (zero compile-time dependency, zero varargs alloc)
     private static volatile boolean ageLockProbed = false;
-    private static volatile Method ageLockIsLockedMethod = null;
+    private static volatile MethodHandle ageLockIsLockedHandle = null;
 
     // Lifecycle & subscriptions
     private final Object subLock = new Object();
@@ -181,9 +264,12 @@ public final class SurvivalReflexEngine {
     private volatile float totemHpThreshold = DEFAULT_TOTEM_HP_THRESHOLD;
     private volatile boolean lavaFireRescue = true;
     private volatile boolean fallSaveMlg = true;
+    private volatile boolean elytraSave = true;
     private volatile double mlgFallDistance = DEFAULT_MLG_FALL_DISTANCE;
+    private volatile boolean suffocationRescue = true;
     private volatile boolean drowningRescue = true;
     private volatile int airThreshold = DEFAULT_AIR_THRESHOLD;
+    private volatile boolean potionReflex = true;
     private volatile boolean combatReflex = true;
     private volatile float retreatHpThreshold = DEFAULT_RETREAT_HP_THRESHOLD;
     private volatile double shieldThreatDistance = DEFAULT_SHIELD_THREAT_DISTANCE;
@@ -195,9 +281,22 @@ public final class SurvivalReflexEngine {
     private volatile AudioDangerSignal lastAudioDanger = null;
     private final Map<String, AtomicLong> reflexCounts = new ConcurrentHashMap<>();
     private final Map<String, Long> lastEventTick = new ConcurrentHashMap<>();
+    private final long[] fastThrottleTicks = new long[THROTTLE_SLOTS];
     private final Deque<JsonObject> recentActions = new ArrayDeque<>(RECENT_ACTIONS_LIMIT);
     private volatile List<String> activeReflexNames = List.of();
     private volatile ThreatInfo lastThreat = null;
+
+    // Zero-GC client-thread scratch buffers (never allocated per tick)
+    private final String[] activeBuf = new String[16];
+    private int activeCount = 0;
+    private final BlockPos.MutableBlockPos scratchPos1 = new BlockPos.MutableBlockPos();
+    private final BlockPos.MutableBlockPos scratchPos2 = new BlockPos.MutableBlockPos();
+    private final BlockPos.MutableBlockPos scratchPos3 = new BlockPos.MutableBlockPos();
+    private final BlockPos.MutableBlockPos scratchTargetPos = new BlockPos.MutableBlockPos();
+    private final BlockPos.MutableBlockPos scratchGroundPos = new BlockPos.MutableBlockPos();
+    private double lastProbedGroundDist = -1.0;
+    private double lastProbedLandingMitigation = 1.0;
+    private boolean lastProbedGroundValid = false;
 
     // Active reflex control flags
     private boolean movementOverrideActive = false;
@@ -209,7 +308,7 @@ public final class SurvivalReflexEngine {
     private boolean ovSneak = false;
     private boolean ovSprint = false;
 
-    // Eating / drinking state
+    // Eating / drinking / potion state
     private boolean isEating = false;
     private boolean eatingDrink = false;
     private boolean weHoldKeyUse = false;
@@ -223,23 +322,30 @@ public final class SurvivalReflexEngine {
     private boolean forceEatRequested = false;
     private boolean forceDrinkRequested = false;
 
-    // Shield state
+    // Shield & offhand state
     private boolean shieldBlocking = false;
     private int shieldHoldTicks = 0;
+    private int offhandSwapCooldown = 0;
 
     // Armor & torch timers
     private int armorCheckCooldown = 0;
     private int torchCooldownRemaining = 0;
 
-    // Water rescue / MLG tracking
+    // Water/powder-snow rescue, MLG, Elytra & suffocation tracking
     private BlockPos placedWaterPos = null;
+    private boolean placedRescueIsPowderSnow = false;
     private int placedWaterTicks = 0;
     private int placedWaterRestoreSlot = -1;
     private boolean mlgTriggeredInAir = false;
     private boolean drowningActive = false;
     private boolean flightRescueActive = false;
+    private boolean elytraRescueActive = false;
+    private BlockPos suffocationDigPos = null;
+    private int suffocationRestoreSlot = -1;
+    private BlockPos drowningDigPos = null;
 
     public SurvivalReflexEngine() {
+        Arrays.fill(fastThrottleTicks, Long.MIN_VALUE / 4L);
     }
 
     /**
@@ -329,6 +435,14 @@ public final class SurvivalReflexEngine {
         }
         lastThreat = null;
         lastAudioDanger = null;
+        lastProbedGroundValid = false;
+        placedWaterPos = null;
+        placedRescueIsPowderSnow = false;
+        suffocationDigPos = null;
+        suffocationRestoreSlot = -1;
+        drowningDigPos = null;
+        elytraRescueActive = false;
+        offhandSwapCooldown = 0;
         activeReflexNames = List.of();
 
         if (busRegistered.compareAndSet(true, false)) {
@@ -358,6 +472,595 @@ public final class SurvivalReflexEngine {
             }
             activeReflexNames = List.of();
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // Zero-GC Reflex Policy Types (zero Minecraft dependencies — JUnit 5 safe)
+    // -------------------------------------------------------------------------
+
+    public enum ReflexKind {
+        NONE,
+        FALL_FLIGHT_RESCUE,
+        FALL_ELYTRA_SAVE,
+        FALL_MLG_PLACE,
+        FALL_PRE_ARM_MLG,
+        FALL_SLOW_FALLING_POTION,
+        SUFFOCATION_RECOVERY,
+        LAVA_FIRE_ESCAPE,
+        LAVA_FIRE_RES_POTION,
+        DROWNING_RESCUE,
+        COMBAT_RETREAT,
+        COMBAT_SHIELD_BLOCK,
+        EMERGENCY_POTION,
+        AUTO_EAT,
+        AUTO_DRINK,
+        AUTO_TORCH
+    }
+
+    public enum FallSaveAction {
+        NONE,
+        FLIGHT,
+        ELYTRA_DEPLOY,
+        ELYTRA_SWAP_AND_DEPLOY,
+        WATER_BUCKET,
+        SLIME_BLOCK,
+        HAY_BALE,
+        COBWEB,
+        POWDER_SNOW,
+        SLOW_FALLING_POTION,
+        PRE_ARM_MLG
+    }
+
+    public enum SuffocationAction {
+        NONE,
+        CROUCH_ESCAPE,
+        STEP_OUT,
+        BREAK_HEAD_BLOCK,
+        JUMP_ESCAPE
+    }
+
+    public enum LavaFireAction {
+        NONE,
+        PLACE_WATER,
+        USE_FIRE_RES_POTION,
+        EVACUATE_TO_WATER,
+        EVACUATE_TO_SOLID,
+        SWIM_UP_LAVA
+    }
+
+    public enum DrowningAction {
+        NONE,
+        SWIM_UP,
+        SEEK_OPEN_COLUMN,
+        USE_WATER_BREATHING_POTION,
+        BREAK_CEILING
+    }
+
+    public enum PotionRole {
+        NONE,
+        INSTANT_HEALTH,
+        REGENERATION,
+        FIRE_RESISTANCE,
+        WATER_BREATHING,
+        SLOW_FALLING,
+        MILK_CURE
+    }
+
+    public enum OffhandChoice {
+        KEEP,
+        TOTEM,
+        SHIELD
+    }
+
+    /**
+     * Reusable zero-GC primitive snapshot fed into {@link #evaluateReflexes(ReflexInput, ReflexDecision)}.
+     * Call {@link #reset()} between ticks to reuse a single instance with zero heap allocations.
+     */
+    public static final class ReflexInput {
+        public float health = 20.0f;
+        public float maxHealth = 20.0f;
+        public int foodLevel = 20;
+        public float saturation = 5.0f;
+        public int airSupply = 300;
+        public int maxAirSupply = 300;
+        public int thirstLevel = -1;
+        public double fallDistance = 0.0;
+        public double velocityY = 0.0;
+        public double distanceToGround = -1.0;
+        public int featherFallingLevel = 0;
+        public int generalProtectionLevels = 0;
+        public double landingBlockMitigation = 1.0;
+
+        public boolean isSurvival = true;
+        public boolean onGround = true;
+        public boolean inWater = false;
+        public boolean inLava = false;
+        public boolean onFire = false;
+        public boolean inWall = false;
+        public boolean isFallFlying = false;
+        public boolean mayFly = false;
+        public boolean isNether = false;
+
+        public boolean hasFireResistance = false;
+        public boolean hasSlowFalling = false;
+        public boolean hasWaterBreathing = false;
+        public boolean hasRegeneration = false;
+        public boolean hasPoisonOrWither = false;
+
+        public boolean hasEquippedElytra = false;
+        public boolean hasInventoryElytra = false;
+        public boolean hasWaterBucket = false;
+        public boolean hasSlimeBlock = false;
+        public boolean hasHayBale = false;
+        public boolean hasCobweb = false;
+        public boolean hasPowderSnow = false;
+
+        public boolean hasFireResPotion = false;
+        public boolean hasFireResSplash = false;
+        public boolean hasSlowFallingPotion = false;
+        public boolean hasWaterBreathingPotion = false;
+        public boolean hasInstantHealthPotion = false;
+        public boolean hasInstantHealthSplash = false;
+        public boolean hasRegenPotion = false;
+        public boolean hasMilkBucket = false;
+
+        public boolean hasTotem = false;
+        public boolean hasShield = false;
+        public boolean holdingTotemInOffhand = false;
+        public boolean holdingShieldInOffhand = false;
+        public boolean offhandEmpty = true;
+
+        public boolean crouchClearsSuffocation = false;
+        public boolean hasOpenSuffocationExit = false;
+        public boolean headBlockBreakable = false;
+
+        public boolean drowningActive = false;
+        public boolean drowningCeilingBlocked = false;
+        public boolean hasOpenWaterColumn = false;
+        public boolean drowningCeilingBreakable = false;
+
+        public boolean hasNearestWaterEscape = false;
+        public boolean hasNearestSolidEscape = false;
+
+        public boolean hasActiveThreat = false;
+        public double threatDistance = 999.0;
+        public boolean threatIsCreeper = false;
+        public boolean threatCreeperIgnited = false;
+        public boolean threatIsTnt = false;
+        public boolean threatIncomingProjectile = false;
+        public boolean threatShieldable = false;
+        public boolean threatUnshieldableBurst = false;
+
+        public boolean hasNormalFood = false;
+        public boolean hasPremiumFood = false;
+        public boolean hasDrink = false;
+        public boolean inEatCooldown = false;
+
+        public int blockLight = 15;
+        public boolean hasTorches = false;
+        public boolean onSolidFloor = true;
+
+        // Thresholds (default to engine defaults)
+        public double mlgFallThreshold = DEFAULT_MLG_FALL_DISTANCE;
+        public int airThreshold = DEFAULT_AIR_THRESHOLD;
+        public int foodThreshold = DEFAULT_FOOD_THRESHOLD;
+        public float healthEatRatio = DEFAULT_HEALTH_EAT_RATIO;
+        public int thirstThreshold = DEFAULT_THIRST_THRESHOLD;
+        public float totemHpThreshold = DEFAULT_TOTEM_HP_THRESHOLD;
+        public float retreatHpThreshold = DEFAULT_RETREAT_HP_THRESHOLD;
+        public double shieldThreatDistance = DEFAULT_SHIELD_THREAT_DISTANCE;
+        public boolean preferTotem = true;
+        public boolean allowElytraSave = true;
+        public boolean allowSuffocationRescue = true;
+        public boolean allowPotionReflex = true;
+        public boolean allowAutoTorch = false;
+
+        public ReflexInput reset() {
+            health = 20.0f;
+            maxHealth = 20.0f;
+            foodLevel = 20;
+            saturation = 5.0f;
+            airSupply = 300;
+            maxAirSupply = 300;
+            thirstLevel = -1;
+            fallDistance = 0.0;
+            velocityY = 0.0;
+            distanceToGround = -1.0;
+            featherFallingLevel = 0;
+            generalProtectionLevels = 0;
+            landingBlockMitigation = 1.0;
+
+            isSurvival = true;
+            onGround = true;
+            inWater = false;
+            inLava = false;
+            onFire = false;
+            inWall = false;
+            isFallFlying = false;
+            mayFly = false;
+            isNether = false;
+
+            hasFireResistance = false;
+            hasSlowFalling = false;
+            hasWaterBreathing = false;
+            hasRegeneration = false;
+            hasPoisonOrWither = false;
+
+            hasEquippedElytra = false;
+            hasInventoryElytra = false;
+            hasWaterBucket = false;
+            hasSlimeBlock = false;
+            hasHayBale = false;
+            hasCobweb = false;
+            hasPowderSnow = false;
+
+            hasFireResPotion = false;
+            hasFireResSplash = false;
+            hasSlowFallingPotion = false;
+            hasWaterBreathingPotion = false;
+            hasInstantHealthPotion = false;
+            hasInstantHealthSplash = false;
+            hasRegenPotion = false;
+            hasMilkBucket = false;
+
+            hasTotem = false;
+            hasShield = false;
+            holdingTotemInOffhand = false;
+            holdingShieldInOffhand = false;
+            offhandEmpty = true;
+
+            crouchClearsSuffocation = false;
+            hasOpenSuffocationExit = false;
+            headBlockBreakable = false;
+
+            drowningActive = false;
+            drowningCeilingBlocked = false;
+            hasOpenWaterColumn = false;
+            drowningCeilingBreakable = false;
+
+            hasNearestWaterEscape = false;
+            hasNearestSolidEscape = false;
+
+            hasActiveThreat = false;
+            threatDistance = 999.0;
+            threatIsCreeper = false;
+            threatCreeperIgnited = false;
+            threatIsTnt = false;
+            threatIncomingProjectile = false;
+            threatShieldable = false;
+            threatUnshieldableBurst = false;
+
+            hasNormalFood = false;
+            hasPremiumFood = false;
+            hasDrink = false;
+            inEatCooldown = false;
+
+            blockLight = 15;
+            hasTorches = false;
+            onSolidFloor = true;
+
+            mlgFallThreshold = DEFAULT_MLG_FALL_DISTANCE;
+            airThreshold = DEFAULT_AIR_THRESHOLD;
+            foodThreshold = DEFAULT_FOOD_THRESHOLD;
+            healthEatRatio = DEFAULT_HEALTH_EAT_RATIO;
+            thirstThreshold = DEFAULT_THIRST_THRESHOLD;
+            totemHpThreshold = DEFAULT_TOTEM_HP_THRESHOLD;
+            retreatHpThreshold = DEFAULT_RETREAT_HP_THRESHOLD;
+            shieldThreatDistance = DEFAULT_SHIELD_THREAT_DISTANCE;
+            preferTotem = true;
+            allowElytraSave = true;
+            allowSuffocationRescue = true;
+            allowPotionReflex = true;
+            allowAutoTorch = false;
+            return this;
+        }
+    }
+
+    /**
+     * Reusable zero-GC evaluation result populated in-place by
+     * {@link #evaluateReflexes(ReflexInput, ReflexDecision)}.
+     */
+    public static final class ReflexDecision {
+        public ReflexKind primaryReflex = ReflexKind.NONE;
+        public FallSaveAction fallAction = FallSaveAction.NONE;
+        public SuffocationAction suffocationAction = SuffocationAction.NONE;
+        public LavaFireAction lavaFireAction = LavaFireAction.NONE;
+        public DrowningAction drowningAction = DrowningAction.NONE;
+        public PotionRole potionAction = PotionRole.NONE;
+        public OffhandChoice offhandChoice = OffhandChoice.KEEP;
+        public boolean urgentOffhandSwap = false;
+        public boolean wantRetreat = false;
+        public boolean wantShieldBlock = false;
+        public boolean wantEat = false;
+        public boolean wantDrink = false;
+        public boolean wantTorch = false;
+        public float predictedFallDamage = 0.0f;
+        public int estimatedTicksToImpact = -1;
+
+        public void reset() {
+            primaryReflex = ReflexKind.NONE;
+            fallAction = FallSaveAction.NONE;
+            suffocationAction = SuffocationAction.NONE;
+            lavaFireAction = LavaFireAction.NONE;
+            drowningAction = DrowningAction.NONE;
+            potionAction = PotionRole.NONE;
+            offhandChoice = OffhandChoice.KEEP;
+            urgentOffhandSwap = false;
+            wantRetreat = false;
+            wantShieldBlock = false;
+            wantEat = false;
+            wantDrink = false;
+            wantTorch = false;
+            predictedFallDamage = 0.0f;
+            estimatedTicksToImpact = -1;
+        }
+    }
+
+    /**
+     * Single-pass, strictly zero-allocation ({@code 0 B/call}), sub-microsecond ({@code << 1 tick})
+     * priority-ordered survival reflex evaluator covering Fall/MLG/Elytra/Feather-Fall,
+     * Suffocation, Lava/Fire, Drowning, Combat/Shield/Totem offhand, Smart Potions/Food/Drink,
+     * and Auto-Torch.
+     */
+    public static ReflexDecision evaluateReflexes(ReflexInput in, ReflexDecision out) {
+        out.reset();
+        if (in == null) {
+            return out;
+        }
+        float maxHp = in.maxHealth > 0.0f ? in.maxHealth : 20.0f;
+        float hp = Math.max(0.0f, in.health);
+        boolean isCreativeOrSpec = !in.isSurvival;
+
+        // 1. Fall Save / MLG / Elytra / Feather Fall
+        double predictedTotalFall = in.fallDistance + (in.distanceToGround >= 0.0 ? in.distanceToGround : 12.0);
+        float predDmg = estimateFallDamage(
+                predictedTotalFall,
+                in.featherFallingLevel,
+                in.generalProtectionLevels,
+                in.hasSlowFalling,
+                in.landingBlockMitigation
+        );
+        out.predictedFallDamage = predDmg;
+        out.estimatedTicksToImpact = (!in.onGround && in.velocityY < -0.05 && in.distanceToGround >= 0.0)
+                ? estimateTicksToGround(in.distanceToGround, in.velocityY)
+                : -1;
+
+        FallSaveAction fallAct = evaluateFallSave(
+                in.fallDistance,
+                in.distanceToGround,
+                in.velocityY,
+                hp,
+                maxHp,
+                in.featherFallingLevel,
+                in.generalProtectionLevels,
+                in.landingBlockMitigation,
+                in.inWater,
+                in.onGround,
+                in.inLava,
+                in.isFallFlying,
+                in.isSurvival,
+                in.mayFly,
+                in.isNether,
+                in.hasSlowFalling,
+                in.allowElytraSave && in.hasEquippedElytra,
+                in.allowElytraSave && in.hasInventoryElytra,
+                in.hasWaterBucket,
+                in.hasSlimeBlock,
+                in.hasHayBale,
+                in.hasCobweb,
+                in.hasPowderSnow,
+                in.allowPotionReflex && in.hasSlowFallingPotion,
+                in.mlgFallThreshold
+        );
+        out.fallAction = fallAct;
+        boolean fatalFallImminent = in.isSurvival
+                && !in.onGround && !in.inWater && !in.isFallFlying && !in.hasSlowFalling
+                && in.velocityY < -0.15
+                && predDmg >= hp - 1.5f
+                && (fallAct == FallSaveAction.NONE || fallAct == FallSaveAction.PRE_ARM_MLG
+                    || (out.estimatedTicksToImpact >= 0 && out.estimatedTicksToImpact <= 3));
+
+        // 2. Suffocation Recovery (zero-latency escape from falling gravel/sand/walls)
+        SuffocationAction suffAct = in.allowSuffocationRescue
+                ? evaluateSuffocationRecovery(
+                        in.inWall, isCreativeOrSpec,
+                        in.crouchClearsSuffocation, in.hasOpenSuffocationExit, in.headBlockBreakable)
+                : SuffocationAction.NONE;
+        out.suffocationAction = suffAct;
+
+        // 3. Lava / Fire Emergency
+        LavaFireAction lavaAct = evaluateLavaFireEscape(
+                in.inLava,
+                in.onFire,
+                in.inWater,
+                in.isSurvival,
+                in.isNether,
+                in.hasFireResistance,
+                hp,
+                maxHp,
+                in.hasWaterBucket,
+                in.allowPotionReflex && (in.hasFireResPotion || in.hasFireResSplash),
+                in.hasNearestWaterEscape,
+                in.hasNearestSolidEscape
+        );
+        out.lavaFireAction = lavaAct;
+
+        // 4. Drowning Recovery
+        DrowningAction drownAct = evaluateDrowningRecovery(
+                in.airSupply,
+                in.maxAirSupply,
+                in.airThreshold,
+                in.inWater,
+                isCreativeOrSpec,
+                in.hasWaterBreathing,
+                in.drowningActive,
+                in.drowningCeilingBlocked,
+                in.hasOpenWaterColumn,
+                in.allowPotionReflex && in.hasWaterBreathingPotion,
+                in.drowningCeilingBreakable
+        );
+        out.drowningAction = drownAct;
+
+        // 5. Combat Reflex (Retreat vs Shield Block)
+        boolean retreat = false;
+        boolean wantShield = false;
+        if (in.isSurvival && in.hasActiveThreat) {
+            retreat = shouldRetreat(hp, in.retreatHpThreshold, true)
+                    || (in.threatIsCreeper && in.threatCreeperIgnited && in.threatDistance <= 6.0)
+                    || (in.threatIsTnt && in.threatDistance <= 7.0);
+            wantShield = !retreat && (in.threatShieldable || in.threatIncomingProjectile
+                    || (in.threatIsCreeper && (in.threatCreeperIgnited || in.threatDistance <= 6.5))
+                    || (in.threatIsTnt && in.threatDistance <= 8.0));
+        }
+        out.wantRetreat = retreat;
+        out.wantShieldBlock = wantShield;
+
+        // 6. Clean Shield / Totem Offhand Management (ALWAYS evaluated in <1 tick!)
+        boolean inLavaNoRes = in.inLava && !in.hasFireResistance;
+        boolean lethalBurst = in.threatUnshieldableBurst
+                || (in.threatIsCreeper && in.threatCreeperIgnited && in.threatDistance <= 4.5 && !in.hasShield)
+                || (in.threatIsTnt && in.threatDistance <= 5.5 && !in.hasShield);
+        boolean activeDanger = in.hasActiveThreat || inLavaNoRes || (in.onFire && !in.hasFireResistance)
+                || suffAct != SuffocationAction.NONE || fatalFallImminent;
+
+        OffhandChoice offChoice = chooseOffhandItem(
+                hp,
+                maxHp,
+                in.totemHpThreshold,
+                in.retreatHpThreshold,
+                in.preferTotem,
+                activeDanger,
+                wantShield,
+                lethalBurst,
+                inLavaNoRes,
+                fatalFallImminent,
+                in.hasTotem,
+                in.hasShield,
+                in.holdingTotemInOffhand,
+                in.holdingShieldInOffhand,
+                in.offhandEmpty,
+                false
+        );
+        out.offhandChoice = offChoice;
+        out.urgentOffhandSwap = (offChoice == OffhandChoice.TOTEM)
+                || (offChoice == OffhandChoice.SHIELD && wantShield);
+
+        // 7. Smart Emergency Potion / Food / Drink Priority
+        PotionRole bestPotion = PotionRole.NONE;
+        double bestPotionScore = 0.0;
+        if (in.isSurvival && in.allowPotionReflex) {
+            if (in.hasFireResSplash || in.hasFireResPotion) {
+                double s = scoreEmergencyPotion(
+                        PotionRole.FIRE_RESISTANCE, in.hasFireResSplash, hp, maxHp, activeDanger,
+                        in.inLava, in.onFire, in.hasFireResistance, in.hasRegeneration,
+                        drownAct != DrowningAction.NONE, in.hasWaterBreathing,
+                        fallAct == FallSaveAction.SLOW_FALLING_POTION, in.hasSlowFalling, in.hasPoisonOrWither);
+                if (s > bestPotionScore) {
+                    bestPotionScore = s;
+                    bestPotion = PotionRole.FIRE_RESISTANCE;
+                }
+            }
+            if (in.hasInstantHealthSplash || in.hasInstantHealthPotion) {
+                double s = scoreEmergencyPotion(
+                        PotionRole.INSTANT_HEALTH, in.hasInstantHealthSplash, hp, maxHp, activeDanger,
+                        in.inLava, in.onFire, in.hasFireResistance, in.hasRegeneration,
+                        drownAct != DrowningAction.NONE, in.hasWaterBreathing,
+                        false, in.hasSlowFalling, in.hasPoisonOrWither);
+                if (s > bestPotionScore) {
+                    bestPotionScore = s;
+                    bestPotion = PotionRole.INSTANT_HEALTH;
+                }
+            }
+            if (in.hasRegenPotion) {
+                double s = scoreEmergencyPotion(
+                        PotionRole.REGENERATION, false, hp, maxHp, activeDanger,
+                        in.inLava, in.onFire, in.hasFireResistance, in.hasRegeneration,
+                        drownAct != DrowningAction.NONE, in.hasWaterBreathing,
+                        false, in.hasSlowFalling, in.hasPoisonOrWither);
+                if (s > bestPotionScore) {
+                    bestPotionScore = s;
+                    bestPotion = PotionRole.REGENERATION;
+                }
+            }
+            if (in.hasWaterBreathingPotion && drownAct == DrowningAction.USE_WATER_BREATHING_POTION) {
+                double s = scoreEmergencyPotion(
+                        PotionRole.WATER_BREATHING, false, hp, maxHp, activeDanger,
+                        in.inLava, in.onFire, in.hasFireResistance, in.hasRegeneration,
+                        true, in.hasWaterBreathing, false, in.hasSlowFalling, in.hasPoisonOrWither);
+                if (s > bestPotionScore) {
+                    bestPotionScore = s;
+                    bestPotion = PotionRole.WATER_BREATHING;
+                }
+            }
+            if (in.hasMilkBucket && in.hasPoisonOrWither) {
+                double s = scoreEmergencyPotion(
+                        PotionRole.MILK_CURE, false, hp, maxHp, activeDanger,
+                        in.inLava, in.onFire, in.hasFireResistance, in.hasRegeneration,
+                        false, in.hasWaterBreathing, false, in.hasSlowFalling, true);
+                if (s > bestPotionScore) {
+                    bestPotionScore = s;
+                    bestPotion = PotionRole.MILK_CURE;
+                }
+            }
+        }
+        out.potionAction = bestPotion;
+
+        boolean emergencyBusy = (fallAct != FallSaveAction.NONE && fallAct != FallSaveAction.PRE_ARM_MLG)
+                || suffAct != SuffocationAction.NONE
+                || lavaAct != LavaFireAction.NONE;
+
+        if (!emergencyBusy && !wantShield) {
+            out.wantDrink = shouldDrink(in.thirstLevel, in.thirstThreshold, in.hasDrink, in.inEatCooldown);
+            boolean allowPremiumNow = in.hasPremiumFood && !shouldConservePremiumFood(
+                    "minecraft:golden_apple", hp, maxHp, in.foodLevel, activeDanger,
+                    in.inLava || in.onFire, in.hasFireResistance, in.hasRegeneration);
+            boolean hasUsableFood = in.hasNormalFood || allowPremiumNow;
+            boolean wantNormalEat = shouldEat(
+                    in.foodLevel, hp, maxHp, in.foodThreshold, in.healthEatRatio, hasUsableFood, in.inEatCooldown);
+            boolean wantEmergencyGapple = !in.inEatCooldown && allowPremiumNow && in.foodLevel >= 20
+                    && hp < maxHp * 0.45f;
+            out.wantEat = !out.wantDrink && (wantNormalEat || wantEmergencyGapple);
+        }
+
+        // 8. Auto-Torch (lowest priority)
+        if (in.allowAutoTorch && in.isSurvival && !emergencyBusy && drownAct == DrowningAction.NONE
+                && !retreat && !wantShield && bestPotion == PotionRole.NONE && !out.wantEat && !out.wantDrink) {
+            out.wantTorch = shouldPlaceTorch(in.blockLight, in.hasTorches, in.onSolidFloor, in.inWater, in.inLava);
+        }
+
+        // Assign highest-priority primaryReflex
+        if (fallAct == FallSaveAction.FLIGHT) {
+            out.primaryReflex = ReflexKind.FALL_FLIGHT_RESCUE;
+        } else if (fallAct == FallSaveAction.ELYTRA_DEPLOY || fallAct == FallSaveAction.ELYTRA_SWAP_AND_DEPLOY) {
+            out.primaryReflex = ReflexKind.FALL_ELYTRA_SAVE;
+        } else if (fallAct == FallSaveAction.SLOW_FALLING_POTION) {
+            out.primaryReflex = ReflexKind.FALL_SLOW_FALLING_POTION;
+        } else if (fallAct == FallSaveAction.PRE_ARM_MLG) {
+            out.primaryReflex = ReflexKind.FALL_PRE_ARM_MLG;
+        } else if (fallAct != FallSaveAction.NONE) {
+            out.primaryReflex = ReflexKind.FALL_MLG_PLACE;
+        } else if (suffAct != SuffocationAction.NONE) {
+            out.primaryReflex = ReflexKind.SUFFOCATION_RECOVERY;
+        } else if (lavaAct == LavaFireAction.USE_FIRE_RES_POTION) {
+            out.primaryReflex = ReflexKind.LAVA_FIRE_RES_POTION;
+        } else if (lavaAct != LavaFireAction.NONE) {
+            out.primaryReflex = ReflexKind.LAVA_FIRE_ESCAPE;
+        } else if (drownAct != DrowningAction.NONE) {
+            out.primaryReflex = ReflexKind.DROWNING_RESCUE;
+        } else if (retreat) {
+            out.primaryReflex = ReflexKind.COMBAT_RETREAT;
+        } else if (wantShield) {
+            out.primaryReflex = ReflexKind.COMBAT_SHIELD_BLOCK;
+        } else if (bestPotion != PotionRole.NONE) {
+            out.primaryReflex = ReflexKind.EMERGENCY_POTION;
+        } else if (out.wantDrink) {
+            out.primaryReflex = ReflexKind.AUTO_DRINK;
+        } else if (out.wantEat) {
+            out.primaryReflex = ReflexKind.AUTO_EAT;
+        } else if (out.wantTorch) {
+            out.primaryReflex = ReflexKind.AUTO_TORCH;
+        }
+        return out;
     }
 
     // -------------------------------------------------------------------------
@@ -447,6 +1150,362 @@ public final class SurvivalReflexEngine {
     }
 
     /**
+     * Computes exact Minecraft mitigated fall damage using Feather Falling (3 EPF/level) +
+     * general Protection EPF (capped at 20 EPF = 80% max reduction), Slow Falling immunity,
+     * and landing block fall-damage multiplier (water/slime/cobweb/powder snow = 0.0,
+     * hay/honey = 0.2, bed = 0.5, solid = 1.0). Zero heap allocations.
+     */
+    public static float estimateFallDamage(
+            double totalFallDistance,
+            int featherFallingLevel,
+            int generalProtectionLevels,
+            boolean hasSlowFalling,
+            double landingBlockMitigation
+    ) {
+        if (hasSlowFalling || totalFallDistance <= 3.0 || landingBlockMitigation <= 0.0) {
+            return 0.0f;
+        }
+        double clampedBlockMult = landingBlockMitigation > 1.0 ? 1.0 : landingBlockMitigation;
+        double raw = (totalFallDistance - 3.0) * clampedBlockMult;
+        int ff = Math.max(0, featherFallingLevel);
+        int prot = Math.max(0, generalProtectionLevels);
+        int epf = Math.min(20, ff * 3 + prot);
+        double mitigated = raw * (1.0 - epf * 0.04);
+        return mitigated <= 0.0 ? 0.0f : (float) mitigated;
+    }
+
+    /**
+     * Returns the fall damage multiplier for a landing block ID (zero-GC ASCII matching).
+     */
+    public static double landingBlockMitigationFactor(String blockId) {
+        if (blockId == null || blockId.isEmpty()) {
+            return 1.0;
+        }
+        if (containsIgnoreCase(blockId, "water")
+                || containsIgnoreCase(blockId, "slime_block")
+                || containsIgnoreCase(blockId, "cobweb")
+                || containsIgnoreCase(blockId, "powder_snow")
+                || containsIgnoreCase(blockId, "sweet_berry_bush")
+                || containsIgnoreCase(blockId, "scaffolding")
+                || containsIgnoreCase(blockId, "twisting_vines")
+                || containsIgnoreCase(blockId, "weeping_vines")) {
+            return 0.0;
+        }
+        if (containsIgnoreCase(blockId, "hay_block") || containsIgnoreCase(blockId, "honey_block")) {
+            return 0.2;
+        }
+        if (endsWithIgnoreCase(blockId, "_bed")) {
+            return 0.5;
+        }
+        return 1.0;
+    }
+
+    /**
+     * Predicts remaining game ticks until ground impact under Minecraft gravity ({@code -0.08/tick},
+     * drag {@code 0.98}). Bounded O(1), zero heap allocations.
+     */
+    public static int estimateTicksToGround(double distanceToGround, double velocityY) {
+        if (distanceToGround <= 0.0) {
+            return 0;
+        }
+        double rem = distanceToGround;
+        double vy = velocityY;
+        for (int t = 1; t <= 40; t++) {
+            vy = (vy - 0.08) * 0.98;
+            if (vy < -3.92) {
+                vy = -3.92;
+            }
+            if (vy < 0.0) {
+                rem += vy;
+                if (rem <= 0.0) {
+                    return t;
+                }
+            }
+        }
+        return 40;
+    }
+
+    /**
+     * Velocity-aware, Feather-Falling-aware, Elytra-capable fall save planner.
+     * Strictly zero allocations ({@code 0 B/call}).
+     */
+    public static FallSaveAction evaluateFallSave(
+            double fallDistance,
+            double distanceToGround,
+            double velocityY,
+            float health,
+            float maxHealth,
+            int featherFallingLevel,
+            int generalProtectionLevels,
+            double landingBlockMitigation,
+            boolean inWater,
+            boolean onGround,
+            boolean inLava,
+            boolean isFallFlying,
+            boolean isSurvival,
+            boolean mayFly,
+            boolean isNether,
+            boolean hasSlowFalling,
+            boolean hasEquippedElytra,
+            boolean hasInventoryElytra,
+            boolean hasWaterBucket,
+            boolean hasSlimeBlock,
+            boolean hasHayBale,
+            boolean hasCobweb,
+            boolean hasPowderSnow,
+            boolean hasSlowFallingPotion,
+            double mlgFallThreshold
+    ) {
+        if (onGround || inWater || inLava || isFallFlying || hasSlowFalling) {
+            return FallSaveAction.NONE;
+        }
+        if (velocityY >= -0.15) {
+            return FallSaveAction.NONE;
+        }
+        float effectiveMax = maxHealth > 0.0f ? maxHealth : 20.0f;
+        double predictedTotalFall = fallDistance + (distanceToGround >= 0.0 ? distanceToGround : 12.0);
+        float predictedDmg = estimateFallDamage(
+                predictedTotalFall, featherFallingLevel, generalProtectionLevels, false, landingBlockMitigation);
+
+        // Feather Falling / safe-landing filter: skip wasteful MLG on harmless drops
+        if (distanceToGround >= 0.0) {
+            if (predictedDmg <= 0.5f) {
+                return FallSaveAction.NONE;
+            }
+            if (predictedDmg < 2.0f && health > effectiveMax * 0.5f && predictedDmg < health * 0.15f) {
+                return FallSaveAction.NONE;
+            }
+        }
+
+        boolean fallExceedsThreshold = fallDistance > mlgFallThreshold
+                || (distanceToGround >= 0.0 && predictedTotalFall >= mlgFallThreshold + 2.5 && fallDistance >= 2.0)
+                || (distanceToGround < 0.0 && fallDistance >= Math.max(3.0, mlgFallThreshold));
+        boolean damageMeaningful = predictedDmg >= 2.0f
+                || predictedDmg >= health - 4.0f
+                || (health <= effectiveMax * 0.4f && predictedDmg >= 1.0f);
+        if (!fallExceedsThreshold || !damageMeaningful) {
+            return FallSaveAction.NONE;
+        }
+
+        // 1. Flight-enabled rescue (creative / angel ring / jetpack-style mayfly)
+        if (mayFly) {
+            if (distanceToGround < 0.0 || distanceToGround <= 6.5) {
+                return FallSaveAction.FLIGHT;
+            }
+            return FallSaveAction.NONE;
+        }
+        if (!isSurvival) {
+            return FallSaveAction.NONE;
+        }
+
+        // 2. Elytra glide save (handles deep drops / void where no ground is in reach, or mid-air pull-out)
+        if (hasEquippedElytra && (distanceToGround < 0.0 || distanceToGround >= 2.0)) {
+            return FallSaveAction.ELYTRA_DEPLOY;
+        }
+        if (!hasEquippedElytra && hasInventoryElytra
+                && (distanceToGround < 0.0 || distanceToGround >= 5.0)
+                && predictedTotalFall >= 10.0) {
+            return FallSaveAction.ELYTRA_SWAP_AND_DEPLOY;
+        }
+
+        // 3. Ground-targeted MLG (water outside Nether, or slime/hay/cobweb/powder snow anywhere incl. Nether)
+        FallSaveAction bestGroundMlg = FallSaveAction.NONE;
+        if (!isNether && hasWaterBucket) {
+            bestGroundMlg = FallSaveAction.WATER_BUCKET;
+        } else if (hasSlimeBlock) {
+            bestGroundMlg = FallSaveAction.SLIME_BLOCK;
+        } else if (hasHayBale) {
+            bestGroundMlg = FallSaveAction.HAY_BALE;
+        } else if (hasCobweb) {
+            bestGroundMlg = FallSaveAction.COBWEB;
+        } else if (hasPowderSnow) {
+            bestGroundMlg = FallSaveAction.POWDER_SNOW;
+        }
+
+        int ticksToImpact = distanceToGround >= 0.0 ? estimateTicksToGround(distanceToGround, velocityY) : 40;
+        if (bestGroundMlg != FallSaveAction.NONE && distanceToGround >= 0.0) {
+            double deployRange = Math.max(4.5, -velocityY * 1.65 + 0.8);
+            if (distanceToGround <= deployRange || ticksToImpact <= 2) {
+                return bestGroundMlg;
+            }
+            double preArmRange = Math.max(9.0, -velocityY * 4.0);
+            if (distanceToGround <= preArmRange || ticksToImpact <= 6) {
+                return FallSaveAction.PRE_ARM_MLG;
+            }
+            return FallSaveAction.NONE;
+        }
+
+        // 4. Slow Falling potion fallback on dangerous high fall
+        if (hasSlowFallingPotion && predictedDmg >= 4.0f && (distanceToGround < 0.0 || ticksToImpact >= 3)) {
+            return FallSaveAction.SLOW_FALLING_POTION;
+        }
+
+        // 5. Last-resort low-altitude Elytra deploy
+        if (hasEquippedElytra) {
+            return FallSaveAction.ELYTRA_DEPLOY;
+        }
+        return FallSaveAction.NONE;
+    }
+
+    /**
+     * Returns true when suffocation recovery should activate immediately.
+     */
+    public static boolean shouldRescueSuffocation(boolean inWall, boolean isCreativeOrSpectator) {
+        return inWall && !isCreativeOrSpectator;
+    }
+
+    /**
+     * Zero-GC suffocation recovery policy: prioritizes instant 0-tick crouch-clearance, then
+     * adjacent open-air step-out, then breaking the suffocating head block, then jump escape.
+     */
+    public static SuffocationAction evaluateSuffocationRecovery(
+            boolean inWall,
+            boolean isCreativeOrSpectator,
+            boolean crouchClearsHead,
+            boolean hasOpenExit,
+            boolean headBlockBreakable
+    ) {
+        if (!shouldRescueSuffocation(inWall, isCreativeOrSpectator)) {
+            return SuffocationAction.NONE;
+        }
+        if (crouchClearsHead) {
+            return SuffocationAction.CROUCH_ESCAPE;
+        }
+        if (hasOpenExit) {
+            return SuffocationAction.STEP_OUT;
+        }
+        if (headBlockBreakable) {
+            return SuffocationAction.BREAK_HEAD_BLOCK;
+        }
+        return SuffocationAction.JUMP_ESCAPE;
+    }
+
+    /**
+     * Zero-GC lava/fire emergency decision policy respecting active Fire Resistance.
+     */
+    public static LavaFireAction evaluateLavaFireEscape(
+            boolean inLava,
+            boolean onFire,
+            boolean inWater,
+            boolean isSurvival,
+            boolean isNether,
+            boolean hasFireResistance,
+            float health,
+            float maxHealth,
+            boolean hasWaterBucket,
+            boolean hasFireResPotion,
+            boolean hasNearestWaterEscape,
+            boolean hasNearestSolidEscape
+    ) {
+        if (!isSurvival || (!inLava && !onFire)) {
+            return LavaFireAction.NONE;
+        }
+        // Cosmetic fire while Fire Resistance is active requires zero emergency override
+        if (hasFireResistance && !inLava) {
+            return LavaFireAction.NONE;
+        }
+        float effectiveMax = maxHealth > 0.0f ? maxHealth : 20.0f;
+        if (!hasFireResistance) {
+            if (!isNether && !inWater && hasWaterBucket) {
+                return LavaFireAction.PLACE_WATER;
+            }
+            if (hasFireResPotion && (inLava || health <= effectiveMax * 0.65f)) {
+                return LavaFireAction.USE_FIRE_RES_POTION;
+            }
+        }
+        if (!hasFireResistance && hasNearestWaterEscape) {
+            return LavaFireAction.EVACUATE_TO_WATER;
+        }
+        if (inLava) {
+            if (hasNearestSolidEscape) {
+                return LavaFireAction.EVACUATE_TO_SOLID;
+            }
+            return LavaFireAction.SWIM_UP_LAVA;
+        }
+        return hasNearestWaterEscape ? LavaFireAction.EVACUATE_TO_WATER : LavaFireAction.NONE;
+    }
+
+    /**
+     * Zero-GC drowning recovery decision policy respecting Water Breathing / Conduit Power.
+     */
+    public static DrowningAction evaluateDrowningRecovery(
+            int airSupply,
+            int maxAirSupply,
+            int airThreshold,
+            boolean inWater,
+            boolean isCreativeOrSpectator,
+            boolean hasWaterBreathing,
+            boolean alreadyRecovering,
+            boolean ceilingBlocked,
+            boolean hasOpenWaterColumn,
+            boolean hasWaterBreathingPotion,
+            boolean ceilingBreakable
+    ) {
+        if (isCreativeOrSpectator || !inWater || hasWaterBreathing) {
+            return DrowningAction.NONE;
+        }
+        int effMax = maxAirSupply > 0 ? maxAirSupply : 300;
+        int recoverTarget = Math.min(effMax - 20, airThreshold + 60);
+        boolean trigger = alreadyRecovering
+                ? (airSupply < recoverTarget)
+                : shouldRescueDrowning(airSupply, airThreshold, true, false);
+        if (!trigger) {
+            return DrowningAction.NONE;
+        }
+        if (ceilingBlocked) {
+            if (airSupply <= 40 && hasWaterBreathingPotion) {
+                return DrowningAction.USE_WATER_BREATHING_POTION;
+            }
+            if (hasOpenWaterColumn) {
+                return DrowningAction.SEEK_OPEN_COLUMN;
+            }
+            if (airSupply <= 40 && ceilingBreakable) {
+                return DrowningAction.BREAK_CEILING;
+            }
+        }
+        if (airSupply <= 25 && hasWaterBreathingPotion) {
+            return DrowningAction.USE_WATER_BREATHING_POTION;
+        }
+        return DrowningAction.SWIM_UP;
+    }
+
+    /**
+     * Returns true when a premium consumable (Golden Apple / Enchanted Golden Apple) should be
+     * conserved rather than wasted on routine hunger or minor scrapes. Zero allocations.
+     */
+    public static boolean shouldConservePremiumFood(
+            String itemId,
+            float health,
+            float maxHealth,
+            int foodLevel,
+            boolean inDanger,
+            boolean inLavaOrFire,
+            boolean hasFireResistance,
+            boolean hasRegeneration
+    ) {
+        if (itemId == null || itemId.isEmpty()) {
+            return false;
+        }
+        float effMax = maxHealth > 0.0f ? maxHealth : 20.0f;
+        float hpRatio = health / effMax;
+        if (isEnchantedGoldenAppleId(itemId)) {
+            boolean criticalHp = hpRatio <= 0.25f || (health <= 6.0f && inDanger);
+            boolean lethalFire = inLavaOrFire && !hasFireResistance && hpRatio <= 0.50f;
+            return !criticalHp && !lethalFire;
+        }
+        if (isGoldenAppleId(itemId)) {
+            if (hasRegeneration && hpRatio > 0.25f) {
+                return true;
+            }
+            boolean criticalHp = hpRatio <= 0.35f;
+            boolean lowHpDanger = hpRatio <= 0.45f && (inDanger || (inLavaOrFire && !hasFireResistance));
+            boolean starvingEmergency = foodLevel <= 4 && hpRatio <= 0.50f;
+            return !criticalHp && !lowHpDanger && !starvingEmergency;
+        }
+        return false;
+    }
+
+    /**
      * Scores an edible food item for selection (higher is better). Harmful foods receive a
      * strongly negative score so safe food is always preferred.
      */
@@ -455,7 +1514,8 @@ public final class SurvivalReflexEngine {
     }
 
     /**
-     * Scores an edible food item, boosting healing foods such as Golden Apple when HP is low.
+     * Scores an edible food item, boosting healing foods such as Golden Apple when HP is low
+     * and strongly conserving them below normal safe foods when healthy. Zero allocations.
      */
     public static double chooseBestFoodScore(
             String itemId,
@@ -464,80 +1524,298 @@ public final class SurvivalReflexEngine {
             boolean isHarmful,
             boolean lowHealth
     ) {
-        String id = itemId == null ? "" : itemId.toLowerCase(Locale.ROOT);
-        boolean harmful = isHarmful || isHarmfulFoodId(id);
+        boolean harmful = isHarmful || isHarmfulFoodId(itemId);
         double base = nutrition * 2.0 + saturation * 3.0;
         if (harmful) {
             return base - 100.0;
         }
-        if (id.contains("enchanted_golden_apple")) {
-            return lowHealth ? base + 80.0 : base - 25.0; // conserve unless low HP
+        if (itemId == null || itemId.isEmpty()) {
+            return base;
         }
-        if (id.contains("golden_apple")) {
-            return lowHealth ? base + 45.0 : base - 10.0; // conserve unless low HP
+        if (isEnchantedGoldenAppleId(itemId)) {
+            return lowHealth ? base + 80.0 : base - 65.0; // strictly conserve below every normal food unless low HP
         }
-        if (id.contains("golden_carrot")) {
+        if (isGoldenAppleId(itemId)) {
+            return lowHealth ? base + 45.0 : base - 45.0; // strictly conserve below every normal food unless low HP
+        }
+        if (containsIgnoreCase(itemId, "golden_carrot")) {
             return base + 8.0;
         }
-        if (id.contains("cooked_beef") || id.contains("steak") || id.contains("cooked_porkchop")) {
+        if (containsIgnoreCase(itemId, "cooked_beef")
+                || containsIgnoreCase(itemId, "steak")
+                || containsIgnoreCase(itemId, "cooked_porkchop")) {
             return base + 4.0;
         }
-        if (id.contains("suspicious_stew")) {
+        if (containsIgnoreCase(itemId, "suspicious_stew")) {
             return base - 50.0;
         }
         return base;
     }
 
     /**
+     * Context-aware food scorer that strictly conserves Golden Apples and Enchanted Golden Apples
+     * during minor scrapes and safe regeneration while boosting them in true life-or-death danger.
+     */
+    public static double chooseBestFoodScore(
+            String itemId,
+            int nutrition,
+            float saturation,
+            boolean isHarmful,
+            float health,
+            float maxHealth,
+            int foodLevel,
+            boolean inDanger,
+            boolean inLavaOrFire,
+            boolean hasFireResistance,
+            boolean hasRegeneration
+    ) {
+        boolean harmful = isHarmful || isHarmfulFoodId(itemId);
+        double base = nutrition * 2.0 + saturation * 3.0;
+        if (harmful) {
+            return base - 100.0;
+        }
+        if (itemId == null || itemId.isEmpty()) {
+            return base;
+        }
+        if (isEnchantedGoldenAppleId(itemId) || isGoldenAppleId(itemId)) {
+            boolean conserve = shouldConservePremiumFood(
+                    itemId, health, maxHealth, foodLevel, inDanger, inLavaOrFire, hasFireResistance, hasRegeneration);
+            return chooseBestFoodScore(itemId, nutrition, saturation, false, !conserve);
+        }
+        return chooseBestFoodScore(itemId, nutrition, saturation, false, false);
+    }
+
+    /**
+     * Classifies a potion or cure item into its survival {@link PotionRole} with zero allocations.
+     */
+    public static PotionRole classifyPotionRole(String itemId, String potionEffectId) {
+        if (itemId != null && (equalsIgnoreCaseAscii(itemId, "minecraft:milk_bucket")
+                || endsWithIgnoreCase(itemId, ":milk_bucket"))) {
+            return PotionRole.MILK_CURE;
+        }
+        if (potionEffectId == null || potionEffectId.isEmpty()) {
+            return PotionRole.NONE;
+        }
+        if (containsIgnoreCase(potionEffectId, "fire_resistance")) {
+            return PotionRole.FIRE_RESISTANCE;
+        }
+        if (containsIgnoreCase(potionEffectId, "healing") || containsIgnoreCase(potionEffectId, "instant_health")) {
+            return PotionRole.INSTANT_HEALTH;
+        }
+        if (containsIgnoreCase(potionEffectId, "regeneration")) {
+            return PotionRole.REGENERATION;
+        }
+        if (containsIgnoreCase(potionEffectId, "water_breathing")) {
+            return PotionRole.WATER_BREATHING;
+        }
+        if (containsIgnoreCase(potionEffectId, "slow_falling")) {
+            return PotionRole.SLOW_FALLING;
+        }
+        return PotionRole.NONE;
+    }
+
+    /**
+     * Scores an emergency potion candidate; returns {@code <= 0.0} when the potion would be wasted
+     * (e.g. minor scrapes, already buffed, or milk stripping Fire Resistance in lava). Zero allocs.
+     */
+    public static double scoreEmergencyPotion(
+            PotionRole role,
+            boolean isSplash,
+            float health,
+            float maxHealth,
+            boolean inDanger,
+            boolean inLava,
+            boolean onFire,
+            boolean hasFireRes,
+            boolean hasRegen,
+            boolean isDrowning,
+            boolean hasWaterBreathing,
+            boolean fallingHigh,
+            boolean hasSlowFalling,
+            boolean hasPoisonOrWither
+    ) {
+        if (role == null || role == PotionRole.NONE) {
+            return -100.0;
+        }
+        float effMax = maxHealth > 0.0f ? maxHealth : 20.0f;
+        float hpRatio = health / effMax;
+        float missingHp = effMax - health;
+        return switch (role) {
+            case FIRE_RESISTANCE -> {
+                if (hasFireRes) yield -100.0;
+                if (inLava) yield isSplash ? 120.0 : 100.0;
+                if (onFire && hpRatio <= 0.65f) yield isSplash ? 85.0 : 65.0;
+                yield -100.0;
+            }
+            case INSTANT_HEALTH -> {
+                // Never waste Instant Health potions on minor scrapes
+                if (hpRatio > 0.50f || missingHp < 4.0f) yield -100.0;
+                if (hpRatio <= 0.30f || (health <= 6.0f && inDanger)) yield isSplash ? 110.0 : 85.0;
+                if (hpRatio <= 0.45f && inDanger) yield isSplash ? 85.0 : 65.0;
+                yield -100.0;
+            }
+            case REGENERATION -> {
+                if (hasRegen || hpRatio > 0.55f || missingHp < 4.0f) yield -100.0;
+                if (hpRatio <= 0.45f && inDanger) yield isSplash ? 70.0 : 55.0;
+                yield -100.0;
+            }
+            case WATER_BREATHING -> (!hasWaterBreathing && isDrowning) ? (isSplash ? 95.0 : 85.0) : -100.0;
+            case SLOW_FALLING -> (!hasSlowFalling && fallingHigh) ? (isSplash ? 90.0 : 75.0) : -100.0;
+            case MILK_CURE -> {
+                // Never drink milk in lava while protected by Fire Resistance
+                if (!hasPoisonOrWither || (inLava && hasFireRes)) yield -100.0;
+                yield hpRatio <= 0.60f ? 75.0 : -100.0;
+            }
+            case NONE -> -100.0;
+        };
+    }
+
+    /**
+     * Clean, oscillation-free Shield / Totem offhand policy:
+     * <ul>
+     *   <li>Immediately selects {@link OffhandChoice#TOTEM} on true lethal / critical risk
+     *       (critical HP, fatal fall, unshieldable burst, lava without Fire Resistance, or low HP
+     *       without a shield to block).</li>
+     *   <li>Selects {@link OffhandChoice#SHIELD} during shieldable combat at healthy HP so Totems
+     *       are never wasted on minor scrapes and Shield&lt;-&gt;Totem thrashing cannot occur.</li>
+     *   <li>Preserves player offhand utility items ({@link OffhandChoice#KEEP}) when safe.</li>
+     * </ul>
+     * Strictly zero allocations ({@code 0 B/call}).
+     */
+    public static OffhandChoice chooseOffhandItem(
+            float health,
+            float maxHealth,
+            float totemHpThreshold,
+            float retreatHpThreshold,
+            boolean preferTotem,
+            boolean inDanger,
+            boolean wantShieldBlock,
+            boolean lethalBurstOrUnblockable,
+            boolean inLavaWithoutFireRes,
+            boolean fatalFallImminent,
+            boolean hasTotem,
+            boolean hasShield,
+            boolean holdingTotem,
+            boolean holdingShield,
+            boolean offhandEmpty,
+            boolean forceEquip
+    ) {
+        float effMax = maxHealth > 0.0f ? maxHealth : 20.0f;
+        boolean criticalHp = health <= retreatHpThreshold;
+        boolean lethalLava = inLavaWithoutFireRes && health <= Math.max(totemHpThreshold, effMax * 0.60f);
+        boolean lethalDanger = fatalFallImminent || lethalBurstOrUnblockable || lethalLava;
+        boolean lowHpNeedsTotem = preferTotem && health <= totemHpThreshold
+                && (inDanger || inLavaWithoutFireRes)
+                && (!hasShield || !wantShieldBlock);
+
+        // 1. True lethal / critical emergency -> Totem takes immediate priority
+        if (hasTotem && (criticalHp || lethalDanger || lowHpNeedsTotem)) {
+            return holdingTotem ? OffhandChoice.KEEP : OffhandChoice.TOTEM;
+        }
+
+        // 2. Active shield-blockable threat -> Shield (conserves Totem on minor scrapes, zero thrash)
+        if (hasShield && wantShieldBlock) {
+            if (holdingShield) {
+                return OffhandChoice.KEEP;
+            }
+            // If moderately low HP with preferTotem and ALREADY holding Totem, keep Totem (no thrash)
+            if (holdingTotem && preferTotem && health <= totemHpThreshold) {
+                return OffhandChoice.KEEP;
+            }
+            return OffhandChoice.SHIELD;
+        }
+
+        // 3. General danger at healthy HP -> equip Shield if offhand lacks protection (never waste Totem)
+        if (inDanger && hasShield && !holdingShield && !holdingTotem) {
+            return OffhandChoice.SHIELD;
+        }
+
+        // 4. Explicit equip_best RPC request
+        if (forceEquip) {
+            if (preferTotem && hasTotem && health <= totemHpThreshold) {
+                return holdingTotem ? OffhandChoice.KEEP : OffhandChoice.TOTEM;
+            }
+            if (hasShield && !holdingShield && !holdingTotem) {
+                return OffhandChoice.SHIELD;
+            }
+            if (preferTotem && hasTotem && offhandEmpty && !hasShield) {
+                return OffhandChoice.TOTEM;
+            }
+            return OffhandChoice.KEEP;
+        }
+
+        // 5. Safe idle state -> place Shield into empty offhand, never waste Totem on minor scrapes
+        if (!inDanger && offhandEmpty && hasShield && health > retreatHpThreshold) {
+            return OffhandChoice.SHIELD;
+        }
+        return OffhandChoice.KEEP;
+    }
+
+    public static boolean isEnchantedGoldenAppleId(String itemId) {
+        return itemId != null && containsIgnoreCase(itemId, "enchanted_golden_apple");
+    }
+
+    public static boolean isGoldenAppleId(String itemId) {
+        return itemId != null && containsIgnoreCase(itemId, "golden_apple") && !containsIgnoreCase(itemId, "enchanted_golden_apple");
+    }
+
+    public static boolean isElytraId(String itemId) {
+        return itemId != null && containsIgnoreCase(itemId, "elytra");
+    }
+
+    /**
      * Returns true for vanilla foods that inflict Hunger, Poison, Nausea, or unwanted teleports.
+     * Zero heap allocations.
      */
     public static boolean isHarmfulFoodId(String itemId) {
         if (itemId == null || itemId.isEmpty()) {
             return false;
         }
-        String id = itemId.toLowerCase(Locale.ROOT);
-        if (HARMFUL_FOOD_IDS.contains(id)) {
+        if (equalsIgnoreCaseAscii(itemId, "minecraft:suspicious_stew")) {
             return true;
         }
-        return id.contains("rotten_flesh")
-                || id.contains("poisonous_potato")
-                || id.contains("spider_eye")
-                || id.contains("pufferfish")
-                || id.contains("chorus_fruit");
+        return containsIgnoreCase(itemId, "rotten_flesh")
+                || containsIgnoreCase(itemId, "poisonous_potato")
+                || containsIgnoreCase(itemId, "spider_eye")
+                || containsIgnoreCase(itemId, "pufferfish")
+                || containsIgnoreCase(itemId, "chorus_fruit");
     }
 
     /**
      * Returns true for drinkable items compatible with Tough As Nails thirst or water bottles.
+     * Zero heap allocations.
      */
     public static boolean isDrinkItemId(String itemId) {
         if (itemId == null || itemId.isEmpty()) {
             return false;
         }
-        String id = itemId.toLowerCase(Locale.ROOT);
-        if (id.startsWith("toughasnails:")) {
-            return id.contains("water") || id.contains("juice") || id.contains("canteen") || id.contains("drink");
+        if (startsWithIgnoreCase(itemId, "toughasnails:")) {
+            return containsIgnoreCase(itemId, "water")
+                    || containsIgnoreCase(itemId, "juice")
+                    || containsIgnoreCase(itemId, "canteen")
+                    || containsIgnoreCase(itemId, "drink");
         }
-        return id.equals("minecraft:water_bottle")
-                || id.endsWith("_juice")
-                || id.contains("purified_water")
-                || id.contains("canteen");
+        return equalsIgnoreCaseAscii(itemId, "minecraft:water_bottle")
+                || endsWithIgnoreCase(itemId, "_juice")
+                || containsIgnoreCase(itemId, "purified_water")
+                || containsIgnoreCase(itemId, "canteen");
     }
 
     /**
      * Returns true for standard placeable light torches (excluding redstone torches).
+     * Zero heap allocations.
      */
     public static boolean isTorchItemId(String itemId) {
         if (itemId == null || itemId.isEmpty()) {
             return false;
         }
-        String id = itemId.toLowerCase(Locale.ROOT);
-        if (id.contains("redstone_torch")) {
+        if (containsIgnoreCase(itemId, "redstone_torch")) {
             return false;
         }
-        return id.equals("minecraft:torch")
-                || id.equals("minecraft:soul_torch")
-                || id.endsWith(":torch")
-                || id.endsWith("_torch");
+        return equalsIgnoreCaseAscii(itemId, "minecraft:torch")
+                || equalsIgnoreCaseAscii(itemId, "minecraft:soul_torch")
+                || endsWithIgnoreCase(itemId, ":torch")
+                || endsWithIgnoreCase(itemId, "_torch");
     }
 
     /**
@@ -561,31 +1839,31 @@ public final class SurvivalReflexEngine {
 
     /**
      * Fallback armor heuristic for modded items lacking client-visible attribute modifiers.
+     * Zero heap allocations.
      */
     public static double estimateArmorFromId(String itemId, String slotName) {
         if (itemId == null || itemId.isEmpty()) {
             return 0.0;
         }
-        String id = itemId.toLowerCase(Locale.ROOT);
-        if (id.contains("elytra")) {
+        if (containsIgnoreCase(itemId, "elytra")) {
             return 0.0; // never auto-replace elytra with random armor heuristically
         }
-        double tier = 0.0;
-        if (id.contains("mekasuit") || id.contains("draconic") || id.contains("infinity")) tier = 30.0;
-        else if (id.contains("netherite")) tier = 12.0;
-        else if (id.contains("diamond") || id.contains("refined_obsidian")) tier = 10.0;
-        else if (id.contains("iron") || id.contains("steel") || id.contains("osmium")) tier = 6.0;
-        else if (id.contains("chainmail") || id.contains("copper") || id.contains("bronze")) tier = 5.0;
-        else if (id.contains("gold")) tier = 4.0;
-        else if (id.contains("leather")) tier = 2.0;
+        double tier;
+        if (containsIgnoreCase(itemId, "mekasuit") || containsIgnoreCase(itemId, "draconic") || containsIgnoreCase(itemId, "infinity")) tier = 30.0;
+        else if (containsIgnoreCase(itemId, "netherite")) tier = 12.0;
+        else if (containsIgnoreCase(itemId, "diamond") || containsIgnoreCase(itemId, "refined_obsidian")) tier = 10.0;
+        else if (containsIgnoreCase(itemId, "iron") || containsIgnoreCase(itemId, "steel") || containsIgnoreCase(itemId, "osmium")) tier = 6.0;
+        else if (containsIgnoreCase(itemId, "chainmail") || containsIgnoreCase(itemId, "copper") || containsIgnoreCase(itemId, "bronze")) tier = 5.0;
+        else if (containsIgnoreCase(itemId, "gold")) tier = 4.0;
+        else if (containsIgnoreCase(itemId, "leather")) tier = 2.0;
         else return 0.0;
 
-        double slotMult = switch (slotName == null ? "" : slotName.toLowerCase(Locale.ROOT)) {
-            case "chest" -> 1.3;
-            case "legs" -> 1.15;
-            case "head", "feet" -> 0.85;
-            default -> 1.0;
-        };
+        double slotMult = 1.0;
+        if (slotName != null) {
+            if (equalsIgnoreCaseAscii(slotName, "chest")) slotMult = 1.3;
+            else if (equalsIgnoreCaseAscii(slotName, "legs")) slotMult = 1.15;
+            else if (equalsIgnoreCaseAscii(slotName, "head") || equalsIgnoreCaseAscii(slotName, "feet")) slotMult = 0.85;
+        }
         return tier * slotMult;
     }
 
@@ -609,7 +1887,7 @@ public final class SurvivalReflexEngine {
     }
 
     /**
-     * Returns true when the player should raise a shield against a detected threat.
+     * Returns true when the player should raise a shield against a detected threat. Zero allocations.
      */
     public static boolean shouldRaiseShield(
             String threatType,
@@ -621,18 +1899,23 @@ public final class SurvivalReflexEngine {
         if (incomingProjectile && distance <= Math.max(maxDistance, 10.0)) {
             return true;
         }
-        String type = threatType == null ? "" : threatType.toLowerCase(Locale.ROOT);
-        if (type.contains("creeper") && (creeperIgnited || distance <= 6.5)) {
+        if (threatType == null || threatType.isEmpty()) {
+            return false;
+        }
+        if (containsIgnoreCase(threatType, "creeper") && (creeperIgnited || distance <= 6.5)) {
             return true;
         }
-        if (type.contains("tnt") && distance <= 8.0) {
+        if (containsIgnoreCase(threatType, "tnt") && distance <= 8.0) {
             return true;
         }
-        if ((type.contains("skeleton") || type.contains("stray") || type.contains("bogged") || type.contains("pillager"))
+        if ((containsIgnoreCase(threatType, "skeleton")
+                || containsIgnoreCase(threatType, "stray")
+                || containsIgnoreCase(threatType, "bogged")
+                || containsIgnoreCase(threatType, "pillager"))
                 && distance <= maxDistance) {
             return true;
         }
-        return type.contains("hostile") && distance <= Math.min(maxDistance, 4.5);
+        return containsIgnoreCase(threatType, "hostile") && distance <= Math.min(maxDistance, 4.5);
     }
 
     /**
@@ -679,22 +1962,109 @@ public final class SurvivalReflexEngine {
     }
 
     /**
-     * Returns true for audio alerts that should trigger defensive survival reflexes.
+     * Returns true for audio alerts that should trigger defensive survival reflexes. Zero allocations.
      */
     public static boolean isDangerAudioSound(String soundId, String category) {
-        if (category == null || !category.equalsIgnoreCase("DANGER")) {
+        if (category == null || !equalsIgnoreCaseAscii(category, "DANGER")) {
             return false;
         }
-        String s = soundId == null ? "" : soundId.toLowerCase(Locale.ROOT);
-        return s.contains("creeper")
-                || s.contains("hiss")
-                || s.contains("primed")
-                || s.contains("tnt")
-                || s.contains("explosion")
-                || s.contains("explode")
-                || s.contains("ghast")
-                || s.contains("warden")
-                || s.contains("sonic_boom");
+        if (soundId == null || soundId.isEmpty()) {
+            return false;
+        }
+        return containsIgnoreCase(soundId, "creeper")
+                || containsIgnoreCase(soundId, "hiss")
+                || containsIgnoreCase(soundId, "primed")
+                || containsIgnoreCase(soundId, "tnt")
+                || containsIgnoreCase(soundId, "explosion")
+                || containsIgnoreCase(soundId, "explode")
+                || containsIgnoreCase(soundId, "ghast")
+                || containsIgnoreCase(soundId, "warden")
+                || containsIgnoreCase(soundId, "sonic_boom");
+    }
+
+    /**
+     * Clears static immutable registry metadata caches (useful in tests or world disconnect).
+     */
+    public static void clearRegistryCaches() {
+        ITEM_META_CACHE.clear();
+        ENTITY_TYPE_ID_CACHE.clear();
+        BLOCK_FIRE_CACHE.clear();
+        LANDING_MITIGATION_CACHE.clear();
+        POTION_ROLE_CACHE.clear();
+        ENCHANT_CLASS_CACHE.clear();
+    }
+
+    private static char toLowerAscii(char c) {
+        return (c >= 'A' && c <= 'Z') ? (char) (c + 32) : c;
+    }
+
+    private static boolean equalsIgnoreCaseAscii(String a, String b) {
+        int len = a.length();
+        if (len != b.length()) {
+            return false;
+        }
+        for (int i = 0; i < len; i++) {
+            if (toLowerAscii(a.charAt(i)) != toLowerAscii(b.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean startsWithIgnoreCase(String s, String lowerPrefix) {
+        int pLen = lowerPrefix.length();
+        if (s.length() < pLen) {
+            return false;
+        }
+        for (int i = 0; i < pLen; i++) {
+            if (toLowerAscii(s.charAt(i)) != lowerPrefix.charAt(i)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean endsWithIgnoreCase(String s, String lowerSuffix) {
+        int sLen = s.length();
+        int pLen = lowerSuffix.length();
+        if (sLen < pLen) {
+            return false;
+        }
+        int offset = sLen - pLen;
+        for (int i = 0; i < pLen; i++) {
+            if (toLowerAscii(s.charAt(offset + i)) != lowerSuffix.charAt(i)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean containsIgnoreCase(String haystack, String lowerNeedle) {
+        int nLen = lowerNeedle.length();
+        if (nLen == 0) {
+            return true;
+        }
+        int max = haystack.length() - nLen;
+        if (max < 0) {
+            return false;
+        }
+        char first = lowerNeedle.charAt(0);
+        for (int i = 0; i <= max; i++) {
+            if (toLowerAscii(haystack.charAt(i)) != first) {
+                continue;
+            }
+            boolean match = true;
+            for (int j = 1; j < nLen; j++) {
+                if (toLowerAscii(haystack.charAt(i + j)) != lowerNeedle.charAt(j)) {
+                    match = false;
+                    break;
+                }
+            }
+            if (match) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -730,14 +2100,22 @@ public final class SurvivalReflexEngine {
             isEating = false;
             shieldBlocking = false;
             mlgTriggeredInAir = false;
+            elytraRescueActive = false;
             placedWaterPos = null;
+            placedRescueIsPowderSnow = false;
+            suffocationDigPos = null;
+            drowningDigPos = null;
             lastThreat = null;
-            activeReflexNames = List.of();
+            if (!activeReflexNames.isEmpty()) {
+                activeReflexNames = List.of();
+            }
             return;
         }
         if (mc.isPaused() || !mc.player.isAlive()) {
             releaseAllControls(mc);
-            activeReflexNames = List.of();
+            if (!activeReflexNames.isEmpty()) {
+                activeReflexNames = List.of();
+            }
             return;
         }
 
@@ -755,90 +2133,161 @@ public final class SurvivalReflexEngine {
         if (armorCheckCooldown > 0) armorCheckCooldown--;
         if (torchCooldownRemaining > 0) torchCooldownRemaining--;
         if (shieldHoldTicks > 0) shieldHoldTicks--;
+        if (offhandSwapCooldown > 0) offhandSwapCooldown--;
 
-        // Reset per-tick movement override; active reflexes re-assert it below (lazy list avoids idle-tick alloc).
+        // Reset per-tick movement override and zero-alloc active reflex buffer.
         clearMovementOverride();
-        List<String> active = new ArrayList<>(0);
-        // Wrap with helper so List.copyOf returns List.of() cleanly without per-tick backing array alloc.
+        activeCount = 0;
         try {
-            // Reset MLG latch once landed / in water
+            // Reset fall-save latches once landed / in water
             if (player.onGround() || player.isInWater()) {
                 mlgTriggeredInAir = false;
                 if (flightRescueActive && player.onGround()) {
                     flightRescueActive = false;
                 }
+                if (elytraRescueActive) {
+                    elytraRescueActive = false;
+                }
             }
 
-            // Pick up previously placed rescue water once safely grounded and not burning
+            // Pick up previously placed rescue water or powder snow once safely grounded and not burning
             if (placedWaterPos != null) {
                 tickRescueWaterPickup(mc, player, level, gm);
             }
 
-            // 1. Fall Save / MLG (highest priority!)
-            boolean mlgBusy = tickFallSaveMlg(mc, player, level, gm, isSurvival, active);
+            // 1. Fall Save / MLG / Elytra / Feather Fall (highest priority, <1 tick)
+            boolean mlgBusy = tickFallSaveMlg(mc, player, level, gm, isSurvival);
 
-            // 2. Lava / Fire Emergency
-            boolean lavaBusy = !mlgBusy && tickLavaFireEmergency(mc, player, level, gm, isSurvival, active);
+            // 2. Suffocation Recovery (instant crouch/step-out/head-block excavation)
+            boolean suffBusy = !mlgBusy && tickSuffocationRecovery(player, level, gm, isCreativeOrSpec);
 
-            // 3. Drowning Rescue
-            boolean drownBusy = !mlgBusy && !lavaBusy && tickDrowningRescue(player, level, isCreativeOrSpec, active);
+            // 3. Lava / Fire Emergency (Fire Resistance aware, water/potion/evac)
+            boolean lavaBusy = !mlgBusy && !suffBusy && tickLavaFireEmergency(mc, player, level, gm, isSurvival);
 
-            // 4. Creeper / Hostile / Projectile Reflex (works alongside drowning release check)
+            // 4. Drowning Rescue (Water Breathing aware, surface/open-column/potion/breakout)
+            boolean drownBusy = !mlgBusy && !suffBusy && !lavaBusy
+                    && tickDrowningRescue(mc, player, level, gm, isCreativeOrSpec);
+
+            // 5. Threat detection + <1 tick Urgent Totem / Shield Offhand Management
             ThreatInfo threat = detectBestThreat(player, level);
             lastThreat = threat;
+
+            boolean hasFireRes = player.hasEffect(MobEffects.FIRE_RESISTANCE);
+            boolean inLavaNoRes = player.isInLava() && !hasFireRes;
+            boolean fatalFallImminent = mlgBusy && lastProbedGroundValid && !player.isFallFlying()
+                    && estimateFallDamage(
+                            player.fallDistance + Math.max(0.0, lastProbedGroundDist),
+                            computeFeatherFallingLevel(player),
+                            computeGeneralProtectionLevels(player),
+                            player.hasEffect(MobEffects.SLOW_FALLING),
+                            lastProbedLandingMitigation) >= player.getHealth() - 1.5f;
+            boolean danger = threat != null || inLavaNoRes || (player.isOnFire() && !hasFireRes) || suffBusy || fatalFallImminent;
+
+            boolean wantShieldForThreat = isSurvival && combatReflex && !mlgBusy && !suffBusy && !lavaBusy && threat != null
+                    && !shouldRetreat(player.getHealth(), retreatHpThreshold, true)
+                    && !(threat.type.equals("creeper") && threat.creeperIgnited && threat.distance <= 6.0)
+                    && !(threat.type.equals("tnt") && threat.distance <= 7.0)
+                    && shouldRaiseShield(threat.type, threat.distance, shieldThreatDistance, threat.creeperIgnited, threat.incomingProjectile);
+
+            // <1 tick urgent offhand evaluation (bypasses 15-tick armor timer for lethal Totem/Shield saves!)
+            if (autoOffhand && player.containerMenu == player.inventoryMenu) {
+                boolean urgentOnly = armorCheckCooldown > 0;
+                optimizeOffhandFast(player, gm, danger, wantShieldForThreat, threat, inLavaNoRes, fatalFallImminent, false, urgentOnly, null, null);
+            }
+
+            // 6. Creeper / Hostile / Projectile Reflex
             boolean combatBusy = false;
-            if (!mlgBusy && !lavaBusy && combatReflex) {
-                combatBusy = tickCombatReflex(mc, player, level, gm, threat, isSurvival, active);
+            if (!mlgBusy && !suffBusy && !lavaBusy && combatReflex) {
+                combatBusy = tickCombatReflex(mc, player, level, gm, threat, isSurvival);
             } else if (shieldBlocking) {
                 stopShieldBlock(mc, player, gm);
             }
 
-            // 5. Auto-Armor & Offhand (safe only when player's own inventory menu is open/active)
+            // 7. Periodic Auto-Armor & Non-Urgent Offhand Maintenance
             if (player.containerMenu == player.inventoryMenu && (autoArmor || autoOffhand) && armorCheckCooldown <= 0) {
                 armorCheckCooldown = ARMOR_CHECK_INTERVAL_TICKS;
-                boolean danger = threat != null || player.isOnFire() || player.isInLava() || mlgBusy;
                 if (autoArmor) {
                     equipBestArmor(player, gm, false);
                 }
                 if (autoOffhand) {
-                    optimizeOffhand(player, gm, danger, false);
+                    optimizeOffhandFast(player, gm, danger, wantShieldForThreat, threat, inLavaNoRes, fatalFallImminent, false, false, null, null);
                 }
             }
 
-            // 6. Auto-Eat / Auto-Drink (deferred during emergency MLG/lava/shield)
-            boolean canStartEat = !mlgBusy && !lavaBusy && !shieldBlocking && mc.gui.screen() == null
+            // 8. Smart Emergency Potion / Auto-Eat / Auto-Drink (deferred during MLG/suffocation/lava/shield)
+            boolean canStartConsume = !mlgBusy && !suffBusy && !lavaBusy && !shieldBlocking && mc.gui.screen() == null
                     && player.containerMenu == player.inventoryMenu;
             if (isEating) {
-                tickActiveEating(mc, player, level, gm, mlgBusy || lavaBusy || shieldBlocking, active);
-            } else if (canStartEat && (autoEat || forceEatRequested || forceDrinkRequested)) {
-                tryStartEatingOrDrinking(mc, player, gm, active);
+                tickActiveEating(mc, player, level, gm, mlgBusy || suffBusy || lavaBusy || shieldBlocking);
+            } else if (canStartConsume) {
+                boolean potionHandled = isSurvival && potionReflex
+                        && tryUseEmergencyPotion(mc, player, gm, danger, inLavaNoRes, hasFireRes, drownBusy, false);
+                if (!potionHandled && (autoEat || forceEatRequested || forceDrinkRequested)) {
+                    tryStartEatingOrDrinking(mc, player, gm, danger, hasFireRes);
+                }
             }
 
-            // 7. Auto-Torch (optional toggle, lowest priority)
-            if (autoTorch && !mlgBusy && !lavaBusy && !drownBusy && !combatBusy && !isEating
+            // 9. Auto-Torch (optional toggle, lowest priority)
+            if (autoTorch && !mlgBusy && !suffBusy && !lavaBusy && !drownBusy && !combatBusy && !isEating
                     && mc.gui.screen() == null && player.containerMenu == player.inventoryMenu
                     && torchCooldownRemaining <= 0 && isSurvival) {
-                tickAutoTorch(player, level, gm, active);
+                tickAutoTorch(player, level, gm);
             }
         } catch (Throwable t) {
             LOG.warn("[oalgomind.survival] Tick error caught safely: {}", t.toString());
             releaseAllControls(mc);
         }
 
-        if (active.isEmpty()) {
-            if (!activeReflexNames.isEmpty()) {
+        publishActiveReflexNames();
+    }
+
+    private void addActiveReflex(String name) {
+        if (name == null || activeCount >= activeBuf.length) {
+            return;
+        }
+        activeBuf[activeCount++] = name;
+    }
+
+    private void publishActiveReflexNames() {
+        int n = activeCount;
+        List<String> prev = activeReflexNames;
+        if (n == 0) {
+            if (!prev.isEmpty()) {
                 activeReflexNames = List.of();
             }
-        } else {
-            activeReflexNames = List.copyOf(active);
+            return;
         }
+        if (n == 1) {
+            String only = activeBuf[0];
+            if (prev.size() == 1 && only.equals(prev.get(0))) {
+                return;
+            }
+            List<String> cached = SINGLETON_REFLEX_LISTS.get(only);
+            activeReflexNames = cached != null ? cached : List.of(only);
+            return;
+        }
+        if (prev.size() == n) {
+            boolean same = true;
+            for (int i = 0; i < n; i++) {
+                if (!activeBuf[i].equals(prev.get(i))) {
+                    same = false;
+                    break;
+                }
+            }
+            if (same) {
+                return;
+            }
+        }
+        String[] copy = Arrays.copyOf(activeBuf, n);
+        activeReflexNames = List.of(copy);
     }
 
     private void onMovementInputUpdate(MovementInputUpdateEvent event) {
         if (!enabled || !movementOverrideActive || event == null) {
             return;
         }
-        LocalPlayer mcPlayer = getMinecraftSafe() != null ? getMinecraftSafe().player : null;
+        Minecraft mc = getMinecraftSafe();
+        LocalPlayer mcPlayer = mc != null ? mc.player : null;
         if (mcPlayer == null || event.getEntity() != mcPlayer) {
             return;
         }
@@ -846,63 +2295,218 @@ public final class SurvivalReflexEngine {
         if (input == null) {
             return;
         }
-        input.keyPresses = new Input(ovForward, ovBackward, ovLeft, ovRight, ovJump, ovSneak, ovSprint);
-        float fwd = (ovForward ? 1.0f : 0.0f) - (ovBackward ? 1.0f : 0.0f);
-        float left = (ovLeft ? 1.0f : 0.0f) - (ovRight ? 1.0f : 0.0f);
+        int mask = (ovForward ? 1 : 0)
+                | (ovBackward ? 2 : 0)
+                | (ovLeft ? 4 : 0)
+                | (ovRight ? 8 : 0)
+                | (ovJump ? 16 : 0)
+                | (ovSneak ? 32 : 0)
+                | (ovSprint ? 64 : 0);
+        input.keyPresses = InputLutHolder.INPUT_LUT[mask];
+        int fwdIdx = (ovForward ? 1 : 0) - (ovBackward ? 1 : 0) + 1;   // 0, 1, 2
+        int leftIdx = (ovLeft ? 1 : 0) - (ovRight ? 1 : 0) + 1;        // 0, 1, 2
         // Keep moveVector unscaled: LocalPlayer.modifyInput() applies sneak/use speed scaling in MC 26.4
-        Vec2 vec = new Vec2(left, fwd).normalized();
-        setMoveVector(input, vec.x, vec.y);
+        setMoveVector(input, InputLutHolder.MOVE_VEC_LUT[leftIdx * 3 + fwdIdx]);
     }
 
     // -------------------------------------------------------------------------
-    // Reflex 1: Fall Save / MLG
+    // Reflex 1: Fall Save / MLG / Elytra / Feather Fall
     // -------------------------------------------------------------------------
 
     private boolean tickFallSaveMlg(
             Minecraft mc, LocalPlayer player, ClientLevel level,
-            MultiPlayerGameMode gm, boolean isSurvival, List<String> active
+            MultiPlayerGameMode gm, boolean isSurvival
     ) {
-        if (!fallSaveMlg || player.onGround() || player.isInWater() || player.isInLava() || player.isFallFlying()) {
+        lastProbedGroundValid = false;
+        if (!fallSaveMlg || player.onGround() || player.isInWater() || player.isInLava()) {
             return false;
         }
-        double fallDist = player.fallDistance;
-        if (fallDist <= mlgFallDistance || player.getDeltaMovement().y >= -0.15) {
-            return false;
-        }
-
-        // Creative / flight-enabled rescue
-        if (player.getAbilities().mayfly && !player.getAbilities().flying) {
-            double distToGround = measureDistanceToGround(player, level, 8);
-            if (distToGround >= 0.0 && distToGround <= 6.0) {
-                player.getAbilities().flying = true;
-                player.onUpdateAbilities();
-                flightRescueActive = true;
-                active.add("fall_flight_rescue");
-                recordReflex("fall_save_mlg", "flight_enabled", "Activated flight to cancel fall",
-                        buildFallJson(fallDist, distToGround, "flight"), "WARN", true);
-                return true;
+        // If we deployed Elytra to save a fall, gently pull out of steep nose-dives to avoid kinetic slam
+        if (player.isFallFlying()) {
+            if (elytraRescueActive && player.getXRot() > 25.0f) {
+                float nextPitch = moveToward(player.getXRot(), 0.0f, 18.0f);
+                player.setXRot(nextPitch);
+                player.xRotO = nextPitch;
+                addActiveReflex("fall_elytra_save");
             }
             return false;
         }
 
-        if (!isSurvival) {
+        double vy = player.getDeltaMovement().y;
+        double fallDist = player.fallDistance;
+        if (vy >= -0.15 || fallDist <= Math.min(mlgFallDistance, 2.5)) {
+            return false;
+        }
+        if (player.hasEffect(MobEffects.SLOW_FALLING)) {
             return false;
         }
 
-        double distToGround = measureDistanceToGround(player, level, 8);
-        int rescueSlot = findMlgRescueSlot(player, level, distToGround > 2.5);
-        boolean hasRescue = rescueSlot >= 0;
-        if (!shouldWaterMlg(fallDist, distToGround, player.isInWater(), player.onGround(), true, hasRescue, mlgFallDistance)) {
+        // Single zero-alloc downward probe capturing ground distance, solid block, and landing mitigation
+        double distToGround = probeGroundBelow(player, level, 14);
+        int ffLevel = computeFeatherFallingLevel(player);
+        int protLevels = computeGeneralProtectionLevels(player);
+        boolean nether = isNetherDimension(level);
+
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        boolean hasEquippedElytra = elytraSave && LivingEntity.canGlideUsing(chest, EquipmentSlot.CHEST);
+        boolean chestSwappable = !hasEquippedElytra && elytraSave
+                && player.containerMenu == player.inventoryMenu && player.inventoryMenu.getCarried().isEmpty()
+                && (chest.isEmpty() || (!hasEnchantmentFlag(chest, ENCH_BINDING_CURSE) && !isAgeLocked(player, chest)));
+
+        // Single-pass 36-slot inventory scan for Elytra, all 5 MLG item tiers, and Slow Falling potion
+        boolean allowMainInvMlg = distToGround < 0.0 || distToGround > 2.2;
+        int mlgLimit = allowMainInvMlg ? 36 : 9;
+        int invElytraSlot = -1;
+        int waterSlot = -1;
+        int slimeSlot = -1;
+        int haySlot = -1;
+        int cobwebSlot = -1;
+        int powderSnowSlot = -1;
+        int slowFallSplashSlot = -1;
+        int slowFallDrinkSlot = -1;
+        Inventory scanInv = player.getInventory();
+        for (int i = 0; i < 36; i++) {
+            ItemStack st = scanInv.getItem(i);
+            if (st.isEmpty()) continue;
+            ItemMeta meta = itemMetaOf(st);
+            if (i < mlgLimit && meta.mlgPriority >= 0) {
+                int p = meta.mlgPriority;
+                if (p == 0 && !nether && waterSlot < 0 && !isAgeLocked(player, st)) waterSlot = i;
+                else if (p == 1 && slimeSlot < 0 && !isAgeLocked(player, st)) slimeSlot = i;
+                else if (p == 2 && haySlot < 0 && !isAgeLocked(player, st)) haySlot = i;
+                else if (p == 3 && cobwebSlot < 0 && !isAgeLocked(player, st)) cobwebSlot = i;
+                else if (p == 4 && powderSnowSlot < 0 && !isAgeLocked(player, st)) powderSnowSlot = i;
+            }
+            if (chestSwappable && invElytraSlot < 0 && LivingEntity.canGlideUsing(st, EquipmentSlot.CHEST)
+                    && !isAgeLocked(player, st)) {
+                invElytraSlot = i;
+            }
+            if (potionReflex && (meta.splashPotion || meta.drinkPotion)
+                    && resolveStackPotionRole(st, meta) == PotionRole.SLOW_FALLING
+                    && !isAgeLocked(player, st)) {
+                if (meta.splashPotion) {
+                    if (slowFallSplashSlot < 0) slowFallSplashSlot = i;
+                } else if (slowFallDrinkSlot < 0) {
+                    slowFallDrinkSlot = i;
+                }
+            }
+        }
+        int slowFallSlot = slowFallSplashSlot >= 0 ? slowFallSplashSlot : slowFallDrinkSlot;
+
+        FallSaveAction action = evaluateFallSave(
+                fallDist,
+                distToGround,
+                vy,
+                player.getHealth(),
+                player.getMaxHealth(),
+                ffLevel,
+                protLevels,
+                lastProbedLandingMitigation,
+                false,
+                false,
+                false,
+                false,
+                isSurvival,
+                player.getAbilities().mayfly && !player.getAbilities().flying,
+                nether,
+                false,
+                hasEquippedElytra,
+                invElytraSlot >= 0,
+                waterSlot >= 0,
+                slimeSlot >= 0,
+                haySlot >= 0,
+                cobwebSlot >= 0,
+                powderSnowSlot >= 0,
+                slowFallSlot >= 0,
+                mlgFallDistance
+        );
+
+        if (action == FallSaveAction.NONE) {
             return false;
         }
-        if (mlgTriggeredInAir && distToGround > 2.2) {
+
+        if (action == FallSaveAction.FLIGHT) {
+            player.getAbilities().flying = true;
+            player.onUpdateAbilities();
+            flightRescueActive = true;
+            addActiveReflex("fall_flight_rescue");
+            if (!isFastThrottled(THROTTLE_FALL_FLIGHT)) {
+                markFastThrottle(THROTTLE_FALL_FLIGHT);
+                recordReflex("fall_save_mlg", "flight_enabled", "Activated flight to cancel fall",
+                        buildFallJson(fallDist, distToGround, "flight"), "WARN", false);
+            }
             return true;
         }
 
-        // Swap rescue item into hotbar if it lives in main inventory
+        if (action == FallSaveAction.ELYTRA_SWAP_AND_DEPLOY && invElytraSlot >= 0) {
+            int menuId = player.inventoryMenu.containerId;
+            int srcMenuSlot = toInventoryMenuSlot(invElytraSlot);
+            boolean hadChest = !chest.isEmpty();
+            gm.handleContainerInput(menuId, srcMenuSlot, 0, ContainerInput.PICKUP, player);
+            gm.handleContainerInput(menuId, INVENTORY_ARMOR_MENU_SLOT_CHEST, 0, ContainerInput.PICKUP, player);
+            if (hadChest || !player.inventoryMenu.getCarried().isEmpty()) {
+                gm.handleContainerInput(menuId, srcMenuSlot, 0, ContainerInput.PICKUP, player);
+            }
+            if (!player.inventoryMenu.getCarried().isEmpty()) {
+                gm.handleContainerInput(menuId, srcMenuSlot, 0, ContainerInput.PICKUP, player);
+            }
+            hasEquippedElytra = LivingEntity.canGlideUsing(player.getItemBySlot(EquipmentSlot.CHEST), EquipmentSlot.CHEST);
+            if (hasEquippedElytra) {
+                action = FallSaveAction.ELYTRA_DEPLOY;
+            }
+        }
+
+        if (action == FallSaveAction.ELYTRA_DEPLOY && hasEquippedElytra) {
+            // Level pitch slightly before deploying glide so player doesn't slam downward
+            if (player.getXRot() > 10.0f) {
+                player.setXRot(0.0f);
+                player.xRotO = 0.0f;
+            }
+            boolean started = player.tryToStartFallFlying();
+            if (started && player.connection != null) {
+                player.connection.send(new ServerboundPlayerCommandPacket(
+                        player, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING));
+            }
+            setMovementOverride(false, false, false, false, true, false, false);
+            elytraRescueActive = true;
+            addActiveReflex("fall_elytra_save");
+            if (!isFastThrottled(THROTTLE_FALL_ELYTRA)) {
+                markFastThrottle(THROTTLE_FALL_ELYTRA);
+                recordReflex("fall_save_mlg", "elytra_deployed", "Deployed Elytra glide to cancel fall",
+                        buildFallJson(fallDist, distToGround, "elytra"), "WARN", false);
+            }
+            return true;
+        }
+
+        if (action == FallSaveAction.SLOW_FALLING_POTION && slowFallSlot >= 0) {
+            if (useEmergencyPotionSlot(mc, player, gm, slowFallSlot, PotionRole.SLOW_FALLING)) {
+                addActiveReflex("fall_save_mlg");
+                if (!isFastThrottled(THROTTLE_FALL_MLG)) {
+                    markFastThrottle(THROTTLE_FALL_MLG);
+                    recordReflex("fall_save_mlg", "slow_falling_used", "Used Slow Falling potion to cancel fall",
+                            buildFallJson(fallDist, distToGround, "slow_falling_potion"), "WARN", false);
+                }
+                return true;
+            }
+        }
+
+        // Resolve exact rescue slot for ground MLG or pre-arming
+        int rescueSlot = switch (action) {
+            case WATER_BUCKET -> waterSlot;
+            case SLIME_BLOCK -> slimeSlot;
+            case HAY_BALE -> haySlot;
+            case COBWEB -> cobwebSlot;
+            case POWDER_SNOW -> powderSnowSlot;
+            case PRE_ARM_MLG -> firstNonNegative(waterSlot, slimeSlot, haySlot, cobwebSlot, powderSnowSlot);
+            default -> -1;
+        };
+        if (rescueSlot < 0) {
+            return false;
+        }
+
         Inventory inv = player.getInventory();
-        int hotbarSlot = rescueSlot;
         int prevSlot = inv.getSelectedSlot();
+        int hotbarSlot = rescueSlot;
         if (rescueSlot >= 9) {
             if (player.containerMenu != player.inventoryMenu || !player.inventoryMenu.getCarried().isEmpty()) {
                 return false;
@@ -914,37 +2518,46 @@ public final class SurvivalReflexEngine {
             inv.setSelectedSlot(hotbarSlot);
         }
 
-        ItemStack stack = inv.getItem(hotbarSlot);
-        String itemId = itemIdOf(stack);
-        // Aim straight down toward the ground below
+        // Pre-arm phase: hotbar selected & aimed straight down 2-6 ticks BEFORE impact for <1 tick deploy!
         player.setXRot(88.0f);
         player.xRotO = 88.0f;
+        if (action == FallSaveAction.PRE_ARM_MLG) {
+            addActiveReflex("fall_pre_arm_mlg");
+            return false; // don't block other checks while merely pre-arming high above ground
+        }
 
-        BlockPos targetSolid = findGroundBlockBelow(player, level, 6);
+        if (mlgTriggeredInAir && distToGround > 2.2) {
+            addActiveReflex("fall_save_mlg");
+            return true;
+        }
+
+        ItemStack stack = inv.getItem(hotbarSlot);
+        ItemMeta meta = itemMetaOf(stack);
+        String itemId = meta.id;
         boolean used = false;
-        if (targetSolid != null) {
-            if (itemId.equals("minecraft:water_bucket") || itemId.equals("minecraft:powder_snow_bucket")) {
-                Vec3 hitPos = new Vec3(targetSolid.getX() + 0.5, targetSolid.getY() + 1.0, targetSolid.getZ() + 0.5);
-                BlockHitResult hit = new BlockHitResult(hitPos, Direction.UP, targetSolid, false);
+        if (lastProbedGroundValid) {
+            BlockPos targetSolid = scratchGroundPos.immutable();
+            Vec3 hitPos = new Vec3(targetSolid.getX() + 0.5, targetSolid.getY() + 1.0, targetSolid.getZ() + 0.5);
+            BlockHitResult hit = new BlockHitResult(hitPos, Direction.UP, targetSolid, false);
+            if (meta.mlgPriority == 0 || meta.mlgPriority == 4) {
                 InteractionResult r = gm.useItemOn(player, InteractionHand.MAIN_HAND, hit);
                 used = r.consumesAction();
                 if (!used) {
                     used = gm.useItem(player, InteractionHand.MAIN_HAND).consumesAction();
                 }
-                if (used && itemId.equals("minecraft:water_bucket")) {
+                if (used) {
                     placedWaterPos = targetSolid.above();
+                    placedRescueIsPowderSnow = (meta.mlgPriority == 4);
                     placedWaterTicks = 0;
                     placedWaterRestoreSlot = prevSlot;
                 }
             } else {
-                Vec3 hitPos = new Vec3(targetSolid.getX() + 0.5, targetSolid.getY() + 1.0, targetSolid.getZ() + 0.5);
-                BlockHitResult hit = new BlockHitResult(hitPos, Direction.UP, targetSolid, false);
                 used = gm.useItemOn(player, InteractionHand.MAIN_HAND, hit).consumesAction();
             }
         }
 
         mlgTriggeredInAir = used || mlgTriggeredInAir;
-        active.add("fall_save_mlg");
+        addActiveReflex("fall_save_mlg");
         if (used) {
             recordReflex("fall_save_mlg", "mlg_deployed", "Deployed " + itemId + " to cancel fall",
                     buildFallJson(fallDist, distToGround, itemId), "WARN", false);
@@ -962,48 +2575,171 @@ public final class SurvivalReflexEngine {
         if (placedWaterTicks > WATER_PICKUP_MAX_WAIT_TICKS || player.isInLava() || player.isOnFire()) {
             if (placedWaterTicks > WATER_PICKUP_MAX_WAIT_TICKS) {
                 placedWaterPos = null;
+                placedRescueIsPowderSnow = false;
             }
             return;
         }
         if (!player.onGround() && !player.isInWater()) {
             return;
         }
-        if (player.getEyePosition().distanceToSqr(Vec3.atCenterOf(placedWaterPos)) > 20.25) {
+        double dx = (placedWaterPos.getX() + 0.5) - player.getX();
+        double dy = (placedWaterPos.getY() + 0.5) - player.getEyeY();
+        double dz = (placedWaterPos.getZ() + 0.5) - player.getZ();
+        if (dx * dx + dy * dy + dz * dz > 20.25) {
             placedWaterPos = null;
+            placedRescueIsPowderSnow = false;
             return;
         }
-        FluidState fs = level.getFluidState(placedWaterPos);
-        if (!fs.is(FluidTags.WATER) || !fs.isSource()) {
-            placedWaterPos = null;
-            return;
+        if (placedRescueIsPowderSnow) {
+            BlockState st = level.getBlockState(placedWaterPos);
+            if (!containsIgnoreCase(BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath(), "powder_snow")) {
+                placedWaterPos = null;
+                placedRescueIsPowderSnow = false;
+                return;
+            }
+        } else {
+            FluidState fs = level.getFluidState(placedWaterPos);
+            if (!fs.is(FluidTags.WATER) || !fs.isSource()) {
+                placedWaterPos = null;
+                return;
+            }
         }
         int emptyBucketSlot = findHotbarItemById(player, "minecraft:bucket");
         if (emptyBucketSlot < 0) {
             placedWaterPos = null;
+            placedRescueIsPowderSnow = false;
             return;
         }
         Inventory inv = player.getInventory();
         int prev = inv.getSelectedSlot();
         inv.setSelectedSlot(emptyBucketSlot);
-        Vec3 target = Vec3.atCenterOf(placedWaterPos);
-        aimInstant(player, target);
-        gm.useItem(player, InteractionHand.MAIN_HAND);
+        aimInstantCoords(player, placedWaterPos.getX() + 0.5, placedWaterPos.getY() + 0.5, placedWaterPos.getZ() + 0.5);
+        if (placedRescueIsPowderSnow) {
+            BlockHitResult hit = new BlockHitResult(
+                    new Vec3(placedWaterPos.getX() + 0.5, placedWaterPos.getY() + 0.5, placedWaterPos.getZ() + 0.5),
+                    Direction.UP, placedWaterPos, false);
+            if (!gm.useItemOn(player, InteractionHand.MAIN_HAND, hit).consumesAction()) {
+                gm.useItem(player, InteractionHand.MAIN_HAND);
+            }
+        } else {
+            gm.useItem(player, InteractionHand.MAIN_HAND);
+        }
         if (placedWaterRestoreSlot >= 0 && placedWaterRestoreSlot < 9) {
             inv.setSelectedSlot(placedWaterRestoreSlot);
         } else {
             inv.setSelectedSlot(prev);
         }
         placedWaterPos = null;
+        placedRescueIsPowderSnow = false;
         placedWaterRestoreSlot = -1;
     }
 
     // -------------------------------------------------------------------------
-    // Reflex 2: Lava / Fire Emergency
+    // Reflex 2: Suffocation Recovery (<1 tick zero-GC)
+    // -------------------------------------------------------------------------
+
+    private boolean tickSuffocationRecovery(
+            LocalPlayer player, ClientLevel level, MultiPlayerGameMode gm, boolean isCreativeOrSpec
+    ) {
+        if (!suffocationRescue || isCreativeOrSpec || !player.isInWall()) {
+            if (suffocationDigPos != null) {
+                gm.stopDestroyBlock();
+                suffocationDigPos = null;
+                if (suffocationRestoreSlot >= 0 && suffocationRestoreSlot < 9) {
+                    player.getInventory().setSelectedSlot(suffocationRestoreSlot);
+                }
+                suffocationRestoreSlot = -1;
+            }
+            return false;
+        }
+
+        int fx = Mth.floor(player.getX());
+        int feetY = Mth.floor(player.getY());
+        int eyeY = Mth.floor(player.getEyeY());
+        int crouchEyeY = Mth.floor(player.getY() + 1.27);
+        int fz = Mth.floor(player.getZ());
+
+        // Check if crouching immediately lowers eye hitbox into clear space (0-tick save!)
+        boolean crouchClears = false;
+        if (crouchEyeY < eyeY) {
+            scratchPos1.set(fx, crouchEyeY, fz);
+            if (level.isLoaded(scratchPos1)) {
+                BlockState crouchState = level.getBlockState(scratchPos1);
+                crouchClears = !crouchState.isSuffocating(level, scratchPos1)
+                        && !crouchState.is(BlockTags.CAUSES_SUFFOCATION)
+                        && crouchState.getCollisionShape(level, scratchPos1).isEmpty();
+            }
+        }
+
+        // Check 4 cardinal adjacent cells for an immediate step-out exit
+        boolean hasOpenExit = findSuffocationExitInto(level, fx, feetY, fz, scratchTargetPos);
+
+        // Locate breakable suffocating block at head position (or overlapping neighbor)
+        boolean headBreakable = findSuffocatingBlockInto(level, fx, eyeY, fz, scratchPos2);
+
+        SuffocationAction action = evaluateSuffocationRecovery(
+                true, false, crouchClears, hasOpenExit, headBreakable);
+        if (action == SuffocationAction.NONE) {
+            return false;
+        }
+
+        addActiveReflex("suffocation_recovery");
+        switch (action) {
+            case CROUCH_ESCAPE -> setMovementOverride(false, false, false, false, false, true, false);
+            case STEP_OUT -> {
+                double dx = (scratchTargetPos.getX() + 0.5) - player.getX();
+                double dz = (scratchTargetPos.getZ() + 0.5) - player.getZ();
+                steerYawToward(player, yawToDirectionDeg(dx, dz), 90.0f);
+                setMovementOverride(true, false, false, false, false, false, true);
+            }
+            case BREAK_HEAD_BLOCK -> {
+                BlockState targetState = level.getBlockState(scratchPos2);
+                int bestTool = findFastestHotbarToolFor(player, targetState);
+                Inventory inv = player.getInventory();
+                if (bestTool >= 0 && inv.getSelectedSlot() != bestTool) {
+                    if (suffocationRestoreSlot < 0) {
+                        suffocationRestoreSlot = inv.getSelectedSlot();
+                    }
+                    inv.setSelectedSlot(bestTool);
+                }
+                aimInstantCoords(player, scratchPos2.getX() + 0.5, scratchPos2.getY() + 0.5, scratchPos2.getZ() + 0.5);
+                BlockPos digTarget = (suffocationDigPos != null && suffocationDigPos.equals(scratchPos2))
+                        ? suffocationDigPos
+                        : scratchPos2.immutable();
+                Direction face = Direction.DOWN;
+                if (suffocationDigPos == null || !suffocationDigPos.equals(digTarget)) {
+                    suffocationDigPos = digTarget;
+                    gm.startDestroyBlock(digTarget, face);
+                } else {
+                    gm.continueDestroyBlock(digTarget, face);
+                }
+                SwingAnimation swingAnim = player.getItemInHand(InteractionHand.MAIN_HAND)
+                        .getOrDefault(DataComponents.ATTACK_ANIMATION, SwingAnimation.DEFAULT);
+                player.swing(InteractionHand.MAIN_HAND, swingAnim, false);
+            }
+            case JUMP_ESCAPE -> setMovementOverride(false, false, false, false, true, false, false);
+            default -> {
+            }
+        }
+
+        if (!isFastThrottled(THROTTLE_SUFFOCATION)) {
+            markFastThrottle(THROTTLE_SUFFOCATION);
+            JsonObject data = basePlayerMetrics(player);
+            data.addProperty("method", action.name().toLowerCase(Locale.ROOT));
+            recordReflex("suffocation_recovery", action.name().toLowerCase(Locale.ROOT),
+                    "Suffocating inside block — executing " + action.name().toLowerCase(Locale.ROOT),
+                    data, "ERROR", false);
+        }
+        return true;
+    }
+
+    // -------------------------------------------------------------------------
+    // Reflex 3: Lava / Fire Emergency
     // -------------------------------------------------------------------------
 
     private boolean tickLavaFireEmergency(
             Minecraft mc, LocalPlayer player, ClientLevel level,
-            MultiPlayerGameMode gm, boolean isSurvival, List<String> active
+            MultiPlayerGameMode gm, boolean isSurvival
     ) {
         if (!lavaFireRescue || !isSurvival) {
             return false;
@@ -1014,25 +2750,60 @@ public final class SurvivalReflexEngine {
             return false;
         }
 
-        active.add(inLava ? "lava_emergency" : "fire_emergency");
+        boolean hasFireRes = player.hasEffect(MobEffects.FIRE_RESISTANCE);
+        // Cosmetic burning while Fire Resistance is active needs no emergency override
+        if (hasFireRes && !inLava) {
+            return false;
+        }
 
-        // Try extinguishing with water bucket at feet (skip Nether where water evaporates)
-        if (!isNetherDimension(level) && !player.isInWater()) {
-            int bucketSlot = findHotbarItemById(player, "minecraft:water_bucket");
-            if (bucketSlot < 0 && player.containerMenu == player.inventoryMenu && player.inventoryMenu.getCarried().isEmpty()) {
-                int invBucket = findInventoryItemById(player, "minecraft:water_bucket");
-                if (invBucket >= 9 && !isAgeLocked(player, player.getInventory().getItem(invBucket))) {
-                    bucketSlot = player.getInventory().getSelectedSlot();
-                    gm.handleContainerInput(player.inventoryMenu.containerId, toInventoryMenuSlot(invBucket), bucketSlot, ContainerInput.SWAP, player);
+        boolean nether = isNetherDimension(level);
+        int waterBucketSlot = (!hasFireRes && !nether && !player.isInWater())
+                ? findItemSlotPreferHotbar(player, "minecraft:water_bucket", true)
+                : -1;
+        int fireResPotionSlot = (!hasFireRes && potionReflex)
+                ? findBestPotionSlotForRole(player, PotionRole.FIRE_RESISTANCE)
+                : -1;
+
+        boolean foundWaterEscape = false;
+        boolean foundSolidEscape = false;
+        if (waterBucketSlot < 0 && fireResPotionSlot < 0) {
+            foundWaterEscape = !hasFireRes && findNearestWaterBlockInto(player, level, 10, 4, scratchTargetPos);
+            if (!foundWaterEscape && inLava) {
+                foundSolidEscape = findNearestSafeSolidBlockInto(player, level, 10, 4, scratchTargetPos);
+            }
+        }
+
+        LavaFireAction action = evaluateLavaFireEscape(
+                inLava, onFire, player.isInWater(), true, nether, hasFireRes,
+                player.getHealth(), player.getMaxHealth(),
+                waterBucketSlot >= 0, fireResPotionSlot >= 0,
+                foundWaterEscape, foundSolidEscape
+        );
+        if (action == LavaFireAction.NONE) {
+            return false;
+        }
+
+        addActiveReflex(inLava ? "lava_emergency" : "fire_emergency");
+
+        // 1. Place water bucket at feet (outside Nether)
+        if (action == LavaFireAction.PLACE_WATER && waterBucketSlot >= 0) {
+            Inventory inv = player.getInventory();
+            int prev = inv.getSelectedSlot();
+            int hotbarSlot = waterBucketSlot;
+            if (waterBucketSlot >= 9) {
+                if (player.containerMenu == player.inventoryMenu && player.inventoryMenu.getCarried().isEmpty()) {
+                    hotbarSlot = prev;
+                    gm.handleContainerInput(player.inventoryMenu.containerId, toInventoryMenuSlot(waterBucketSlot), hotbarSlot, ContainerInput.SWAP, player);
+                } else {
+                    hotbarSlot = -1;
                 }
             }
-            if (bucketSlot >= 0) {
-                Inventory inv = player.getInventory();
-                int prev = inv.getSelectedSlot();
-                inv.setSelectedSlot(bucketSlot);
+            if (hotbarSlot >= 0) {
+                inv.setSelectedSlot(hotbarSlot);
                 player.setXRot(88.0f);
                 player.xRotO = 88.0f;
-                BlockPos floor = player.blockPosition().below();
+                BlockPos feetPos = player.blockPosition();
+                BlockPos floor = feetPos.below();
                 BlockHitResult hit = new BlockHitResult(
                         new Vec3(floor.getX() + 0.5, floor.getY() + 1.0, floor.getZ() + 0.5),
                         Direction.UP, floor, false
@@ -1042,30 +2813,56 @@ public final class SurvivalReflexEngine {
                     r = gm.useItem(player, InteractionHand.MAIN_HAND);
                 }
                 if (r.consumesAction()) {
-                    placedWaterPos = player.blockPosition();
+                    placedWaterPos = feetPos;
+                    placedRescueIsPowderSnow = false;
                     placedWaterTicks = 0;
                     placedWaterRestoreSlot = prev;
-                    JsonObject data = basePlayerMetrics(player);
-                    data.addProperty("inLava", inLava);
-                    data.addProperty("onFire", onFire);
-                    data.addProperty("method", "water_bucket");
-                    recordReflex("lava_fire_emergency", "extinguished_with_water",
-                            "Placed water bucket at feet to extinguish fire/lava", data, "ERROR", true);
+                    if (!isFastThrottled(THROTTLE_LAVA_WATER)) {
+                        markFastThrottle(THROTTLE_LAVA_WATER);
+                        JsonObject data = basePlayerMetrics(player);
+                        data.addProperty("inLava", inLava);
+                        data.addProperty("onFire", onFire);
+                        data.addProperty("method", "water_bucket");
+                        recordReflex("lava_fire_emergency", "extinguished_with_water",
+                                "Placed water bucket at feet to extinguish fire/lava", data, "ERROR", false);
+                    }
                     return true;
                 }
             }
         }
 
-        // Otherwise steer toward nearest water block, or nearest dry solid escape block
-        BlockPos escapeTarget = findNearestWaterBlock(player, level, 10, 4);
-        String escapeKind = "water";
-        if (escapeTarget == null && inLava) {
-            escapeTarget = findNearestSafeSolidBlock(player, level, 10, 4);
-            escapeKind = "safe_solid";
+        // 2. Use Fire Resistance potion (instant splash or drinkable — saves in the Nether!)
+        if (action == LavaFireAction.USE_FIRE_RES_POTION && fireResPotionSlot >= 0) {
+            if (useEmergencyPotionSlot(mc, player, gm, fireResPotionSlot, PotionRole.FIRE_RESISTANCE)) {
+                if (inLava) {
+                    setMovementOverride(false, false, false, false, true, false, false);
+                }
+                if (!isFastThrottled(THROTTLE_LAVA_POTION)) {
+                    markFastThrottle(THROTTLE_LAVA_POTION);
+                    JsonObject data = basePlayerMetrics(player);
+                    data.addProperty("inLava", inLava);
+                    data.addProperty("onFire", onFire);
+                    data.addProperty("method", "fire_resistance_potion");
+                    recordReflex("lava_fire_emergency", "fire_resistance_used",
+                            "Used Fire Resistance potion during lava/fire emergency", data, "ERROR", false);
+                }
+                return true;
+            }
         }
-        if (escapeTarget != null) {
-            double dx = escapeTarget.getX() + 0.5 - player.getX();
-            double dz = escapeTarget.getZ() + 0.5 - player.getZ();
+
+        // 3. Steer toward nearest water block, or nearest dry solid escape block (zero-alloc scan)
+        if (!foundWaterEscape && !foundSolidEscape) {
+            foundWaterEscape = !hasFireRes && findNearestWaterBlockInto(player, level, 10, 4, scratchTargetPos);
+            if (!foundWaterEscape && inLava) {
+                foundSolidEscape = findNearestSafeSolidBlockInto(player, level, 10, 4, scratchTargetPos);
+            }
+        }
+
+        boolean hasEscape = foundWaterEscape || foundSolidEscape;
+        String escapeKind = foundWaterEscape ? "water" : (foundSolidEscape ? "safe_solid" : "jump_only");
+        if (hasEscape) {
+            double dx = scratchTargetPos.getX() + 0.5 - player.getX();
+            double dz = scratchTargetPos.getZ() + 0.5 - player.getZ();
             float targetYaw = yawToDirectionDeg(dx, dz);
             steerYawToward(player, targetYaw, 35.0f);
             setMovementOverride(true, false, false, false, inLava || player.horizontalCollision, false, true);
@@ -1074,82 +2871,142 @@ public final class SurvivalReflexEngine {
             setMovementOverride(true, false, false, false, true, false, false);
         }
 
-        JsonObject data = basePlayerMetrics(player);
-        data.addProperty("inLava", inLava);
-        data.addProperty("onFire", onFire);
-        data.addProperty("escape", escapeTarget != null ? escapeKind : "jump_only");
-        if (escapeTarget != null) {
-            data.addProperty("targetX", escapeTarget.getX());
-            data.addProperty("targetY", escapeTarget.getY());
-            data.addProperty("targetZ", escapeTarget.getZ());
+        if (!isFastThrottled(THROTTLE_LAVA_EVAC)) {
+            markFastThrottle(THROTTLE_LAVA_EVAC);
+            JsonObject data = basePlayerMetrics(player);
+            data.addProperty("inLava", inLava);
+            data.addProperty("onFire", onFire);
+            data.addProperty("escape", escapeKind);
+            if (hasEscape) {
+                data.addProperty("targetX", scratchTargetPos.getX());
+                data.addProperty("targetY", scratchTargetPos.getY());
+                data.addProperty("targetZ", scratchTargetPos.getZ());
+            }
+            recordReflex("lava_fire_emergency", "evacuating",
+                    inLava ? "Player in lava — steering to " + (hasEscape ? escapeKind : "surface")
+                            : "Player on fire — seeking water",
+                    data, inLava ? "ERROR" : "WARN", false);
         }
-        recordReflex("lava_fire_emergency", "evacuating",
-                inLava ? "Player in lava — steering to " + (escapeTarget != null ? escapeKind : "surface")
-                        : "Player on fire — seeking water",
-                data, inLava ? "ERROR" : "WARN", true);
         return true;
     }
 
     // -------------------------------------------------------------------------
-    // Reflex 3: Drowning Rescue
+    // Reflex 4: Drowning Rescue
     // -------------------------------------------------------------------------
 
     private boolean tickDrowningRescue(
-            LocalPlayer player, ClientLevel level, boolean isCreativeOrSpec, List<String> active
+            Minecraft mc, LocalPlayer player, ClientLevel level,
+            MultiPlayerGameMode gm, boolean isCreativeOrSpec
     ) {
         if (!drowningRescue) {
             drowningActive = false;
+            clearDrowningDig(gm);
             return false;
         }
+        boolean hasWaterBreathing = player.hasEffect(MobEffects.WATER_BREATHING)
+                || player.hasEffect(MobEffects.CONDUIT_POWER)
+                || player.hasEffect(MobEffects.BREATH_OF_THE_NAUTILUS);
         boolean inWater = player.isInWater() || player.isUnderWater() || player.isEyeInFluid(FluidTags.WATER);
         int air = player.getAirSupply();
-        int recoverTarget = Math.min(player.getMaxAirSupply() - 20, airThreshold + 60);
-
-        boolean trigger = drowningActive
-                ? (inWater && !isCreativeOrSpec && air < recoverTarget)
-                : shouldRescueDrowning(air, airThreshold, inWater, isCreativeOrSpec);
-        if (!trigger) {
+        if (isCreativeOrSpec || !inWater || hasWaterBreathing) {
             drowningActive = false;
+            clearDrowningDig(gm);
+            return false;
+        }
+
+        // Check ceiling above head using reusable scratchPos1 (zero alloc)
+        int hx = Mth.floor(player.getX());
+        int hy = Mth.floor(player.getEyeY() + 1.0);
+        int hz = Mth.floor(player.getZ());
+        scratchPos1.set(hx, hy, hz);
+        boolean blockedAbove = level.isLoaded(scratchPos1)
+                && !level.getBlockState(scratchPos1).getCollisionShape(level, scratchPos1).isEmpty();
+        boolean hasOpenCol = blockedAbove && findOpenWaterColumnInto(player, level, 5, scratchTargetPos);
+        boolean ceilingBreakable = blockedAbove && !hasOpenCol
+                && level.getBlockState(scratchPos1).getDestroySpeed(level, scratchPos1) >= 0.0f;
+        int wbPotionSlot = (potionReflex && air <= 40)
+                ? findBestPotionSlotForRole(player, PotionRole.WATER_BREATHING)
+                : -1;
+
+        DrowningAction action = evaluateDrowningRecovery(
+                air, player.getMaxAirSupply(), airThreshold, true, false, false,
+                drowningActive, blockedAbove, hasOpenCol, wbPotionSlot >= 0, ceilingBreakable
+        );
+        if (action == DrowningAction.NONE) {
+            drowningActive = false;
+            clearDrowningDig(gm);
             return false;
         }
 
         drowningActive = true;
-        active.add("drowning_rescue");
+        addActiveReflex("drowning_rescue");
 
-        // Pitch upward toward surface
-        float targetPitch = -65.0f;
-        player.setXRot(moveToward(player.getXRot(), targetPitch, 20.0f));
-        player.xRotO = player.getXRot();
+        if (action == DrowningAction.USE_WATER_BREATHING_POTION && wbPotionSlot >= 0) {
+            if (useEmergencyPotionSlot(mc, player, gm, wbPotionSlot, PotionRole.WATER_BREATHING)) {
+                setMovementOverride(false, false, false, false, true, false, false);
+                return true;
+            }
+        }
 
-        // Check if ceiling directly above head blocks surfacing
-        BlockPos headAbove = BlockPos.containing(player.getX(), player.getEyePosition().y + 1.0, player.getZ());
-        boolean blockedAbove = !level.getBlockState(headAbove).getCollisionShape(level, headAbove).isEmpty();
-        boolean moveForward = false;
-        if (blockedAbove) {
-            BlockPos openCol = findOpenWaterColumn(player, level, 5);
-            if (openCol != null) {
-                double dx = openCol.getX() + 0.5 - player.getX();
-                double dz = openCol.getZ() + 0.5 - player.getZ();
+        if (action == DrowningAction.BREAK_CEILING) {
+            BlockState ceilState = level.getBlockState(scratchPos1);
+            int bestTool = findFastestHotbarToolFor(player, ceilState);
+            if (bestTool >= 0 && player.getInventory().getSelectedSlot() != bestTool) {
+                player.getInventory().setSelectedSlot(bestTool);
+            }
+            aimInstantCoords(player, hx + 0.5, hy + 0.1, hz + 0.5);
+            BlockPos digPos = (drowningDigPos != null && drowningDigPos.equals(scratchPos1))
+                    ? drowningDigPos : scratchPos1.immutable();
+            if (drowningDigPos == null || !drowningDigPos.equals(digPos)) {
+                drowningDigPos = digPos;
+                gm.startDestroyBlock(digPos, Direction.DOWN);
+            } else {
+                gm.continueDestroyBlock(digPos, Direction.DOWN);
+            }
+            SwingAnimation swingAnim = player.getItemInHand(InteractionHand.MAIN_HAND)
+                    .getOrDefault(DataComponents.ATTACK_ANIMATION, SwingAnimation.DEFAULT);
+            player.swing(InteractionHand.MAIN_HAND, swingAnim, false);
+            setMovementOverride(false, false, false, false, true, false, false);
+        } else {
+            clearDrowningDig(gm);
+            float targetPitch = -65.0f;
+            player.setXRot(moveToward(player.getXRot(), targetPitch, 20.0f));
+            player.xRotO = player.getXRot();
+            boolean moveForward = false;
+            if (action == DrowningAction.SEEK_OPEN_COLUMN && hasOpenCol) {
+                double dx = scratchTargetPos.getX() + 0.5 - player.getX();
+                double dz = scratchTargetPos.getZ() + 0.5 - player.getZ();
                 steerYawToward(player, yawToDirectionDeg(dx, dz), 30.0f);
                 moveForward = true;
             }
+            setMovementOverride(moveForward, false, false, false, true, false, air <= 40);
         }
-        setMovementOverride(moveForward, false, false, false, true, false, false);
 
-        JsonObject data = basePlayerMetrics(player);
-        data.addProperty("blockedAbove", blockedAbove);
-        recordReflex("drowning_rescue", "swimming_up",
-                "Low air (" + air + ") — swimming upward to surface", data, "WARN", true);
+        if (!isFastThrottled(THROTTLE_DROWNING)) {
+            markFastThrottle(THROTTLE_DROWNING);
+            JsonObject data = basePlayerMetrics(player);
+            data.addProperty("blockedAbove", blockedAbove);
+            data.addProperty("method", action.name().toLowerCase(Locale.ROOT));
+            recordReflex("drowning_rescue", "swimming_up",
+                    "Low air (" + air + ") — " + action.name().toLowerCase(Locale.ROOT), data, "WARN", false);
+        }
         return true;
     }
 
+    private void clearDrowningDig(MultiPlayerGameMode gm) {
+        if (drowningDigPos != null) {
+            gm.stopDestroyBlock();
+            drowningDigPos = null;
+        }
+    }
+
     // -------------------------------------------------------------------------
-    // Reflex 4: Creeper / Hostile / Projectile Reflex
+    // Reflex 5: Creeper / Hostile / Projectile Reflex
     // -------------------------------------------------------------------------
 
     private boolean tickCombatReflex(
             Minecraft mc, LocalPlayer player, ClientLevel level, MultiPlayerGameMode gm,
-            ThreatInfo threat, boolean isSurvival, List<String> active
+            ThreatInfo threat, boolean isSurvival
     ) {
         if (!isSurvival || threat == null) {
             if (shieldBlocking) {
@@ -1180,14 +3037,17 @@ public final class SurvivalReflexEngine {
 
             String action = threat.type.equals("creeper") ? "creeper_retreat"
                     : (threat.type.equals("audio_danger") ? "audio_danger_reflex" : "low_hp_retreat");
-            active.add(action);
-            JsonObject data = basePlayerMetrics(player);
-            data.add("threat", threat.toJson());
-            recordReflex(action, "retreating", "Retreating from " + threat.label, data, "WARN", true);
+            addActiveReflex(action);
+            if (!isFastThrottled(THROTTLE_COMBAT_RETREAT)) {
+                markFastThrottle(THROTTLE_COMBAT_RETREAT);
+                JsonObject data = basePlayerMetrics(player);
+                data.add("threat", threat.toJson());
+                recordReflex(action, "retreating", "Retreating from " + threat.label, data, "WARN", false);
+            }
             return true;
         }
 
-        if (raiseShield && ensureShieldReady(player, gm)) {
+        if (raiseShield && ensureShieldReady(player, gm, threat)) {
             steerYawToward(player, threat.bearingWorldYaw, 45.0f);
             if (!shieldBlocking) {
                 gm.useItem(player, InteractionHand.OFF_HAND);
@@ -1207,10 +3067,13 @@ public final class SurvivalReflexEngine {
             String action = threat.incomingProjectile ? "projectile_block"
                     : (threat.type.equals("creeper") ? "creeper_reflex"
                     : (threat.type.equals("audio_danger") ? "audio_danger_reflex" : "shield_block"));
-            active.add(action);
-            JsonObject data = basePlayerMetrics(player);
-            data.add("threat", threat.toJson());
-            recordReflex(action, "shield_raised", "Raised shield vs " + threat.label, data, "WARN", true);
+            addActiveReflex(action);
+            if (!isFastThrottled(THROTTLE_COMBAT_SHIELD)) {
+                markFastThrottle(THROTTLE_COMBAT_SHIELD);
+                JsonObject data = basePlayerMetrics(player);
+                data.add("threat", threat.toJson());
+                recordReflex(action, "shield_raised", "Raised shield vs " + threat.label, data, "WARN", false);
+            }
             return true;
         }
 
@@ -1241,18 +3104,24 @@ public final class SurvivalReflexEngine {
     }
 
     private ThreatInfo detectBestThreat(LocalPlayer player, ClientLevel level) {
-        ThreatInfo best = null;
         double bestPriority = -1.0;
+        String bestType = null;
+        String bestLabel = null;
+        Entity bestLabelEntity = null;
+        double bestDist = 0.0;
+        float bestYaw = 0.0f;
+        boolean bestIgnited = false;
+        boolean bestIncomingProj = false;
+        String bestSource = "world";
 
-        // 1. Single-pass world entity scan (distanceToSqr prefilter avoids redundant EntityRadar RPC,
-        //    passive-entity LOS raycasts, and per-tick JsonObject allocations).
+        // 1. Single-pass zero-alloc world entity scan (no Vec3 eye alloc, no ThreatInfo alloc in loop)
         double maxScanRange = Math.max(shieldThreatDistance + 4.0, 12.0);
         double maxScanRangeSq = maxScanRange * maxScanRange;
         double shieldDistSq = shieldThreatDistance * shieldThreatDistance;
-        Vec3 playerPos = player.getEyePosition();
         double px = player.getX();
         double py = player.getY();
         double pz = player.getZ();
+        double eyeY = player.getEyeY() - 0.3;
 
         for (Entity entity : level.entitiesForRendering()) {
             if (entity == null || entity == player || !entity.isAlive()) {
@@ -1271,7 +3140,14 @@ public final class SurvivalReflexEngine {
                 double prio = 100.0 - dist;
                 if (prio > bestPriority) {
                     bestPriority = prio;
-                    best = new ThreatInfo("tnt", "primed_tnt", dist, yawToDirectionDeg(dx, dz), false, false, "world");
+                    bestType = "tnt";
+                    bestLabel = "primed_tnt";
+                    bestLabelEntity = null;
+                    bestDist = dist;
+                    bestYaw = yawToDirectionDeg(dx, dz);
+                    bestIgnited = false;
+                    bestIncomingProj = false;
+                    bestSource = "world";
                 }
             } else if (entity instanceof Creeper creeper && distSq <= 49.0) {
                 boolean ignited = creeper.isIgnited() || creeper.getSwellDir() > 0 || creeper.getSwelling(1.0f) > 0.1f;
@@ -1279,14 +3155,28 @@ public final class SurvivalReflexEngine {
                 double prio = (ignited ? 95.0 : 60.0) - dist;
                 if (prio > bestPriority) {
                     bestPriority = prio;
-                    best = new ThreatInfo("creeper", "creeper", dist, yawToDirectionDeg(dx, dz), ignited, false, "world");
+                    bestType = "creeper";
+                    bestLabel = "creeper";
+                    bestLabelEntity = null;
+                    bestDist = dist;
+                    bestYaw = yawToDirectionDeg(dx, dz);
+                    bestIgnited = ignited;
+                    bestIncomingProj = false;
+                    bestSource = "world";
                 }
             } else if (entity instanceof EndCrystal && distSq <= 64.0) {
                 double dist = Math.sqrt(distSq);
                 double prio = 92.0 - dist;
                 if (prio > bestPriority) {
                     bestPriority = prio;
-                    best = new ThreatInfo("tnt", "end_crystal", dist, yawToDirectionDeg(dx, dz), false, false, "world");
+                    bestType = "tnt";
+                    bestLabel = "end_crystal";
+                    bestLabelEntity = null;
+                    bestDist = dist;
+                    bestYaw = yawToDirectionDeg(dx, dz);
+                    bestIgnited = false;
+                    bestIncomingProj = false;
+                    bestSource = "world";
                 }
             } else if (entity instanceof Projectile proj && distSq <= 144.0) {
                 if (proj.getOwner() == player) {
@@ -1294,7 +3184,7 @@ public final class SurvivalReflexEngine {
                 }
                 Vec3 vel = proj.getDeltaMovement();
                 if (isIncomingProjectile(
-                        playerPos.x, playerPos.y - 0.3, playerPos.z,
+                        px, eyeY, pz,
                         proj.getX(), proj.getY(), proj.getZ(),
                         vel.x, vel.y, vel.z,
                         1.2
@@ -1303,7 +3193,14 @@ public final class SurvivalReflexEngine {
                     double prio = 90.0 - dist;
                     if (prio > bestPriority) {
                         bestPriority = prio;
-                        best = new ThreatInfo("projectile", entityTypeId(entity), dist, yawToDirectionDeg(dx, dz), false, true, "world");
+                        bestType = "projectile";
+                        bestLabel = null;
+                        bestLabelEntity = entity;
+                        bestDist = dist;
+                        bestYaw = yawToDirectionDeg(dx, dz);
+                        bestIgnited = false;
+                        bestIncomingProj = true;
+                        bestSource = "world";
                     }
                 }
             } else if (entity instanceof AbstractSkeleton && distSq <= shieldDistSq) {
@@ -1311,7 +3208,14 @@ public final class SurvivalReflexEngine {
                 double prio = 50.0 - dist;
                 if (prio > bestPriority) {
                     bestPriority = prio;
-                    best = new ThreatInfo("skeleton", entityTypeId(entity), dist, yawToDirectionDeg(dx, dz), false, false, "world");
+                    bestType = "skeleton";
+                    bestLabel = null;
+                    bestLabelEntity = entity;
+                    bestDist = dist;
+                    bestYaw = yawToDirectionDeg(dx, dz);
+                    bestIgnited = false;
+                    bestIncomingProj = false;
+                    bestSource = "world";
                 }
             } else if (distSq <= shieldDistSq && entity instanceof LivingEntity
                     && (entity instanceof Enemy || (entity instanceof Mob mob && mob.isAggressive()))) {
@@ -1319,7 +3223,14 @@ public final class SurvivalReflexEngine {
                 double prio = 40.0 - dist;
                 if (prio > bestPriority) {
                     bestPriority = prio;
-                    best = new ThreatInfo("hostile", entityTypeId(entity), dist, yawToDirectionDeg(dx, dz), false, false, "world");
+                    bestType = "hostile";
+                    bestLabel = null;
+                    bestLabelEntity = entity;
+                    bestDist = dist;
+                    bestYaw = yawToDirectionDeg(dx, dz);
+                    bestIgnited = false;
+                    bestIncomingProj = false;
+                    bestSource = "world";
                 }
             }
         }
@@ -1330,63 +3241,60 @@ public final class SurvivalReflexEngine {
             long ageMs = System.currentTimeMillis() - audio.timestampMs;
             if (ageMs <= AUDIO_DANGER_TTL_MS && audio.distance <= AUDIO_DANGER_MAX_DIST) {
                 float worldYaw = wrapAngleDeg(player.getYRot() + (float) audio.relativeBearingDeg);
-                boolean isCreeperAudio = audio.soundId.contains("creeper") || audio.soundId.contains("hiss");
+                boolean isCreeperAudio = containsIgnoreCase(audio.soundId, "creeper")
+                        || containsIgnoreCase(audio.soundId, "hiss");
                 double prio = (isCreeperAudio ? 80.0 : 55.0) - Math.min(audio.distance, 12.0);
                 if (prio > bestPriority) {
-                    best = new ThreatInfo(
-                            isCreeperAudio ? "creeper" : "audio_danger",
-                            audio.soundId,
-                            audio.distance,
-                            worldYaw,
-                            isCreeperAudio,
-                            false,
-                            "audio"
-                    );
+                    bestPriority = prio;
+                    bestType = isCreeperAudio ? "creeper" : "audio_danger";
+                    bestLabel = audio.soundId;
+                    bestLabelEntity = null;
+                    bestDist = audio.distance;
+                    bestYaw = worldYaw;
+                    bestIgnited = isCreeperAudio;
+                    bestIncomingProj = false;
+                    bestSource = "audio";
                 }
             } else {
                 lastAudioDanger = null;
             }
         }
 
-        return best;
+        if (bestType == null) {
+            return null;
+        }
+        String label = bestLabel != null ? bestLabel : entityTypeId(bestLabelEntity);
+        return new ThreatInfo(bestType, label, bestDist, bestYaw, bestIgnited, bestIncomingProj, bestSource);
     }
 
     // -------------------------------------------------------------------------
-    // Reflex 5: Auto-Armor & Offhand
+    // Reflex 6: Auto-Armor & Clean Shield / Totem Offhand Management
     // -------------------------------------------------------------------------
 
     private EquipmentSwapResult equipBestArmor(LocalPlayer player, MultiPlayerGameMode gm, boolean publishAlways) {
         if (player.containerMenu != player.inventoryMenu || !player.inventoryMenu.getCarried().isEmpty()) {
-            return new EquipmentSwapResult(List.of(), 0.0, 0.0, List.of());
+            return EquipmentSwapResult.EMPTY;
         }
         int menuId = player.inventoryMenu.containerId;
         double scoreBefore = 0.0;
         double scoreAfter = 0.0;
-        List<JsonObject> swapped = new ArrayList<>();
-        List<String> lockedItems = new ArrayList<>();
+        List<JsonObject> swapped = null;
+        List<String> lockedItems = null;
 
-        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-        int[] armorMenuSlots = {
-                INVENTORY_ARMOR_MENU_SLOT_HEAD,
-                INVENTORY_ARMOR_MENU_SLOT_CHEST,
-                INVENTORY_ARMOR_MENU_SLOT_LEGS,
-                INVENTORY_ARMOR_MENU_SLOT_FEET
-        };
-
-        for (int s = 0; s < slots.length; s++) {
-            EquipmentSlot eqSlot = slots[s];
-            int armorMenuSlot = armorMenuSlots[s];
+        for (int s = 0; s < ARMOR_SLOTS.length; s++) {
+            EquipmentSlot eqSlot = ARMOR_SLOTS[s];
+            int armorMenuSlot = ARMOR_MENU_SLOTS[s];
             ItemStack current = player.getItemBySlot(eqSlot);
             double curScore = scoreArmorStack(current, eqSlot);
             scoreBefore += curScore;
 
             // Respect Curse of Binding and OalgoCraft AgeLock on equipped armor
-            if (!current.isEmpty() && (hasEnchantmentToken(current, "binding_curse") || isAgeLocked(player, current))) {
+            if (!current.isEmpty() && (hasEnchantmentFlag(current, ENCH_BINDING_CURSE) || isAgeLocked(player, current))) {
                 scoreAfter += curScore;
                 continue;
             }
             // Don't rip off elytra automatically unless empty or broken
-            if (!current.isEmpty() && itemIdOf(current).contains("elytra") && durabilityRatio(current) > 0.05) {
+            if (!current.isEmpty() && itemMetaOf(current).elytra && durabilityRatio(current) > 0.05) {
                 scoreAfter += curScore;
                 continue;
             }
@@ -1402,8 +3310,9 @@ public final class SurvivalReflexEngine {
                 if (eq == null || eq.slot() != eqSlot) continue;
                 if (isAgeLocked(player, candidate)) {
                     String lockedId = itemIdOf(candidate);
-                    if (!lockedId.isEmpty() && !lockedItems.contains(lockedId)) {
-                        lockedItems.add(lockedId);
+                    if (!lockedId.isEmpty()) {
+                        if (lockedItems == null) lockedItems = new ArrayList<>(4);
+                        if (!lockedItems.contains(lockedId)) lockedItems.add(lockedId);
                     }
                     continue;
                 }
@@ -1441,6 +3350,7 @@ public final class SurvivalReflexEngine {
                     swap.addProperty("to", newId);
                     swap.addProperty("scoreBefore", round2(curScore));
                     swap.addProperty("scoreAfter", round2(bestScore));
+                    if (swapped == null) swapped = new ArrayList<>(4);
                     swapped.add(swap);
                     scoreAfter += bestScore;
 
@@ -1456,10 +3366,14 @@ public final class SurvivalReflexEngine {
             }
         }
 
-        if (publishAlways && swapped.isEmpty()) {
-            // No-op status stays quiet unless called from RPC
+        if (!publishAlways && swapped == null && lockedItems == null) {
+            return EquipmentSwapResult.EMPTY;
         }
-        return new EquipmentSwapResult(swapped, scoreBefore, scoreAfter, lockedItems);
+        return new EquipmentSwapResult(
+                swapped != null ? swapped : List.of(),
+                scoreBefore,
+                scoreAfter,
+                lockedItems != null ? lockedItems : List.of());
     }
 
     private List<JsonObject> optimizeOffhand(
@@ -1472,8 +3386,27 @@ public final class SurvivalReflexEngine {
             LocalPlayer player, MultiPlayerGameMode gm, boolean danger, boolean forceEquip, List<String> lockedItems
     ) {
         List<JsonObject> swapped = new ArrayList<>();
+        boolean hasFireRes = player.hasEffect(MobEffects.FIRE_RESISTANCE);
+        optimizeOffhandFast(player, gm, danger, false, lastThreat, player.isInLava() && !hasFireRes,
+                false, forceEquip, false, swapped, lockedItems);
+        return swapped;
+    }
+
+    private void optimizeOffhandFast(
+            LocalPlayer player,
+            MultiPlayerGameMode gm,
+            boolean danger,
+            boolean wantShieldBlock,
+            ThreatInfo threat,
+            boolean inLavaWithoutFireRes,
+            boolean fatalFallImminent,
+            boolean forceEquip,
+            boolean urgentOnly,
+            List<JsonObject> swappedOut,
+            List<String> lockedItems
+    ) {
         if (player.containerMenu != player.inventoryMenu || !player.inventoryMenu.getCarried().isEmpty()) {
-            return swapped;
+            return;
         }
         ItemStack offhand = player.getItemBySlot(EquipmentSlot.OFFHAND);
         if (isAgeLocked(player, offhand)) {
@@ -1483,22 +3416,92 @@ public final class SurvivalReflexEngine {
                     lockedItems.add(lockedId);
                 }
             }
-            return swapped;
+            return;
         }
-        boolean hasTotemInOff = isTotemStack(offhand);
-        boolean hasShieldInOff = isShieldStack(offhand);
 
-        boolean wantTotem = (preferTotem && (player.getHealth() <= totemHpThreshold || danger))
-                || player.getHealth() <= retreatHpThreshold;
-        int totemIdx = wantTotem ? findOffhandCandidate(player, true, lockedItems) : -1;
-        int shieldIdx = findOffhandCandidate(player, false, lockedItems);
-
-        if (wantTotem && !hasTotemInOff && totemIdx >= 0) {
-            swapWithOffhand(player, gm, totemIdx, offhand, "totem_of_undying", swapped);
-        } else if (!hasTotemInOff && !hasShieldInOff && (danger || forceEquip || offhand.isEmpty()) && shieldIdx >= 0) {
-            swapWithOffhand(player, gm, shieldIdx, offhand, "shield", swapped);
+        boolean holdingTotem = isTotemStack(offhand);
+        boolean holdingShield = isShieldStack(offhand);
+        // Single-pass 36-slot offhand candidate scan for BOTH totem & shield
+        int totemIdx = -1;
+        int shieldIdx = -1;
+        boolean needTotemScan = !holdingTotem;
+        boolean needShieldScan = !holdingShield;
+        if (needTotemScan || needShieldScan) {
+            Inventory inv = player.getInventory();
+            for (int i = 0; i < 36; i++) {
+                ItemStack st = inv.getItem(i);
+                if (st.isEmpty()) continue;
+                if (needTotemScan && totemIdx < 0 && isTotemStack(st)) {
+                    if (isAgeLocked(player, st)) {
+                        if (lockedItems != null) {
+                            String lockedId = itemIdOf(st);
+                            if (!lockedId.isEmpty() && !lockedItems.contains(lockedId)) lockedItems.add(lockedId);
+                        }
+                    } else {
+                        totemIdx = i;
+                        if (!needShieldScan || shieldIdx >= 0) break;
+                    }
+                } else if (needShieldScan && shieldIdx < 0 && isShieldStack(st)) {
+                    if (isAgeLocked(player, st)) {
+                        if (lockedItems != null) {
+                            String lockedId = itemIdOf(st);
+                            if (!lockedId.isEmpty() && !lockedItems.contains(lockedId)) lockedItems.add(lockedId);
+                        }
+                    } else {
+                        shieldIdx = i;
+                        if (!needTotemScan || totemIdx >= 0) break;
+                    }
+                }
+            }
         }
-        return swapped;
+        boolean hasTotem = holdingTotem || totemIdx >= 0;
+        boolean hasShield = holdingShield || shieldIdx >= 0;
+
+        boolean lethalBurst = threat != null && (
+                (threat.type.equals("audio_danger") && (containsIgnoreCase(threat.label, "warden")
+                        || containsIgnoreCase(threat.label, "sonic_boom")))
+                || (threat.type.equals("creeper") && threat.creeperIgnited && threat.distance <= 4.5 && !hasShield)
+                || (threat.type.equals("tnt") && threat.distance <= 5.5 && !hasShield)
+        );
+
+        OffhandChoice choice = chooseOffhandItem(
+                player.getHealth(),
+                player.getMaxHealth(),
+                totemHpThreshold,
+                retreatHpThreshold,
+                preferTotem,
+                danger,
+                wantShieldBlock,
+                lethalBurst,
+                inLavaWithoutFireRes,
+                fatalFallImminent,
+                hasTotem,
+                hasShield,
+                holdingTotem,
+                holdingShield,
+                offhand.isEmpty(),
+                forceEquip
+        );
+
+        if (choice == OffhandChoice.KEEP) {
+            return;
+        }
+        boolean isEmergencyTotem = choice == OffhandChoice.TOTEM;
+        if (urgentOnly && !isEmergencyTotem && !(choice == OffhandChoice.SHIELD && wantShieldBlock)) {
+            return;
+        }
+        // Prevent Shield<->Totem oscillation with short hysteresis cooldown; lethal Totem always bypasses!
+        if (!forceEquip && !isEmergencyTotem && offhandSwapCooldown > 0) {
+            return;
+        }
+
+        if (choice == OffhandChoice.TOTEM && totemIdx >= 0) {
+            swapWithOffhand(player, gm, totemIdx, offhand, "totem_of_undying", swappedOut);
+            offhandSwapCooldown = OFFHAND_SWAP_COOLDOWN_TICKS;
+        } else if (choice == OffhandChoice.SHIELD && shieldIdx >= 0) {
+            swapWithOffhand(player, gm, shieldIdx, offhand, wantShieldBlock ? "shield_reflex" : "shield", swappedOut);
+            offhandSwapCooldown = OFFHAND_SWAP_COOLDOWN_TICKS;
+        }
     }
 
     private void swapWithOffhand(
@@ -1526,11 +3529,13 @@ public final class SurvivalReflexEngine {
         swap.addProperty("from", oldId);
         swap.addProperty("to", newId);
         swap.addProperty("reason", reason);
-        swapped.add(swap);
+        if (swapped != null) {
+            swapped.add(swap);
+        }
         recordReflex("auto_offhand", "equipped", "Placed " + newId + " in offhand (" + reason + ")", swap, "INFO", false);
     }
 
-    private boolean ensureShieldReady(LocalPlayer player, MultiPlayerGameMode gm) {
+    private boolean ensureShieldReady(LocalPlayer player, MultiPlayerGameMode gm, ThreatInfo threat) {
         ItemStack offhand = player.getItemBySlot(EquipmentSlot.OFFHAND);
         if (isShieldStack(offhand)) {
             return !isAgeLocked(player, offhand);
@@ -1541,29 +3546,163 @@ public final class SurvivalReflexEngine {
         if (isAgeLocked(player, offhand)) {
             return false;
         }
+        boolean holdingTotem = isTotemStack(offhand);
         int shieldIdx = findOffhandCandidate(player, false, null);
         if (shieldIdx < 0) {
             return false;
         }
-        // Keep totem equipped if critically low HP and totem is already in offhand
-        if (isTotemStack(offhand) && player.getHealth() <= retreatHpThreshold) {
+        boolean hasFireRes = player.hasEffect(MobEffects.FIRE_RESISTANCE);
+        OffhandChoice choice = chooseOffhandItem(
+                player.getHealth(),
+                player.getMaxHealth(),
+                totemHpThreshold,
+                retreatHpThreshold,
+                preferTotem,
+                true,
+                true,
+                false,
+                player.isInLava() && !hasFireRes,
+                false,
+                holdingTotem || findOffhandCandidate(player, true, null) >= 0,
+                true,
+                holdingTotem,
+                false,
+                offhand.isEmpty(),
+                false
+        );
+        if (choice != OffhandChoice.SHIELD) {
             return false;
         }
-        swapWithOffhand(player, gm, shieldIdx, offhand, "shield_reflex", new ArrayList<>());
+        swapWithOffhand(player, gm, shieldIdx, offhand, "shield_reflex", null);
+        offhandSwapCooldown = OFFHAND_SWAP_COOLDOWN_TICKS;
         return isShieldStack(player.getItemBySlot(EquipmentSlot.OFFHAND));
     }
 
     // -------------------------------------------------------------------------
-    // Reflex 6: Auto-Eat / Auto-Drink
+    // Reflex 7: Smart Emergency Potion / Auto-Eat / Auto-Drink
     // -------------------------------------------------------------------------
 
+    private boolean tryUseEmergencyPotion(
+            Minecraft mc, LocalPlayer player, MultiPlayerGameMode gm,
+            boolean danger, boolean inLavaNoRes, boolean hasFireRes,
+            boolean isDrowning, boolean fallingHigh
+    ) {
+        if (isEating) {
+            return false;
+        }
+        float hp = player.getHealth();
+        float maxHp = player.getMaxHealth();
+        boolean inLava = player.isInLava();
+        boolean onFire = player.isOnFire() || player.getRemainingFireTicks() > 0;
+        boolean hasRegen = player.hasEffect(MobEffects.REGENERATION);
+        boolean hasWaterBreathing = player.hasEffect(MobEffects.WATER_BREATHING)
+                || player.hasEffect(MobEffects.CONDUIT_POWER)
+                || player.hasEffect(MobEffects.BREATH_OF_THE_NAUTILUS);
+        boolean hasSlowFalling = player.hasEffect(MobEffects.SLOW_FALLING);
+        boolean hasPoisonOrWither = player.hasEffect(MobEffects.POISON) || player.hasEffect(MobEffects.WITHER);
+
+        // Fast bail when healthy and no potion-relevant emergency is active (0 alloc, 0 inventory scan!)
+        boolean lowHp = hp <= maxHp * 0.50f && (maxHp - hp) >= 4.0f;
+        if (!lowHp && !inLavaNoRes && !(onFire && !hasFireRes && hp <= maxHp * 0.65f)
+                && !isDrowning && !fallingHigh && !(hasPoisonOrWither && hp <= maxHp * 0.60f)) {
+            return false;
+        }
+
+        Inventory inv = player.getInventory();
+        int bestSlot = -1;
+        PotionRole bestRole = PotionRole.NONE;
+        double bestScore = 0.0;
+        for (int i = 0; i < 36; i++) {
+            ItemStack st = inv.getItem(i);
+            if (st.isEmpty()) continue;
+            ItemMeta meta = itemMetaOf(st);
+            if (!meta.splashPotion && !meta.drinkPotion && !meta.milkBucket) continue;
+            if (isAgeLocked(player, st)) continue;
+            PotionRole role = resolveStackPotionRole(st, meta);
+            if (role == PotionRole.NONE) continue;
+            double score = scoreEmergencyPotion(
+                    role, meta.splashPotion, hp, maxHp, danger, inLava, onFire,
+                    hasFireRes, hasRegen, isDrowning, hasWaterBreathing,
+                    fallingHigh, hasSlowFalling, hasPoisonOrWither);
+            if (score <= 0.0) continue;
+            if (i < 9) {
+                score += 2.0; // slight preference for already-on-hotbar potion
+            }
+            if (score > bestScore) {
+                bestScore = score;
+                bestSlot = i;
+                bestRole = role;
+            }
+        }
+        if (bestSlot < 0) {
+            return false;
+        }
+        if (useEmergencyPotionSlot(mc, player, gm, bestSlot, bestRole)) {
+            addActiveReflex("emergency_potion");
+            if (!isFastThrottled(THROTTLE_POTION_HEAL)) {
+                markFastThrottle(THROTTLE_POTION_HEAL);
+                JsonObject data = basePlayerMetrics(player);
+                data.addProperty("role", bestRole.name().toLowerCase(Locale.ROOT));
+                data.addProperty("itemId", itemIdOf(inv.getItem(bestSlot)));
+                recordReflex("emergency_potion", "used",
+                        "Used emergency " + bestRole.name().toLowerCase(Locale.ROOT), data, "WARN", false);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private boolean useEmergencyPotionSlot(
+            Minecraft mc, LocalPlayer player, MultiPlayerGameMode gm, int invIdx, PotionRole role
+    ) {
+        Inventory inv = player.getInventory();
+        ItemStack stack = inv.getItem(invIdx);
+        if (stack.isEmpty() || isAgeLocked(player, stack)) {
+            return false;
+        }
+        ItemMeta meta = itemMetaOf(stack);
+        // Instant <1 tick self-splash for splash potions (aim straight down and throw, restore slot immediately)
+        if (meta.splashPotion) {
+            int prevSlot = inv.getSelectedSlot();
+            int hotbarSlot = invIdx;
+            if (invIdx >= 9) {
+                if (player.containerMenu != player.inventoryMenu || !player.inventoryMenu.getCarried().isEmpty()) {
+                    return false;
+                }
+                hotbarSlot = prevSlot;
+                gm.handleContainerInput(player.inventoryMenu.containerId, toInventoryMenuSlot(invIdx), hotbarSlot, ContainerInput.SWAP, player);
+            }
+            if (inv.getSelectedSlot() != hotbarSlot) {
+                inv.setSelectedSlot(hotbarSlot);
+            }
+            float prevPitch = player.getXRot();
+            player.setXRot(85.0f);
+            player.xRotO = 85.0f;
+            InteractionResult res = gm.useItem(player, InteractionHand.MAIN_HAND);
+            player.setXRot(prevPitch);
+            player.xRotO = prevPitch;
+            if (prevSlot != hotbarSlot) {
+                inv.setSelectedSlot(prevSlot);
+            }
+            eatCooldownRemaining = Math.max(eatCooldownRemaining, 10);
+            return res.consumesAction();
+        }
+        // Drinkable potion or milk bucket uses standard consume hold
+        if (isEating) {
+            return false;
+        }
+        beginConsume(mc, player, gm, invIdx, true, player.getFoodData().getFoodLevel(), readToughAsNailsThirst(player));
+        return isEating;
+    }
+
     private void tryStartEatingOrDrinking(
-            Minecraft mc, LocalPlayer player, MultiPlayerGameMode gm, List<String> active
+            Minecraft mc, LocalPlayer player, MultiPlayerGameMode gm, boolean danger, boolean hasFireRes
     ) {
         int foodLevel = player.getFoodData().getFoodLevel();
         float health = player.getHealth();
         float maxHealth = player.getMaxHealth();
-        boolean lowHealth = health < maxHealth * 0.5f;
+        boolean inLavaOrFire = player.isInLava() || player.isOnFire() || player.getRemainingFireTicks() > 0;
+        boolean hasRegen = player.hasEffect(MobEffects.REGENERATION);
         int thirst = readToughAsNailsThirst(player);
         int maxThirst = readToughAsNailsMaxThirst(player);
 
@@ -1577,48 +3716,73 @@ public final class SurvivalReflexEngine {
         if (forceDrink || (thirsty && (maxThirst <= 0 || thirst < maxThirst))) {
             int drinkSlot = findBestDrinkSlot(player);
             if (drinkSlot >= 0) {
-                beginConsume(mc, player, gm, drinkSlot, true, foodLevel, thirst, active);
+                beginConsume(mc, player, gm, drinkSlot, true, foodLevel, thirst);
                 return;
             }
         }
 
-        // 2. Check food need
+        // 2. Check food need (fast bail when neither forced nor eligible to eat)
+        boolean normalEligible = forceEat
+                || shouldEat(foodLevel, health, maxHealth, foodThreshold, healthEatRatio, true, eatCooldownRemaining > 0);
+        boolean criticalHealEligible = !forceEat && eatCooldownRemaining <= 0
+                && !shouldConservePremiumFood("minecraft:golden_apple", health, maxHealth, foodLevel,
+                        danger, inLavaOrFire, hasFireRes, hasRegen);
+        if (!normalEligible && !criticalHealEligible) {
+            return;
+        }
+
         boolean allowHarmfulNow = allowHarmfulFood || (foodLevel <= 4 && health <= 10.0f);
-        int foodSlot = findBestFoodSlot(player, foodLevel, lowHealth, allowHarmfulNow, forceEat);
+        int foodSlot = findBestFoodSlot(
+                player, foodLevel, health, maxHealth, danger, inLavaOrFire, hasFireRes, hasRegen,
+                allowHarmfulNow, forceEat);
         boolean hasFood = foodSlot >= 0;
 
-        // Update food/drink completion checks
         boolean wantEat = forceEat
                 ? (hasFood && (foodLevel < 20 || canAlwaysEat(player.getInventory().getItem(foodSlot))))
                 : shouldEat(foodLevel, health, maxHealth, foodThreshold, healthEatRatio, hasFood, eatCooldownRemaining > 0);
 
-        // Allow golden apple emergency heal even when foodLevel == 20
-        if (!wantEat && hasFood && eatCooldownRemaining <= 0 && health < maxHealth * 0.45f) {
+        // Allow golden apple emergency heal when foodLevel == 20 ONLY when not conserved (never on minor scrapes)
+        if (!wantEat && hasFood && eatCooldownRemaining <= 0 && criticalHealEligible) {
             ItemStack st = player.getInventory().getItem(foodSlot);
-            if (canAlwaysEat(st)) {
+            ItemMeta meta = itemMetaOf(st);
+            if (canAlwaysEat(st) && !shouldConservePremiumFood(
+                    meta.id, health, maxHealth, foodLevel, danger, inLavaOrFire, hasFireRes, hasRegen)) {
                 wantEat = true;
             }
         }
 
+        // Never waste a Golden Apple / Enchanted Golden Apple on routine hunger when it is the only food
+        if (wantEat && !forceEat && hasFood) {
+            ItemStack st = player.getInventory().getItem(foodSlot);
+            ItemMeta meta = itemMetaOf(st);
+            if ((meta.goldenApple || meta.enchantedGoldenApple)
+                    && shouldConservePremiumFood(meta.id, health, maxHealth, foodLevel,
+                            danger, inLavaOrFire, hasFireRes, hasRegen)) {
+                wantEat = false;
+            }
+        }
+
         if (wantEat) {
-            beginConsume(mc, player, gm, foodSlot, false, foodLevel, thirst, active);
-        } else if (foodLevel <= 6 && !hasFood && eatCooldownRemaining <= 0) {
+            beginConsume(mc, player, gm, foodSlot, false, foodLevel, thirst);
+        } else if (foodLevel <= 6 && !hasFood && eatCooldownRemaining <= 0 && !isFastThrottled(THROTTLE_STARVING)) {
+            markFastThrottle(THROTTLE_STARVING);
             JsonObject data = basePlayerMetrics(player);
             data.addProperty("reason", "no_food_in_inventory");
             recordReflex("auto_eat", "starving_no_food", "Food critical (" + foodLevel + ") and no edible food found",
-                    data, "WARN", true);
+                    data, "WARN", false);
         }
     }
 
     private void beginConsume(
             Minecraft mc, LocalPlayer player, MultiPlayerGameMode gm,
-            int invIdx, boolean isDrink, int startFood, int startThirst, List<String> active
+            int invIdx, boolean isDrink, int startFood, int startThirst
     ) {
         Inventory inv = player.getInventory();
         int prevSlot = inv.getSelectedSlot();
         int hotbarSlot = invIdx;
-        String expectedItemId = itemIdOf(inv.getItem(invIdx));
-        if (isAgeLocked(player, inv.getItem(invIdx))) {
+        ItemStack initialStack = inv.getItem(invIdx);
+        String expectedItemId = itemIdOf(initialStack);
+        if (isAgeLocked(player, initialStack)) {
             return;
         }
         if (invIdx >= 9) {
@@ -1653,7 +3817,7 @@ public final class SurvivalReflexEngine {
                 mc.options.keyUse.setDown(true);
                 weHoldKeyUse = true;
             }
-            active.add(isDrink ? "auto_drink" : "auto_eat");
+            addActiveReflex(isDrink ? "auto_drink" : "auto_eat");
 
             JsonObject data = basePlayerMetrics(player);
             data.addProperty("itemId", itemId);
@@ -1671,7 +3835,7 @@ public final class SurvivalReflexEngine {
 
     private void tickActiveEating(
             Minecraft mc, LocalPlayer player, ClientLevel level,
-            MultiPlayerGameMode gm, boolean interrupted, List<String> active
+            MultiPlayerGameMode gm, boolean interrupted
     ) {
         eatTicksElapsed++;
         int currentFood = player.getFoodData().getFoodLevel();
@@ -1687,7 +3851,7 @@ public final class SurvivalReflexEngine {
             return;
         }
 
-        active.add(eatingDrink ? "auto_drink" : "auto_eat");
+        addActiveReflex(eatingDrink ? "auto_drink" : "auto_eat");
         if (mc.options != null && mc.options.keyUse != null) {
             mc.options.keyUse.setDown(true);
             weHoldKeyUse = true;
@@ -1733,16 +3897,22 @@ public final class SurvivalReflexEngine {
     }
 
     // -------------------------------------------------------------------------
-    // Reflex 7: Auto-Torch
+    // Reflex 8: Auto-Torch
     // -------------------------------------------------------------------------
 
-    private void tickAutoTorch(LocalPlayer player, ClientLevel level, MultiPlayerGameMode gm, List<String> active) {
-        BlockPos feet = player.blockPosition();
-        int blockLight = level.getBrightness(LightLayer.BLOCK, feet);
-        BlockPos below = feet.below();
+    private void tickAutoTorch(LocalPlayer player, ClientLevel level, MultiPlayerGameMode gm) {
+        int fx = Mth.floor(player.getX());
+        int fy = Mth.floor(player.getY());
+        int fz = Mth.floor(player.getZ());
+        scratchPos1.set(fx, fy, fz);
+        int blockLight = level.getBrightness(LightLayer.BLOCK, scratchPos1);
+        if (blockLight != 0) {
+            return;
+        }
+        scratchPos2.set(fx, fy - 1, fz);
         boolean onSolidFloor = player.onGround()
-                && !level.getBlockState(below).getCollisionShape(level, below).isEmpty()
-                && level.getBlockState(feet).canBeReplaced();
+                && !level.getBlockState(scratchPos2).getCollisionShape(level, scratchPos2).isEmpty()
+                && level.getBlockState(scratchPos1).canBeReplaced();
         int torchSlot = findTorchSlot(player, false);
         if (!shouldPlaceTorch(blockLight, torchSlot >= 0, onSolidFloor, player.isInWater(), player.isInLava())) {
             return;
@@ -1763,6 +3933,7 @@ public final class SurvivalReflexEngine {
         player.setXRot(85.0f);
         player.xRotO = 85.0f;
 
+        BlockPos below = scratchPos2.immutable();
         Vec3 hitVec = new Vec3(below.getX() + 0.5, below.getY() + 1.0, below.getZ() + 0.5);
         BlockHitResult hit = new BlockHitResult(hitVec, Direction.UP, below, false);
         InteractionResult r = gm.useItemOn(player, InteractionHand.MAIN_HAND, hit);
@@ -1775,13 +3946,13 @@ public final class SurvivalReflexEngine {
         torchCooldownRemaining = torchCooldownTicks;
 
         if (r.consumesAction()) {
-            active.add("auto_torch");
+            addActiveReflex("auto_torch");
             JsonObject data = basePlayerMetrics(player);
-            data.addProperty("x", feet.getX());
-            data.addProperty("y", feet.getY());
-            data.addProperty("z", feet.getZ());
+            data.addProperty("x", fx);
+            data.addProperty("y", fy);
+            data.addProperty("z", fz);
             data.addProperty("blockLightBefore", blockLight);
-            recordReflex("auto_torch", "placed", "Placed torch at " + feet.toShortString(), data, "INFO", false);
+            recordReflex("auto_torch", "placed", "Placed torch at " + fx + ", " + fy + ", " + fz, data, "INFO", false);
         }
     }
 
@@ -1931,9 +4102,12 @@ public final class SurvivalReflexEngine {
                 if (params.has("totemHpThreshold")) totemHpThreshold = (float) clampDouble(JsonUtil.getDouble(params, "totemHpThreshold", totemHpThreshold), 1.0, 20.0);
                 if (params.has("lavaFireRescue")) lavaFireRescue = JsonUtil.getBool(params, "lavaFireRescue", lavaFireRescue);
                 if (params.has("fallSaveMlg")) fallSaveMlg = JsonUtil.getBool(params, "fallSaveMlg", fallSaveMlg);
+                if (params.has("elytraSave")) elytraSave = JsonUtil.getBool(params, "elytraSave", elytraSave);
                 if (params.has("mlgFallDistance")) mlgFallDistance = clampDouble(JsonUtil.getDouble(params, "mlgFallDistance", mlgFallDistance), 2.5, 20.0);
+                if (params.has("suffocationRescue")) suffocationRescue = JsonUtil.getBool(params, "suffocationRescue", suffocationRescue);
                 if (params.has("drowningRescue")) drowningRescue = JsonUtil.getBool(params, "drowningRescue", drowningRescue);
                 if (params.has("airThreshold")) airThreshold = clamp(JsonUtil.getInt(params, "airThreshold", airThreshold), 10, 280);
+                if (params.has("potionReflex")) potionReflex = JsonUtil.getBool(params, "potionReflex", potionReflex);
                 if (params.has("combatReflex")) combatReflex = JsonUtil.getBool(params, "combatReflex", combatReflex);
                 if (params.has("retreatHpThreshold")) retreatHpThreshold = (float) clampDouble(JsonUtil.getDouble(params, "retreatHpThreshold", retreatHpThreshold), 1.0, 20.0);
                 if (params.has("shieldThreatDistance")) shieldThreatDistance = clampDouble(JsonUtil.getDouble(params, "shieldThreatDistance", shieldThreatDistance), 2.0, 24.0);
@@ -1986,13 +4160,17 @@ public final class SurvivalReflexEngine {
         int thirst = readToughAsNailsThirst(player);
         int slot = drink
                 ? findBestDrinkSlot(player)
-                : findBestFoodSlot(player, foodLevel, player.getHealth() < player.getMaxHealth() * 0.5f, true, true);
+                : findBestFoodSlot(
+                        player, foodLevel, player.getHealth(), player.getMaxHealth(),
+                        false, player.isInLava() || player.isOnFire(),
+                        player.hasEffect(MobEffects.FIRE_RESISTANCE),
+                        player.hasEffect(MobEffects.REGENERATION),
+                        true, true);
         if (slot < 0) {
             return JsonUtil.err("NO_ITEM", drink ? "No drink item found in inventory" : "No food item found in inventory");
         }
-        List<String> active = new ArrayList<>();
         eatCooldownRemaining = 0;
-        beginConsume(mc, player, gm, slot, drink, foodLevel, thirst, active);
+        beginConsume(mc, player, gm, slot, drink, foodLevel, thirst);
         JsonObject o = JsonUtil.ok();
         o.addProperty("started", isEating);
         o.addProperty("itemId", eatActiveItemId.isEmpty() ? itemIdOf(player.getInventory().getItem(slot)) : eatActiveItemId);
@@ -2065,9 +4243,12 @@ public final class SurvivalReflexEngine {
         c.addProperty("totemHpThreshold", round2(totemHpThreshold));
         c.addProperty("lavaFireRescue", lavaFireRescue);
         c.addProperty("fallSaveMlg", fallSaveMlg);
+        c.addProperty("elytraSave", elytraSave);
         c.addProperty("mlgFallDistance", round2(mlgFallDistance));
+        c.addProperty("suffocationRescue", suffocationRescue);
         c.addProperty("drowningRescue", drowningRescue);
         c.addProperty("airThreshold", airThreshold);
+        c.addProperty("potionReflex", potionReflex);
         c.addProperty("combatReflex", combatReflex);
         c.addProperty("retreatHpThreshold", round2(retreatHpThreshold));
         c.addProperty("shieldThreatDistance", round2(shieldThreatDistance));
@@ -2077,25 +4258,30 @@ public final class SurvivalReflexEngine {
     }
 
     // -------------------------------------------------------------------------
-    // World / Inventory inspection helpers
+    // World / Inventory inspection helpers (zero-GC hot paths)
     // -------------------------------------------------------------------------
 
     private int findBestFoodSlot(
-            LocalPlayer player, int foodLevel, boolean lowHealth, boolean allowHarmful, boolean includeHotbarOnlyFalse
+            LocalPlayer player, int foodLevel, float health, float maxHealth,
+            boolean danger, boolean inLavaOrFire, boolean hasFireRes, boolean hasRegen,
+            boolean allowHarmful, boolean forceEat
     ) {
         Inventory inv = player.getInventory();
         int bestSlot = -1;
         double bestScore = -1e9;
         for (int i = 0; i < 36; i++) {
             ItemStack st = inv.getItem(i);
-            if (st.isEmpty() || isAgeLocked(player, st)) continue;
+            if (st.isEmpty()) continue;
             FoodProperties food = st.get(DataComponents.FOOD);
             if (food == null) continue;
             if (foodLevel >= 20 && !food.canAlwaysEat()) continue;
-            String id = itemIdOf(st);
-            boolean harmful = isHarmfulFoodId(id);
-            if (harmful && !allowHarmful) continue;
-            double score = chooseBestFoodScore(id, food.nutrition(), food.saturation(), harmful, lowHealth);
+            if (isAgeLocked(player, st)) continue;
+            ItemMeta meta = itemMetaOf(st);
+            if (meta.harmfulFood && !allowHarmful) continue;
+            double score = forceEat
+                    ? chooseBestFoodScore(meta.id, food.nutrition(), food.saturation(), meta.harmfulFood, health < maxHealth * 0.5f)
+                    : chooseBestFoodScore(meta.id, food.nutrition(), food.saturation(), meta.harmfulFood,
+                            health, maxHealth, foodLevel, danger, inLavaOrFire, hasFireRes, hasRegen);
             if (i < 9) {
                 score += 1.5; // slight preference for already-on-hotbar food
             }
@@ -2113,17 +4299,17 @@ public final class SurvivalReflexEngine {
         int bestMain = -1;
         for (int i = 0; i < 36; i++) {
             ItemStack st = inv.getItem(i);
-            if (st.isEmpty() || isAgeLocked(player, st)) continue;
-            String id = itemIdOf(st);
-            boolean isDrink = isDrinkItemId(id);
-            if (!isDrink && id.equals("minecraft:potion")) {
+            if (st.isEmpty()) continue;
+            ItemMeta meta = itemMetaOf(st);
+            boolean isDrink = meta.drinkItem;
+            if (!isDrink && meta.drinkPotion) {
                 PotionContents pc = st.get(DataComponents.POTION_CONTENTS);
                 if (pc != null && pc.potion().isPresent()) {
                     String pName = pc.potion().get().getRegisteredName();
-                    isDrink = pName.contains("water");
+                    isDrink = containsIgnoreCase(pName, "water") && !containsIgnoreCase(pName, "breathing");
                 }
             }
-            if (!isDrink) continue;
+            if (!isDrink || isAgeLocked(player, st)) continue;
             if (i < 9) {
                 if (bestHotbar < 0) bestHotbar = i;
             } else if (bestMain < 0) {
@@ -2133,22 +4319,78 @@ public final class SurvivalReflexEngine {
         return bestHotbar >= 0 ? bestHotbar : bestMain;
     }
 
-    private int findMlgRescueSlot(LocalPlayer player, ClientLevel level, boolean allowMainInv) {
-        boolean nether = isNetherDimension(level);
-        int limit = allowMainInv ? 36 : 9;
+    private int findBestPotionSlotForRole(LocalPlayer player, PotionRole wanted) {
         Inventory inv = player.getInventory();
-        for (String targetId : MLG_PRIORITY_IDS) {
-            if (nether && targetId.equals("minecraft:water_bucket")) {
-                continue;
-            }
-            for (int i = 0; i < limit; i++) {
-                ItemStack st = inv.getItem(i);
-                if (!st.isEmpty() && !isAgeLocked(player, st) && itemIdOf(st).equals(targetId)) {
-                    return i;
+        int bestSplash = -1;
+        int bestDrink = -1;
+        for (int i = 0; i < 36; i++) {
+            ItemStack st = inv.getItem(i);
+            if (st.isEmpty()) continue;
+            ItemMeta meta = itemMetaOf(st);
+            if (!meta.splashPotion && !meta.drinkPotion && !meta.milkBucket) continue;
+            if (resolveStackPotionRole(st, meta) != wanted) continue;
+            if (isAgeLocked(player, st)) continue;
+            if (meta.splashPotion) {
+                if (bestSplash < 0 || (i < 9 && bestSplash >= 9)) {
+                    bestSplash = i;
                 }
+            } else if (bestDrink < 0 || (i < 9 && bestDrink >= 9)) {
+                bestDrink = i;
             }
         }
-        return -1;
+        return bestSplash >= 0 ? bestSplash : bestDrink;
+    }
+
+    private PotionRole resolveStackPotionRole(ItemStack stack, ItemMeta meta) {
+        if (meta.milkBucket) {
+            return PotionRole.MILK_CURE;
+        }
+        PotionContents pc = stack.get(DataComponents.POTION_CONTENTS);
+        if (pc == null) {
+            return PotionRole.NONE;
+        }
+        if (pc.potion().isPresent()) {
+            Holder<Potion> holder = pc.potion().get();
+            Potion potion = holder.value();
+            PotionRole cached = POTION_ROLE_CACHE.get(potion);
+            if (cached == null) {
+                cached = classifyPotionRole(meta.id, holder.getRegisteredName());
+                if (POTION_ROLE_CACHE.size() < MAX_REGISTRY_CACHE_ENTRIES) {
+                    POTION_ROLE_CACHE.putIfAbsent(potion, cached);
+                }
+            }
+            if (cached != PotionRole.NONE) {
+                return cached;
+            }
+        }
+        List<MobEffectInstance> custom = pc.customEffects();
+        if (custom != null && !custom.isEmpty()) {
+            for (int i = 0, n = custom.size(); i < n; i++) {
+                Holder<MobEffect> eff = custom.get(i).getEffect();
+                if (eff == MobEffects.FIRE_RESISTANCE) return PotionRole.FIRE_RESISTANCE;
+                if (eff == MobEffects.INSTANT_HEALTH) return PotionRole.INSTANT_HEALTH;
+                if (eff == MobEffects.REGENERATION) return PotionRole.REGENERATION;
+                if (eff == MobEffects.WATER_BREATHING) return PotionRole.WATER_BREATHING;
+                if (eff == MobEffects.SLOW_FALLING) return PotionRole.SLOW_FALLING;
+            }
+        }
+        return PotionRole.NONE;
+    }
+
+    private int findFastestHotbarToolFor(LocalPlayer player, BlockState state) {
+        Inventory inv = player.getInventory();
+        int bestSlot = inv.getSelectedSlot();
+        float bestSpeed = -1.0f;
+        for (int i = 0; i < 9; i++) {
+            ItemStack st = inv.getItem(i);
+            if (isAgeLocked(player, st)) continue;
+            float speed = st.isEmpty() ? 1.0f : st.getDestroySpeed(state);
+            if (speed > bestSpeed) {
+                bestSpeed = speed;
+                bestSlot = i;
+            }
+        }
+        return bestSlot;
     }
 
     private int findTorchSlot(LocalPlayer player, boolean hotbarOnly) {
@@ -2156,7 +4398,7 @@ public final class SurvivalReflexEngine {
         int limit = hotbarOnly ? 9 : 36;
         for (int i = 0; i < limit; i++) {
             ItemStack st = inv.getItem(i);
-            if (!st.isEmpty() && !isAgeLocked(player, st) && isTorchItemId(itemIdOf(st))) {
+            if (!st.isEmpty() && itemMetaOf(st).torchItem && !isAgeLocked(player, st)) {
                 return i;
             }
         }
@@ -2184,20 +4426,21 @@ public final class SurvivalReflexEngine {
         return -1;
     }
 
-    private int findHotbarItemById(LocalPlayer player, String targetId) {
+    private int findItemSlotPreferHotbar(LocalPlayer player, String targetId, boolean checkAgeLock) {
         Inventory inv = player.getInventory();
-        for (int i = 0; i < 9; i++) {
+        for (int i = 0; i < 36; i++) {
             ItemStack st = inv.getItem(i);
-            if (!st.isEmpty() && itemIdOf(st).equals(targetId)) {
+            if (st.isEmpty()) continue;
+            if (itemIdOf(st).equals(targetId) && (!checkAgeLock || !isAgeLocked(player, st))) {
                 return i;
             }
         }
         return -1;
     }
 
-    private int findInventoryItemById(LocalPlayer player, String targetId) {
+    private int findHotbarItemById(LocalPlayer player, String targetId) {
         Inventory inv = player.getInventory();
-        for (int i = 0; i < 36; i++) {
+        for (int i = 0; i < 9; i++) {
             ItemStack st = inv.getItem(i);
             if (!st.isEmpty() && itemIdOf(st).equals(targetId)) {
                 return i;
@@ -2226,170 +4469,321 @@ public final class SurvivalReflexEngine {
 
     private int computeProtectionLevels(ItemStack stack, EquipmentSlot slot) {
         ItemEnchantments ench = stack.get(DataComponents.ENCHANTMENTS);
-        if (ench == null) {
+        if (ench == null || ench.isEmpty()) {
             return 0;
         }
         int total = 0;
         for (Object2IntMap.Entry<Holder<Enchantment>> entry : ench.entrySet()) {
-            String key = entry.getKey().getRegisteredName().toLowerCase(Locale.ROOT);
+            int cls = classifyEnchantment(entry.getKey());
             int lvl = entry.getIntValue();
-            if (key.endsWith(":protection") || key.equals("minecraft:protection")) {
+            if ((cls & ENCH_PROTECTION) != 0) {
                 total += lvl * 2;
-            } else if (key.contains("blast_protection") || key.contains("fire_protection") || key.contains("projectile_protection")) {
+            } else if ((cls & ENCH_SPECIAL_PROT) != 0) {
                 total += lvl;
-            } else if (slot == EquipmentSlot.FEET && key.contains("feather_falling")) {
+            } else if (slot == EquipmentSlot.FEET && (cls & ENCH_FEATHER_FALLING) != 0) {
                 total += lvl;
             }
         }
         return total;
     }
 
-    private boolean hasEnchantmentToken(ItemStack stack, String token) {
+    private int computeFeatherFallingLevel(LocalPlayer player) {
+        ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
+        if (boots == null || boots.isEmpty()) {
+            return 0;
+        }
+        ItemEnchantments ench = boots.get(DataComponents.ENCHANTMENTS);
+        if (ench == null || ench.isEmpty()) {
+            return 0;
+        }
+        int maxFf = 0;
+        for (Object2IntMap.Entry<Holder<Enchantment>> entry : ench.entrySet()) {
+            if ((classifyEnchantment(entry.getKey()) & ENCH_FEATHER_FALLING) != 0) {
+                maxFf = Math.max(maxFf, entry.getIntValue());
+            }
+        }
+        return maxFf;
+    }
+
+    private int computeGeneralProtectionLevels(LocalPlayer player) {
+        int total = 0;
+        for (int s = 0; s < ARMOR_SLOTS.length; s++) {
+            ItemStack st = player.getItemBySlot(ARMOR_SLOTS[s]);
+            if (st == null || st.isEmpty()) continue;
+            ItemEnchantments ench = st.get(DataComponents.ENCHANTMENTS);
+            if (ench == null || ench.isEmpty()) continue;
+            for (Object2IntMap.Entry<Holder<Enchantment>> entry : ench.entrySet()) {
+                if ((classifyEnchantment(entry.getKey()) & ENCH_PROTECTION) != 0) {
+                    total += entry.getIntValue();
+                }
+            }
+        }
+        return total;
+    }
+
+    private boolean hasEnchantmentFlag(ItemStack stack, int flag) {
         ItemEnchantments ench = stack.get(DataComponents.ENCHANTMENTS);
-        if (ench == null) {
+        if (ench == null || ench.isEmpty()) {
             return false;
         }
         for (Object2IntMap.Entry<Holder<Enchantment>> entry : ench.entrySet()) {
-            if (entry.getKey().getRegisteredName().toLowerCase(Locale.ROOT).contains(token)) {
+            if ((classifyEnchantment(entry.getKey()) & flag) != 0) {
                 return true;
             }
         }
         return false;
     }
 
-    private double measureDistanceToGround(LocalPlayer player, ClientLevel level, int maxDepth) {
-        BlockPos base = player.blockPosition();
+    private static int classifyEnchantment(Holder<Enchantment> holder) {
+        Integer cached = ENCHANT_CLASS_CACHE.get(holder);
+        if (cached != null) {
+            return cached;
+        }
+        String name = holder.getRegisteredName();
+        int mask = 0;
+        if (endsWithIgnoreCase(name, ":protection") || equalsIgnoreCaseAscii(name, "minecraft:protection")) {
+            mask |= ENCH_PROTECTION;
+        }
+        if (containsIgnoreCase(name, "blast_protection")
+                || containsIgnoreCase(name, "fire_protection")
+                || containsIgnoreCase(name, "projectile_protection")) {
+            mask |= ENCH_SPECIAL_PROT;
+        }
+        if (containsIgnoreCase(name, "feather_falling")) {
+            mask |= ENCH_FEATHER_FALLING;
+        }
+        if (containsIgnoreCase(name, "binding_curse")) {
+            mask |= ENCH_BINDING_CURSE;
+        }
+        if (ENCHANT_CLASS_CACHE.size() < MAX_REGISTRY_CACHE_ENTRIES) {
+            ENCHANT_CLASS_CACHE.putIfAbsent(holder, mask);
+        }
+        return mask;
+    }
+
+    /**
+     * Zero-alloc single downward ground probe updating {@code scratchGroundPos},
+     * {@code lastProbedGroundDist}, {@code lastProbedLandingMitigation}, and
+     * {@code lastProbedGroundValid}.
+     */
+    private double probeGroundBelow(LocalPlayer player, ClientLevel level, int maxDepth) {
+        int bx = Mth.floor(player.getX());
+        int by = Mth.floor(player.getY());
+        int bz = Mth.floor(player.getZ());
         double feetY = player.getY();
+        lastProbedGroundValid = false;
+        lastProbedGroundDist = -1.0;
+        lastProbedLandingMitigation = 1.0;
+
         for (int dy = 0; dy <= maxDepth; dy++) {
-            BlockPos p = base.below(dy);
-            if (!level.isLoaded(p)) {
+            int y = by - dy;
+            scratchPos1.set(bx, y, bz);
+            if (!level.isLoaded(scratchPos1)) {
                 return -1.0;
             }
-            FluidState fs = level.getFluidState(p);
+            FluidState fs = level.getFluidState(scratchPos1);
             if (fs.is(FluidTags.WATER)) {
-                // Already landing in water — no MLG needed
-                return -1.0;
+                lastProbedLandingMitigation = 0.0;
+                lastProbedGroundDist = Math.max(0.0, feetY - (y + 1.0));
+                return lastProbedGroundDist;
             }
-            BlockState st = level.getBlockState(p);
-            if (!st.getCollisionShape(level, p).isEmpty()) {
-                return Math.max(0.0, feetY - (p.getY() + 1.0));
+            BlockState st = level.getBlockState(scratchPos1);
+            double mitigation = landingMitigationOf(st.getBlock());
+            if (mitigation == 0.0) {
+                lastProbedLandingMitigation = 0.0;
+                lastProbedGroundDist = Math.max(0.0, feetY - (y + 1.0));
+                return lastProbedGroundDist;
+            }
+            if (!st.getCollisionShape(level, scratchPos1).isEmpty()) {
+                scratchGroundPos.set(bx, y, bz);
+                lastProbedGroundValid = true;
+                lastProbedLandingMitigation = mitigation;
+                lastProbedGroundDist = Math.max(0.0, feetY - (y + 1.0));
+                return lastProbedGroundDist;
             }
         }
         return -1.0;
     }
 
-    private BlockPos findGroundBlockBelow(LocalPlayer player, ClientLevel level, int maxDepth) {
-        BlockPos base = player.blockPosition();
-        for (int dy = 0; dy <= maxDepth; dy++) {
-            BlockPos p = base.below(dy);
-            if (!level.isLoaded(p)) {
-                return null;
-            }
-            BlockState st = level.getBlockState(p);
-            if (!st.getCollisionShape(level, p).isEmpty()) {
-                return p;
-            }
+    private boolean findSuffocationExitInto(
+            ClientLevel level, int fx, int feetY, int fz, BlockPos.MutableBlockPos out
+    ) {
+        for (int i = 0; i < 4; i++) {
+            int nx = fx + CARDINAL_DX[i];
+            int nz = fz + CARDINAL_DZ[i];
+            scratchPos1.set(nx, feetY, nz);
+            if (!level.isLoaded(scratchPos1)) continue;
+            if (!level.getBlockState(scratchPos1).getCollisionShape(level, scratchPos1).isEmpty()) continue;
+            if (level.getFluidState(scratchPos1).is(FluidTags.LAVA) || isFireBlock(level, scratchPos1)) continue;
+            scratchPos3.set(nx, feetY + 1, nz);
+            if (!level.isLoaded(scratchPos3)) continue;
+            BlockState headSt = level.getBlockState(scratchPos3);
+            if (!headSt.getCollisionShape(level, scratchPos3).isEmpty()) continue;
+            if (headSt.isSuffocating(level, scratchPos3) || headSt.is(BlockTags.CAUSES_SUFFOCATION)) continue;
+            if (level.getFluidState(scratchPos3).is(FluidTags.LAVA) || isFireBlock(level, scratchPos3)) continue;
+            out.set(nx, feetY, nz);
+            return true;
         }
-        return null;
+        return false;
     }
 
-    private BlockPos findNearestWaterBlock(LocalPlayer player, ClientLevel level, int rx, int ry) {
-        BlockPos origin = player.blockPosition();
-        BlockPos best = null;
-        double bestDistSq = Double.MAX_VALUE;
+    private boolean findSuffocatingBlockInto(
+            ClientLevel level, int fx, int eyeY, int fz, BlockPos.MutableBlockPos out
+    ) {
+        out.set(fx, eyeY, fz);
+        if (level.isLoaded(out)) {
+            BlockState st = level.getBlockState(out);
+            if ((st.isSuffocating(level, out) || st.is(BlockTags.CAUSES_SUFFOCATION)
+                    || !st.getCollisionShape(level, out).isEmpty())
+                    && st.getDestroySpeed(level, out) >= 0.0f) {
+                return true;
+            }
+        }
+        for (int i = 0; i < 4; i++) {
+            out.set(fx + CARDINAL_DX[i], eyeY, fz + CARDINAL_DZ[i]);
+            if (!level.isLoaded(out)) continue;
+            BlockState st = level.getBlockState(out);
+            if ((st.isSuffocating(level, out) || st.is(BlockTags.CAUSES_SUFFOCATION))
+                    && st.getDestroySpeed(level, out) >= 0.0f) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean findNearestWaterBlockInto(
+            LocalPlayer player, ClientLevel level, int rx, int ry, BlockPos.MutableBlockPos out
+    ) {
+        int ox = Mth.floor(player.getX());
+        int oy = Mth.floor(player.getY());
+        int oz = Mth.floor(player.getZ());
+        int bestDistSq = Integer.MAX_VALUE;
+        boolean found = false;
         for (int dx = -rx; dx <= rx; dx++) {
+            int dxSq = dx * dx;
+            if (dxSq >= bestDistSq) continue;
             for (int dz = -rx; dz <= rx; dz++) {
+                int horizSq = dxSq + dz * dz;
+                if (horizSq >= bestDistSq) continue;
                 for (int dy = -ry; dy <= ry; dy++) {
-                    BlockPos p = origin.offset(dx, dy, dz);
-                    if (!level.isLoaded(p)) continue;
-                    if (!level.getFluidState(p).is(FluidTags.WATER)) continue;
-                    double d = origin.distSqr(p);
-                    if (d < bestDistSq) {
-                        bestDistSq = d;
-                        best = p;
-                    }
+                    int distSq = horizSq + dy * dy;
+                    if (distSq >= bestDistSq) continue;
+                    scratchPos1.set(ox + dx, oy + dy, oz + dz);
+                    if (!level.isLoaded(scratchPos1)) continue;
+                    if (!level.getFluidState(scratchPos1).is(FluidTags.WATER)) continue;
+                    bestDistSq = distSq;
+                    out.set(ox + dx, oy + dy, oz + dz);
+                    found = true;
                 }
             }
         }
-        return best;
+        return found;
     }
 
-    private BlockPos findNearestSafeSolidBlock(LocalPlayer player, ClientLevel level, int rx, int ry) {
-        BlockPos origin = player.blockPosition();
-        BlockPos best = null;
-        double bestDistSq = Double.MAX_VALUE;
+    private boolean findNearestSafeSolidBlockInto(
+            LocalPlayer player, ClientLevel level, int rx, int ry, BlockPos.MutableBlockPos out
+    ) {
+        int ox = Mth.floor(player.getX());
+        int oy = Mth.floor(player.getY());
+        int oz = Mth.floor(player.getZ());
+        int bestDistSq = Integer.MAX_VALUE;
+        boolean found = false;
         for (int dx = -rx; dx <= rx; dx++) {
+            int dxSq = dx * dx;
+            if (dxSq >= bestDistSq) continue;
             for (int dz = -rx; dz <= rx; dz++) {
+                int horizSq = dxSq + dz * dz;
+                if (horizSq >= bestDistSq) continue;
                 for (int dy = -1; dy <= ry; dy++) {
-                    BlockPos floor = origin.offset(dx, dy, dz);
-                    if (!level.isLoaded(floor)) continue;
-                    if (level.getBlockState(floor).getCollisionShape(level, floor).isEmpty()) continue;
-                    if (level.getFluidState(floor).is(FluidTags.LAVA)) continue;
-                    BlockPos feet = floor.above();
-                    BlockPos head = feet.above();
-                    if (!level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()) continue;
-                    if (!level.getBlockState(head).getCollisionShape(level, head).isEmpty()) continue;
-                    if (level.getFluidState(feet).is(FluidTags.LAVA) || level.getFluidState(head).is(FluidTags.LAVA)) continue;
-                    if (isFireBlock(level, feet) || isFireBlock(level, head)) continue;
-                    double d = origin.distSqr(feet);
-                    if (d < bestDistSq) {
-                        bestDistSq = d;
-                        best = feet;
-                    }
+                    int feetDy = dy + 1;
+                    int distSq = horizSq + feetDy * feetDy;
+                    if (distSq >= bestDistSq) continue;
+                    int fx = ox + dx;
+                    int floorY = oy + dy;
+                    int fz = oz + dz;
+                    scratchPos1.set(fx, floorY, fz);
+                    if (!level.isLoaded(scratchPos1)) continue;
+                    if (level.getBlockState(scratchPos1).getCollisionShape(level, scratchPos1).isEmpty()) continue;
+                    if (level.getFluidState(scratchPos1).is(FluidTags.LAVA)) continue;
+                    scratchPos2.set(fx, floorY + 1, fz);
+                    scratchPos3.set(fx, floorY + 2, fz);
+                    if (!level.getBlockState(scratchPos2).getCollisionShape(level, scratchPos2).isEmpty()) continue;
+                    if (!level.getBlockState(scratchPos3).getCollisionShape(level, scratchPos3).isEmpty()) continue;
+                    if (level.getFluidState(scratchPos2).is(FluidTags.LAVA) || level.getFluidState(scratchPos3).is(FluidTags.LAVA)) continue;
+                    if (isFireBlock(level, scratchPos2) || isFireBlock(level, scratchPos3)) continue;
+                    bestDistSq = distSq;
+                    out.set(fx, floorY + 1, fz);
+                    found = true;
                 }
             }
         }
-        return best;
+        return found;
     }
 
-    private BlockPos findOpenWaterColumn(LocalPlayer player, ClientLevel level, int radius) {
-        BlockPos origin = player.blockPosition();
-        BlockPos best = null;
-        double bestDistSq = Double.MAX_VALUE;
+    private boolean findOpenWaterColumnInto(
+            LocalPlayer player, ClientLevel level, int radius, BlockPos.MutableBlockPos out
+    ) {
+        int ox = Mth.floor(player.getX());
+        int oy = Mth.floor(player.getY());
+        int oz = Mth.floor(player.getZ());
+        int bestDistSq = Integer.MAX_VALUE;
+        boolean found = false;
         for (int dx = -radius; dx <= radius; dx++) {
+            int dxSq = dx * dx;
+            if (dxSq >= bestDistSq) continue;
             for (int dz = -radius; dz <= radius; dz++) {
                 if (dx == 0 && dz == 0) continue;
-                BlockPos p = origin.offset(dx, 0, dz);
-                if (!level.isLoaded(p)) continue;
-                if (!level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) continue;
+                int distSq = dxSq + dz * dz;
+                if (distSq >= bestDistSq) continue;
+                int cx = ox + dx;
+                int cz = oz + dz;
+                scratchPos2.set(cx, oy, cz);
+                if (!level.isLoaded(scratchPos2)) continue;
                 boolean openUp = true;
-                for (int up = 1; up <= 3; up++) {
-                    BlockPos c = p.above(up);
-                    if (!level.isLoaded(c)) {
+                for (int up = 1; up <= 4; up++) {
+                    scratchPos3.set(cx, oy + up, cz);
+                    if (!level.isLoaded(scratchPos3)) {
                         openUp = false;
                         break;
                     }
-                    if (!level.getBlockState(c).getCollisionShape(level, c).isEmpty()) {
+                    if (!level.getBlockState(scratchPos3).getCollisionShape(level, scratchPos3).isEmpty()) {
                         openUp = false;
                         break;
                     }
                 }
                 if (openUp) {
-                    double d = origin.distSqr(p);
-                    if (d < bestDistSq) {
-                        bestDistSq = d;
-                        best = p;
-                    }
+                    bestDistSq = distSq;
+                    out.set(cx, oy, cz);
+                    found = true;
                 }
             }
         }
-        return best;
+        return found;
     }
 
     // -------------------------------------------------------------------------
-    // Soft reflection: Tough As Nails thirst
+    // Soft reflection via MethodHandle: Tough As Nails thirst & OalgoCraft AgeLock
     // -------------------------------------------------------------------------
 
     private static int readToughAsNailsThirst(LocalPlayer player) {
         ensureTanReflection();
-        if (tanGetThirstMethod == null || tanThirstValueMethod == null) {
+        MethodHandle getThirst = tanGetThirstHandle;
+        if (getThirst == null) {
             return -1;
         }
         try {
-            Object thirstObj = tanGetThirstMethod.invoke(null, player);
+            Object thirstObj = getThirst.invokeExact((Player) player);
             if (thirstObj == null) return -1;
-            Object val = tanThirstValueMethod.invoke(thirstObj);
-            return val instanceof Number n ? n.intValue() : -1;
+            MethodHandle intH = tanThirstValueIntHandle;
+            if (intH != null) {
+                return (int) intH.invokeExact(thirstObj);
+            }
+            MethodHandle objH = tanThirstValueObjHandle;
+            if (objH != null) {
+                Object val = objH.invokeExact(thirstObj);
+                return val instanceof Number n ? n.intValue() : -1;
+            }
+            return -1;
         } catch (Throwable t) {
             return -1;
         }
@@ -2397,14 +4791,23 @@ public final class SurvivalReflexEngine {
 
     private static int readToughAsNailsMaxThirst(LocalPlayer player) {
         ensureTanReflection();
-        if (tanGetThirstMethod == null || tanMaxThirstMethod == null) {
+        MethodHandle getThirst = tanGetThirstHandle;
+        if (getThirst == null) {
             return 20;
         }
         try {
-            Object thirstObj = tanGetThirstMethod.invoke(null, player);
+            Object thirstObj = getThirst.invokeExact((Player) player);
             if (thirstObj == null) return 20;
-            Object val = tanMaxThirstMethod.invoke(thirstObj);
-            return val instanceof Number n ? n.intValue() : 20;
+            MethodHandle intH = tanMaxThirstIntHandle;
+            if (intH != null) {
+                return (int) intH.invokeExact(thirstObj);
+            }
+            MethodHandle objH = tanMaxThirstObjHandle;
+            if (objH != null) {
+                Object val = objH.invokeExact(thirstObj);
+                return val instanceof Number n ? n.intValue() : 20;
+            }
+            return 20;
         } catch (Throwable t) {
             return 20;
         }
@@ -2415,12 +4818,12 @@ public final class SurvivalReflexEngine {
             return false;
         }
         ensureAgeLockReflection();
-        Method method = ageLockIsLockedMethod;
-        if (method == null) {
+        MethodHandle handle = ageLockIsLockedHandle;
+        if (handle == null) {
             return false;
         }
         try {
-            return Boolean.TRUE.equals(method.invoke(null, player, stack));
+            return (boolean) handle.invokeExact((Player) player, stack);
         } catch (Throwable ignored) {
             return false;
         }
@@ -2433,10 +4836,10 @@ public final class SurvivalReflexEngine {
         ageLockProbed = true;
         try {
             Class<?> cls = Class.forName("com.oalgocraft.core.rules.AgeLock");
-            ageLockIsLockedMethod = cls.getMethod(
-                    "isLocked", net.minecraft.world.entity.player.Player.class, ItemStack.class
-            );
-            LOG.info("[oalgomind.survival] Hooked OalgoCraft AgeLock API softly");
+            Method m = cls.getMethod("isLocked", Player.class, ItemStack.class);
+            ageLockIsLockedHandle = MethodHandles.publicLookup().unreflect(m)
+                    .asType(MethodType.methodType(boolean.class, Player.class, ItemStack.class));
+            LOG.info("[oalgomind.survival] Hooked OalgoCraft AgeLock API softly via MethodHandle");
         } catch (Throwable ignored) {
             // Mod not present — expected outside OalgoCraft modpack
         }
@@ -2449,14 +4852,30 @@ public final class SurvivalReflexEngine {
         tanProbed = true;
         try {
             Class<?> helper = Class.forName("toughasnails.api.thirst.ThirstHelper");
-            Method getThirst = helper.getMethod("getThirst", net.minecraft.world.entity.player.Player.class);
+            Method getThirst = helper.getMethod("getThirst", Player.class);
             Class<?> thirstCls = getThirst.getReturnType();
             Method getVal = findNoArgMethod(thirstCls, "getThirst", "getHydration");
             Method getMax = findNoArgMethod(thirstCls, "getMaxThirst");
-            tanGetThirstMethod = getThirst;
-            tanThirstValueMethod = getVal;
-            tanMaxThirstMethod = getMax;
-            LOG.info("[oalgomind.survival] Hooked Tough As Nails thirst API softly");
+            MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+            tanGetThirstHandle = lookup.unreflect(getThirst)
+                    .asType(MethodType.methodType(Object.class, Player.class));
+            if (getVal != null) {
+                MethodHandle h = lookup.unreflect(getVal);
+                if (getVal.getReturnType() == int.class) {
+                    tanThirstValueIntHandle = h.asType(MethodType.methodType(int.class, Object.class));
+                } else {
+                    tanThirstValueObjHandle = h.asType(MethodType.methodType(Object.class, Object.class));
+                }
+            }
+            if (getMax != null) {
+                MethodHandle h = lookup.unreflect(getMax);
+                if (getMax.getReturnType() == int.class) {
+                    tanMaxThirstIntHandle = h.asType(MethodType.methodType(int.class, Object.class));
+                } else {
+                    tanMaxThirstObjHandle = h.asType(MethodType.methodType(Object.class, Object.class));
+                }
+            }
+            LOG.info("[oalgomind.survival] Hooked Tough As Nails thirst API softly via MethodHandle");
         } catch (Throwable ignored) {
             // Mod not present — expected when running without TAN
         }
@@ -2475,6 +4894,14 @@ public final class SurvivalReflexEngine {
     // -------------------------------------------------------------------------
     // Movement, Aim, Cleanup & Event recording helpers
     // -------------------------------------------------------------------------
+
+    private boolean isFastThrottled(int slot) {
+        return (tickCounter - fastThrottleTicks[slot]) < EVENT_THROTTLE_TICKS;
+    }
+
+    private void markFastThrottle(int slot) {
+        fastThrottleTicks[slot] = tickCounter;
+    }
 
     private void setMovementOverride(
             boolean forward, boolean backward, boolean left, boolean right,
@@ -2504,6 +4931,7 @@ public final class SurvivalReflexEngine {
     private void releaseAllControls(Minecraft mc) {
         clearMovementOverride();
         drowningActive = false;
+        elytraRescueActive = false;
         shieldBlocking = false;
         shieldHoldTicks = 0;
         isEating = false;
@@ -2511,6 +4939,17 @@ public final class SurvivalReflexEngine {
         eatTicksElapsed = 0;
         eatRestoreSlot = -1;
         eatActiveItemId = "";
+        if (mc != null && mc.gameMode != null) {
+            if (suffocationDigPos != null || drowningDigPos != null) {
+                try {
+                    mc.gameMode.stopDestroyBlock();
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+        suffocationDigPos = null;
+        suffocationRestoreSlot = -1;
+        drowningDigPos = null;
         if (weHoldKeyUse) {
             try {
                 if (mc != null && mc.options != null && mc.options.keyUse != null) {
@@ -2533,12 +4972,13 @@ public final class SurvivalReflexEngine {
     ) {
         long nowTick = tickCounter;
         if (throttle) {
-            Long prev = lastEventTick.get(reflex + ":" + action);
+            String key = reflex + ":" + action;
+            Long prev = lastEventTick.get(key);
             if (prev != null && (nowTick - prev) < EVENT_THROTTLE_TICKS) {
                 return;
             }
+            lastEventTick.put(key, nowTick);
         }
-        lastEventTick.put(reflex + ":" + action, nowTick);
         reflexCounts.computeIfAbsent(reflex, k -> new AtomicLong()).incrementAndGet();
 
         JsonObject payload = extra != null ? extra.deepCopy() : new JsonObject();
@@ -2593,18 +5033,18 @@ public final class SurvivalReflexEngine {
         player.yRotO = next;
     }
 
-    private static void aimInstant(LocalPlayer player, Vec3 target) {
-        Vec3 eye = player.getEyePosition();
-        double dx = target.x - eye.x;
-        double dy = target.y - eye.y;
-        double dz = target.z - eye.z;
+    private static void aimInstantCoords(LocalPlayer player, double tx, double ty, double tz) {
+        double dx = tx - player.getX();
+        double dy = ty - player.getEyeY();
+        double dz = tz - player.getZ();
         double horiz = Math.sqrt(dx * dx + dz * dz);
         float yaw = yawToDirectionDeg(dx, dz);
         float pitch = (float) (-Math.toDegrees(Math.atan2(dy, Math.max(0.001, horiz))));
         player.setYRot(yaw);
         player.yRotO = yaw;
-        player.setXRot(Math.max(-90.0f, Math.min(90.0f, pitch)));
-        player.xRotO = player.getXRot();
+        float clampedPitch = Math.max(-90.0f, Math.min(90.0f, pitch));
+        player.setXRot(clampedPitch);
+        player.xRotO = clampedPitch;
     }
 
     private static float moveToward(float current, float target, float maxStep) {
@@ -2619,12 +5059,41 @@ public final class SurvivalReflexEngine {
         if (level == null || level.dimension() == null) {
             return false;
         }
-        return level.dimension().identifier().toString().equals("minecraft:the_nether");
+        if (level.dimension() == Level.NETHER) {
+            return true;
+        }
+        Identifier id = level.dimension().identifier();
+        return "the_nether".equals(id.getPath()) && "minecraft".equals(id.getNamespace());
     }
 
     private static boolean isFireBlock(ClientLevel level, BlockPos pos) {
-        String id = BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).toString();
-        return id.contains("fire") && !id.contains("campfire");
+        BlockState state = level.getBlockState(pos);
+        if (state.is(BlockTags.FIRE)) {
+            return true;
+        }
+        Block block = state.getBlock();
+        Boolean cached = BLOCK_FIRE_CACHE.get(block);
+        if (cached != null) {
+            return cached;
+        }
+        String id = BuiltInRegistries.BLOCK.getKey(block).toString();
+        boolean fire = containsIgnoreCase(id, "fire") && !containsIgnoreCase(id, "campfire");
+        if (BLOCK_FIRE_CACHE.size() < MAX_REGISTRY_CACHE_ENTRIES) {
+            BLOCK_FIRE_CACHE.putIfAbsent(block, fire);
+        }
+        return fire;
+    }
+
+    private static double landingMitigationOf(Block block) {
+        Double cached = LANDING_MITIGATION_CACHE.get(block);
+        if (cached != null) {
+            return cached;
+        }
+        double factor = landingBlockMitigationFactor(BuiltInRegistries.BLOCK.getKey(block).toString());
+        if (LANDING_MITIGATION_CACHE.size() < MAX_REGISTRY_CACHE_ENTRIES) {
+            LANDING_MITIGATION_CACHE.putIfAbsent(block, factor);
+        }
+        return factor;
     }
 
     private static boolean canAlwaysEat(ItemStack stack) {
@@ -2634,24 +5103,48 @@ public final class SurvivalReflexEngine {
 
     private static boolean isTotemStack(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
-        return stack.get(DataComponents.DEATH_PROTECTION) != null
-                || itemIdOf(stack).equals("minecraft:totem_of_undying");
+        return stack.get(DataComponents.DEATH_PROTECTION) != null || itemMetaOf(stack).totem;
     }
 
     private static boolean isShieldStack(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
-        if (stack.get(DataComponents.BLOCKS_ATTACKS) != null) return true;
-        return itemIdOf(stack).contains("shield");
+        return stack.get(DataComponents.BLOCKS_ATTACKS) != null || itemMetaOf(stack).shield;
+    }
+
+    private static ItemMeta itemMetaOf(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return ItemMeta.EMPTY;
+        }
+        Item item = stack.getItem();
+        ItemMeta cached = ITEM_META_CACHE.get(item);
+        if (cached != null) {
+            return cached;
+        }
+        String id = BuiltInRegistries.ITEM.getKey(item).toString();
+        ItemMeta meta = ItemMeta.fromId(id);
+        if (ITEM_META_CACHE.size() < MAX_REGISTRY_CACHE_ENTRIES) {
+            ITEM_META_CACHE.putIfAbsent(item, meta);
+        }
+        return meta;
     }
 
     private static String itemIdOf(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return "";
-        return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        return itemMetaOf(stack).id;
     }
 
     private static String entityTypeId(Entity entity) {
         if (entity == null) return "";
-        return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+        EntityType<?> type = entity.getType();
+        String cached = ENTITY_TYPE_ID_CACHE.get(type);
+        if (cached != null) {
+            return cached;
+        }
+        String id = BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+        if (ENTITY_TYPE_ID_CACHE.size() < MAX_REGISTRY_CACHE_ENTRIES) {
+            ENTITY_TYPE_ID_CACHE.putIfAbsent(type, id);
+        }
+        return id;
     }
 
     private static double durabilityRatio(ItemStack stack) {
@@ -2672,35 +5165,52 @@ public final class SurvivalReflexEngine {
     }
 
     public static int armorMenuSlotForName(String slotName) {
-        if (slotName == null) {
+        if (slotName == null || slotName.isEmpty()) {
             return -1;
         }
-        return switch (slotName.toLowerCase(Locale.ROOT)) {
-            case "head", "helmet" -> INVENTORY_ARMOR_MENU_SLOT_HEAD;
-            case "chest", "chestplate" -> INVENTORY_ARMOR_MENU_SLOT_CHEST;
-            case "legs", "leggings" -> INVENTORY_ARMOR_MENU_SLOT_LEGS;
-            case "feet", "boots" -> INVENTORY_ARMOR_MENU_SLOT_FEET;
-            case "offhand", "shield" -> INVENTORY_OFFHAND_MENU_SLOT;
-            default -> -1;
-        };
+        if (equalsIgnoreCaseAscii(slotName, "head") || equalsIgnoreCaseAscii(slotName, "helmet")) {
+            return INVENTORY_ARMOR_MENU_SLOT_HEAD;
+        }
+        if (equalsIgnoreCaseAscii(slotName, "chest") || equalsIgnoreCaseAscii(slotName, "chestplate")) {
+            return INVENTORY_ARMOR_MENU_SLOT_CHEST;
+        }
+        if (equalsIgnoreCaseAscii(slotName, "legs") || equalsIgnoreCaseAscii(slotName, "leggings")) {
+            return INVENTORY_ARMOR_MENU_SLOT_LEGS;
+        }
+        if (equalsIgnoreCaseAscii(slotName, "feet") || equalsIgnoreCaseAscii(slotName, "boots")) {
+            return INVENTORY_ARMOR_MENU_SLOT_FEET;
+        }
+        if (equalsIgnoreCaseAscii(slotName, "offhand") || equalsIgnoreCaseAscii(slotName, "shield")) {
+            return INVENTORY_OFFHAND_MENU_SLOT;
+        }
+        return -1;
     }
 
-    private static Field resolveMoveVectorField() {
+    private static int firstNonNegative(int a, int b, int c, int d, int e) {
+        if (a >= 0) return a;
+        if (b >= 0) return b;
+        if (c >= 0) return c;
+        if (d >= 0) return d;
+        return e;
+    }
+
+    private static MethodHandle resolveMoveVectorSetter() {
         try {
             Field f = ClientInput.class.getDeclaredField("moveVector");
             f.setAccessible(true);
-            return f;
+            return MethodHandles.lookup().unreflectSetter(f);
         } catch (Throwable t) {
             return null;
         }
     }
 
-    private static void setMoveVector(ClientInput input, float left, float forward) {
-        if (MOVE_VECTOR_FIELD == null) {
+    private static void setMoveVector(ClientInput input, Vec2 vec) {
+        MethodHandle setter = MOVE_VECTOR_SETTER;
+        if (setter == null) {
             return;
         }
         try {
-            MOVE_VECTOR_FIELD.set(input, new Vec2(left, forward));
+            setter.invokeExact(input, vec);
         } catch (Throwable ignored) {
         }
     }
@@ -2726,8 +5236,103 @@ public final class SurvivalReflexEngine {
     }
 
     // -------------------------------------------------------------------------
-    // Internal records
+    // Lazy LUT holder & Internal records
     // -------------------------------------------------------------------------
+
+    private static final class InputLutHolder {
+        static final Input[] INPUT_LUT = buildInputLut();
+        static final Vec2[] MOVE_VEC_LUT = buildMoveVecLut();
+
+        private static Input[] buildInputLut() {
+            Input[] lut = new Input[128];
+            for (int m = 0; m < 128; m++) {
+                lut[m] = new Input(
+                        (m & 1) != 0,
+                        (m & 2) != 0,
+                        (m & 4) != 0,
+                        (m & 8) != 0,
+                        (m & 16) != 0,
+                        (m & 32) != 0,
+                        (m & 64) != 0
+                );
+            }
+            return lut;
+        }
+
+        private static Vec2[] buildMoveVecLut() {
+            Vec2[] lut = new Vec2[9];
+            for (int l = -1; l <= 1; l++) {
+                for (int f = -1; f <= 1; f++) {
+                    lut[(l + 1) * 3 + (f + 1)] = new Vec2((float) l, (float) f).normalized();
+                }
+            }
+            return lut;
+        }
+    }
+
+    private static final class ItemMeta {
+        static final ItemMeta EMPTY = new ItemMeta("", false, false, false, false, false, false, false, false, false, false, false, -1);
+
+        final String id;
+        final boolean harmfulFood;
+        final boolean drinkItem;
+        final boolean torchItem;
+        final boolean goldenApple;
+        final boolean enchantedGoldenApple;
+        final boolean totem;
+        final boolean shield;
+        final boolean elytra;
+        final boolean milkBucket;
+        final boolean splashPotion;
+        final boolean drinkPotion;
+        final int mlgPriority;
+
+        private ItemMeta(
+                String id, boolean harmfulFood, boolean drinkItem, boolean torchItem,
+                boolean goldenApple, boolean enchantedGoldenApple, boolean totem, boolean shield,
+                boolean elytra, boolean milkBucket, boolean splashPotion, boolean drinkPotion,
+                int mlgPriority
+        ) {
+            this.id = id;
+            this.harmfulFood = harmfulFood;
+            this.drinkItem = drinkItem;
+            this.torchItem = torchItem;
+            this.goldenApple = goldenApple;
+            this.enchantedGoldenApple = enchantedGoldenApple;
+            this.totem = totem;
+            this.shield = shield;
+            this.elytra = elytra;
+            this.milkBucket = milkBucket;
+            this.splashPotion = splashPotion;
+            this.drinkPotion = drinkPotion;
+            this.mlgPriority = mlgPriority;
+        }
+
+        static ItemMeta fromId(String id) {
+            int mlg = -1;
+            for (int i = 0; i < MLG_PRIORITY_IDS.size(); i++) {
+                if (MLG_PRIORITY_IDS.get(i).equals(id)) {
+                    mlg = i;
+                    break;
+                }
+            }
+            return new ItemMeta(
+                    id,
+                    isHarmfulFoodId(id),
+                    isDrinkItemId(id),
+                    isTorchItemId(id),
+                    isGoldenAppleId(id),
+                    isEnchantedGoldenAppleId(id),
+                    equalsIgnoreCaseAscii(id, "minecraft:totem_of_undying"),
+                    containsIgnoreCase(id, "shield"),
+                    isElytraId(id),
+                    equalsIgnoreCaseAscii(id, "minecraft:milk_bucket") || endsWithIgnoreCase(id, ":milk_bucket"),
+                    equalsIgnoreCaseAscii(id, "minecraft:splash_potion") || endsWithIgnoreCase(id, ":splash_potion"),
+                    equalsIgnoreCaseAscii(id, "minecraft:potion") || endsWithIgnoreCase(id, ":potion"),
+                    mlg
+            );
+        }
+    }
 
     private record AudioDangerSignal(long timestampMs, String soundId, double distance, double relativeBearingDeg) {
     }
@@ -2738,6 +5343,7 @@ public final class SurvivalReflexEngine {
             double scoreAfter,
             List<String> lockedItems
     ) {
+        static final EquipmentSwapResult EMPTY = new EquipmentSwapResult(List.of(), 0.0, 0.0, List.of());
     }
 
     private record ThreatInfo(

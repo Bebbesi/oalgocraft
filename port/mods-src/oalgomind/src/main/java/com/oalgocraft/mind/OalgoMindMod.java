@@ -29,9 +29,14 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
@@ -117,6 +122,7 @@ public final class OalgoMindMod {
     );
 
     private static final List<String> SHUTDOWN_TARGET_CLASSES = List.of(
+            "com.oalgocraft.mind.core.WorldSessionController",
             "com.oalgocraft.mind.autonomy.SurvivalReflexEngine",
             "com.oalgocraft.mind.perception.AudioSenseEngine",
             "com.oalgocraft.mind.perception.VisionCaptureService",
@@ -130,11 +136,15 @@ public final class OalgoMindMod {
             "com.oalgocraft.mind.knowledge.RecipeKnowledgeIndex"
     );
 
-    private final OalgoMindConfig config;
+    private static final long PARALLEL_SERVER_STOP_TIMEOUT_MS = 2_500L;
+
+    private volatile OalgoMindConfig config;
     private final MindMainThreadExecutor mainThreadExecutor;
     private final SessionDiscovery sessionDiscovery;
     private final MindContext context;
     private final long startedAtMs = System.currentTimeMillis();
+    private final Consumer<OalgoMindConfig> configReloadListener = this::applyLiveConfig;
+    private final Map<String, Class<?>> loadedSubsystemClasses = new ConcurrentHashMap<>();
 
     private final AtomicBoolean clientInitialized = new AtomicBoolean(false);
     private final AtomicBoolean subsystemsStarted = new AtomicBoolean(false);
@@ -149,11 +159,13 @@ public final class OalgoMindMod {
     private volatile Object httpServerInstance;
     private volatile Object logAppenderInstance;
     private volatile Object taskManagerInstance;
+    private volatile Class<?> cachedTaskManagerClass;
+    private volatile boolean taskManagerClassLookupDone;
     private volatile MethodHandle taskManagerTickHandle;
     private volatile boolean taskManagerTickLookupDone;
 
     public OalgoMindMod(IEventBus modEventBus) {
-        this.config = OalgoMindConfig.loadFromSystemProperties();
+        this.config = OalgoMindConfig.reload();
         if (!config.enabled()) {
             this.mainThreadExecutor = null;
             this.sessionDiscovery = null;
@@ -165,6 +177,7 @@ public final class OalgoMindMod {
         this.context = MindContext.get();
         context.registerService(OalgoMindMod.class, this);
         context.registerService(OalgoMindConfig.class, config);
+        OalgoMindConfig.addReloadListener(configReloadListener);
 
         registerCommonCompanionSystems(modEventBus);
 
@@ -205,19 +218,14 @@ public final class OalgoMindMod {
         CompanionRegistry.register(modEventBus);
         modEventBus.addListener(CompanionNetworking::registerPayloads);
 
-        CompanionManager.setMaxPerOwner(config.maxCompanionsPerPlayer());
-        CompanionManager.setOpOnly(config.companionOpOnly());
+        applyCompanionConfig(config);
         CompanionGoals.installHooks();
         CompanionCommands.register();
 
-        CompanionChatRouter.setExternalReplyGraceMs(config.companionExternalReplyGraceMs());
         CompanionChatRouter.setDebugCommandHandler(CompanionDebugEngine.getInstance()::handleChatDebugCommand);
         CompanionChatRouter.register();
 
         CompanionVoiceManager vm = CompanionVoiceManager.getInstance();
-        vm.setHearingEnabled(config.companionVoiceEnabled());
-        vm.setHearingRadius(config.companionVoiceHearingRadius());
-        vm.setVoiceDistance(config.companionVoiceDistance());
 
         java.util.function.BiConsumer<String, JsonObject> publisher = (topic, payload) -> {
             JsonObject safePayload = payload != null ? payload : new JsonObject();
@@ -251,6 +259,25 @@ public final class OalgoMindMod {
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, this::onPlayerLoggedOut);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, this::onPlayerChangedDimension);
         NeoForge.EVENT_BUS.addListener(EntityJoinLevelEvent.class, this::onEntityJoinLevel);
+    }
+
+    private void applyLiveConfig(OalgoMindConfig updated) {
+        if (updated == null || stopped.get()) {
+            return;
+        }
+        this.config = updated;
+        context.registerService(OalgoMindConfig.class, updated);
+        applyCompanionConfig(updated);
+    }
+
+    private static void applyCompanionConfig(OalgoMindConfig cfg) {
+        CompanionManager.setMaxPerOwner(cfg.maxCompanionsPerPlayer());
+        CompanionManager.setOpOnly(cfg.companionOpOnly());
+        CompanionChatRouter.setExternalReplyGraceMs(cfg.companionExternalReplyGraceMs());
+        CompanionVoiceManager vm = CompanionVoiceManager.getInstance();
+        vm.setHearingEnabled(cfg.companionVoiceEnabled());
+        vm.setHearingRadius(cfg.companionVoiceHearingRadius());
+        vm.setVoiceDistance(cfg.companionVoiceDistance());
     }
 
     private void onEntityJoinLevel(EntityJoinLevelEvent event) {
@@ -303,7 +330,7 @@ public final class OalgoMindMod {
         CompanionDebugEngine.getInstance().onServerTick(event);
         CompanionChatRouter.tickPendingFallbacks(System.currentTimeMillis());
         int tick = serverTickCounter.incrementAndGet();
-        if (tick % 20 == 0 || CompanionNetworking.consumeRosterDirty()) {
+        if ((tick & 0x7FFFFFFF) % 20 == 0 || CompanionNetworking.consumeRosterDirty()) {
             CompanionNetworking.pushRosterToAllOwners(event.getServer());
         }
     }
@@ -336,11 +363,15 @@ public final class OalgoMindMod {
     }
 
     private static UUID tryParseUuid(String raw) {
-        if (raw == null || raw.isBlank()) {
+        if (raw == null || raw.length() < 32) {
+            return null;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.length() < 32 || trimmed.length() > 36) {
             return null;
         }
         try {
-            return UUID.fromString(raw.trim());
+            return UUID.fromString(trimmed);
         } catch (IllegalArgumentException ignored) {
             return null;
         }
@@ -386,7 +417,17 @@ public final class OalgoMindMod {
 
         context.registerRpc("config.get", params -> {
             JsonObject o = JsonUtil.ok();
-            o.add("config", config.toJson());
+            OalgoMindConfig active = config;
+            o.add("config", active.toJson());
+            o.addProperty("reloadGeneration", OalgoMindConfig.reloadGeneration());
+            return o;
+        });
+
+        context.registerRpc("config.reload", params -> {
+            OalgoMindConfig reloaded = OalgoMindConfig.reload();
+            JsonObject o = JsonUtil.ok();
+            o.add("config", reloaded.toJson());
+            o.addProperty("reloadGeneration", OalgoMindConfig.reloadGeneration());
             return o;
         });
     }
@@ -476,12 +517,17 @@ public final class OalgoMindMod {
     /**
      * Gracefully shuts down network servers, tasks, event/log streams, main-thread executor,
      * and removes {@code .oalgomind-session.json}. Idempotent.
+     * <p>
+     * Ordering is deliberately deadlock-free: session discovery is removed and main-thread
+     * executor + SSE streams + tasks + optional subsystems are unblocked FIRST so in-flight
+     * HTTP/TCP worker threads exit immediately rather than stalling server teardown.
      */
     public void shutdown() {
         if (!stopped.compareAndSet(false, true)) {
             return;
         }
         LOG.info("[oalgomind] Shutting down...");
+        OalgoMindConfig.removeReloadListener(configReloadListener);
 
         ClientLifecycleHook hook = this.clientLifecycleHook;
         this.clientLifecycleHook = null;
@@ -489,41 +535,131 @@ public final class OalgoMindMod {
             hook.unregister();
         }
 
-        invokeNoArg(httpServerInstance, "stop");
-        invokeNoArg(tcpServerInstance, "stop");
-        invokeNoArg(sseHandlerInstance, "close");
+        // 1. Stop advertising session and immediately unblock pending RPCs & SSE streams.
+        if (sessionDiscovery != null) {
+            sessionDiscovery.cleanup();
+        }
+        if (mainThreadExecutor != null) {
+            mainThreadExecutor.shutdown();
+        }
+        Object sse = this.sseHandlerInstance;
+        this.sseHandlerInstance = null;
+        invokeNoArg(sse, "close");
 
         Object tm = resolveTaskManager();
         invokeNoArg(tm, "cancelAll");
 
-        shutdownOptionalSubsystems();
-        ServerBridgeBootstrap bridge = this.serverBridge;
-        this.serverBridge = null;
-        if (bridge != null) {
-            bridge.stop();
+        if (subsystemsStarted.get()) {
+            shutdownOptionalSubsystems();
         }
+
+        // 2. Stop network servers cleanly (in parallel bounded daemon threads if multiple active).
+        Object http = this.httpServerInstance;
+        Object tcp = this.tcpServerInstance;
+        ServerBridgeBootstrap bridge = this.serverBridge;
+        this.httpServerInstance = null;
+        this.tcpServerInstance = null;
+        this.serverBridge = null;
+        stopNetworkServersBounded(http, tcp, bridge);
+
+        // 3. Release companion, logging, and event bus state.
         CompanionVoiceManager.getInstance().clearSessionState();
         CompanionNetworking.cleanupClient();
-        invokeNoArg(logAppenderInstance, "uninstall");
-        invokeNoArg(logAppenderInstance, "clear");
-        invokeNoArg(eventBusInstance, "close");
-        invokeNoArg(eventBusInstance, "clear");
 
-        if (mainThreadExecutor != null) {
-            mainThreadExecutor.shutdown();
-        }
-        if (sessionDiscovery != null) {
-            sessionDiscovery.cleanup();
-        }
+        Object logApp = this.logAppenderInstance;
+        this.logAppenderInstance = null;
+        invokeNoArg(logApp, "uninstall");
+        invokeNoArg(logApp, "clear");
 
-        httpServerInstance = null;
-        tcpServerInstance = null;
-        sseHandlerInstance = null;
-        logAppenderInstance = null;
-        eventBusInstance = null;
+        Object bus = this.eventBusInstance;
+        this.eventBusInstance = null;
+        invokeNoArg(bus, "close");
+        invokeNoArg(bus, "clear");
+
         taskManagerInstance = null;
+        cachedTaskManagerClass = null;
+        taskManagerClassLookupDone = false;
         taskManagerTickHandle = null;
+        taskManagerTickLookupDone = false;
+        loadedSubsystemClasses.clear();
         LOG.info("[oalgomind] Shutdown complete");
+    }
+
+    static void stopNetworkServersBounded(Object httpServer, Object tcpServer, ServerBridgeBootstrap bridge) {
+        List<Runnable> stopActions = new ArrayList<>(3);
+        if (httpServer != null) {
+            stopActions.add(() -> invokeNoArg(httpServer, "stop"));
+        }
+        if (tcpServer != null) {
+            stopActions.add(() -> invokeNoArg(tcpServer, "stop"));
+        }
+        if (bridge != null) {
+            stopActions.add(() -> {
+                try {
+                    bridge.stop();
+                } catch (Throwable t) {
+                    LOG.warn("[oalgomind] ServerBridgeBootstrap.stop() failed: {}", unwrap(t).getMessage());
+                }
+            });
+        }
+        runBoundedParallelShutdown(stopActions, PARALLEL_SERVER_STOP_TIMEOUT_MS);
+    }
+
+    /**
+     * Runs independent teardown tasks with bounded latency using short-lived daemon threads
+     * (never spawning threads for 0 or 1 task, and never blocking JVM exit).
+     */
+    static boolean runBoundedParallelShutdown(List<Runnable> actions, long timeoutMs) {
+        if (actions == null || actions.isEmpty()) {
+            return true;
+        }
+        if (actions.size() == 1) {
+            try {
+                actions.get(0).run();
+            } catch (Throwable t) {
+                LOG.warn("[oalgomind] Shutdown action failed: {}", unwrap(t).getMessage());
+            }
+            return true;
+        }
+        int n = actions.size();
+        CountDownLatch latch = new CountDownLatch(n);
+        List<Thread> workers = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) {
+            Runnable action = actions.get(i);
+            Thread t = new Thread(() -> {
+                try {
+                    action.run();
+                } catch (Throwable ex) {
+                    LOG.warn("[oalgomind] Parallel shutdown action failed: {}", unwrap(ex).getMessage());
+                } finally {
+                    latch.countDown();
+                }
+            }, "oalgomind-shutdown-" + i);
+            t.setDaemon(true);
+            workers.add(t);
+            t.start();
+        }
+        long waitMs = Math.max(50L, timeoutMs);
+        try {
+            boolean finished = latch.await(waitMs, TimeUnit.MILLISECONDS);
+            if (!finished) {
+                LOG.warn("[oalgomind] Bounded parallel shutdown exceeded {} ms; interrupting remaining tasks", waitMs);
+                for (Thread t : workers) {
+                    if (t.isAlive()) {
+                        t.interrupt();
+                    }
+                }
+            }
+            return finished;
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+            for (Thread t : workers) {
+                if (t.isAlive()) {
+                    t.interrupt();
+                }
+            }
+            return false;
+        }
     }
 
     private void tickTaskManager(Object minecraftClient) {
@@ -551,9 +687,17 @@ public final class OalgoMindMod {
         if (cached != null) {
             return cached;
         }
-        Class<?> cls = tryLoadClass(CLS_TASK_MANAGER);
+        Class<?> cls = this.cachedTaskManagerClass;
         if (cls == null) {
-            return null;
+            if (taskManagerClassLookupDone) {
+                return null;
+            }
+            cls = tryLoadClass(CLS_TASK_MANAGER);
+            this.cachedTaskManagerClass = cls;
+            this.taskManagerClassLookupDone = true;
+            if (cls == null) {
+                return null;
+            }
         }
         Optional<?> found = context.findService(cls);
         if (found.isPresent()) {
@@ -845,15 +989,25 @@ public final class OalgoMindMod {
             Optional<?> service = context.findService(cls);
             if (service.isPresent()) {
                 Object target = service.get();
-                if (hasPublicNoArgMethod(target.getClass(), "unregister")) {
-                    invokeNoArg(target, "unregister");
-                } else if (hasPublicNoArgMethod(target.getClass(), "shutdown")) {
-                    invokeNoArg(target, "shutdown");
-                } else if (hasPublicNoArgMethod(target.getClass(), "stop")) {
-                    invokeNoArg(target, "stop");
+                Method instStop = findPreferredInstanceNoArg(target.getClass(), "unregister", "shutdown", "stop");
+                if (instStop != null) {
+                    invokeMethodQuietly(target, instStop);
                 }
             }
-            Method shutdownStatic = findPublicStaticNoArg(cls, "shutdown");
+            Method[] methods = cls.getMethods();
+            Method shutdownStatic = null;
+            Method uninstallStatic = null;
+            for (Method m : methods) {
+                if (m.getParameterCount() != 0 || !Modifier.isStatic(m.getModifiers())) {
+                    continue;
+                }
+                String name = m.getName();
+                if ("shutdown".equals(name)) {
+                    shutdownStatic = m;
+                } else if ("uninstall".equals(name)) {
+                    uninstallStatic = m;
+                }
+            }
             if (shutdownStatic != null) {
                 try {
                     shutdownStatic.invoke(null);
@@ -861,10 +1015,9 @@ public final class OalgoMindMod {
                     LOG.warn("[oalgomind] {}.shutdown() failed: {}", cls.getSimpleName(), unwrap(t).getMessage());
                 }
             }
-            Method uninstall = findPublicStaticNoArg(cls, "uninstall");
-            if (uninstall != null) {
+            if (uninstallStatic != null) {
                 try {
-                    uninstall.invoke(null);
+                    uninstallStatic.invoke(null);
                 } catch (Throwable t) {
                     LOG.warn("[oalgomind] {}.uninstall() failed: {}", cls.getSimpleName(), unwrap(t).getMessage());
                 }
@@ -881,20 +1034,20 @@ public final class OalgoMindMod {
         if (existing.isPresent()) {
             return existing.get();
         }
-        try {
-            Method m = cls.getMethod("install", int.class);
-            if (Modifier.isStatic(m.getModifiers())) {
-                Object result = m.invoke(null, capacity);
+        Method installInt = findPublicStaticSingleArg(cls, "install", int.class);
+        if (installInt != null) {
+            try {
+                Object result = installInt.invoke(null, capacity);
                 if (result != null && cls.isInstance(result)) {
                     registerIfAbsent(cls, result);
                 }
                 LOG.debug("[oalgomind] Initialized {} via install({})", cls.getSimpleName(), capacity);
                 return result;
+            } catch (Throwable t) {
+                LOG.warn("[oalgomind] Subsystem {} failed sized install({}): {}",
+                        className, capacity, unwrap(t).getMessage());
+                return null;
             }
-        } catch (NoSuchMethodException ignored) {
-        } catch (Throwable t) {
-            LOG.warn("[oalgomind] Subsystem {} failed sized install({}): {}", className, capacity, unwrap(t).getMessage());
-            return null;
         }
         return initOptionalSubsystem(className);
     }
@@ -909,25 +1062,16 @@ public final class OalgoMindMod {
             return existing.get();
         }
         try {
-            for (String methodName : STATIC_INIT_METHODS) {
-                Method m = findPublicStaticNoArg(cls, methodName);
-                if (m != null) {
-                    Object result = m.invoke(null);
-                    if (result != null && cls.isInstance(result)) {
-                        registerIfAbsent(cls, result);
-                    }
-                    LOG.debug("[oalgomind] Initialized {} via {}()", cls.getSimpleName(), methodName);
-                    return result;
+            Method bestInit = findBestStaticInitMethod(cls);
+            if (bestInit != null) {
+                boolean takesContext = bestInit.getParameterCount() == 1;
+                Object result = takesContext ? bestInit.invoke(null, context) : bestInit.invoke(null);
+                if (result != null && cls.isInstance(result)) {
+                    registerIfAbsent(cls, result);
                 }
-                Method ctxMethod = findPublicStaticContextArg(cls, methodName);
-                if (ctxMethod != null) {
-                    Object result = ctxMethod.invoke(null, context);
-                    if (result != null && cls.isInstance(result)) {
-                        registerIfAbsent(cls, result);
-                    }
-                    LOG.debug("[oalgomind] Initialized {} via {}(MindContext)", cls.getSimpleName(), methodName);
-                    return result;
-                }
+                LOG.debug("[oalgomind] Initialized {} via {}({})",
+                        cls.getSimpleName(), bestInit.getName(), takesContext ? "MindContext" : "");
+                return result;
             }
             Constructor<?> ctor = findPublicNoArgCtor(cls);
             if (ctor != null) {
@@ -948,8 +1092,11 @@ public final class OalgoMindMod {
         if (server == null) {
             return fallback;
         }
+        Method m = findPublicInstanceNoArg(server.getClass(), "port");
+        if (m == null) {
+            return fallback;
+        }
         try {
-            Method m = server.getClass().getMethod("port");
             Object val = m.invoke(server);
             if (val instanceof Number n && n.intValue() > 0) {
                 return n.intValue();
@@ -960,8 +1107,14 @@ public final class OalgoMindMod {
     }
 
     private Class<?> tryLoadClass(String className) {
+        Class<?> cached = loadedSubsystemClasses.get(className);
+        if (cached != null) {
+            return cached;
+        }
         try {
-            return Class.forName(className, false, OalgoMindMod.class.getClassLoader());
+            Class<?> cls = Class.forName(className, false, OalgoMindMod.class.getClassLoader());
+            loadedSubsystemClasses.putIfAbsent(className, cls);
+            return cls;
         } catch (ClassNotFoundException e) {
             LOG.debug("[oalgomind] Optional class not present: {}", className);
             return null;
@@ -971,39 +1124,98 @@ public final class OalgoMindMod {
         }
     }
 
+    /**
+     * Scans {@code cls.getMethods()} once (zero {@link NoSuchMethodException} throws) to select the
+     * highest-priority static initializer matching {@link #STATIC_INIT_METHODS}, preferring 0-arg
+     * over {@code (MindContext)} for the same method name.
+     */
+    static Method findBestStaticInitMethod(Class<?> cls) {
+        Method best = null;
+        int bestRank = Integer.MAX_VALUE;
+        for (Method m : cls.getMethods()) {
+            if (!Modifier.isStatic(m.getModifiers())) {
+                continue;
+            }
+            int paramCount = m.getParameterCount();
+            if (paramCount > 1) {
+                continue;
+            }
+            if (paramCount == 1 && m.getParameterTypes()[0] != MindContext.class) {
+                continue;
+            }
+            int nameIdx = STATIC_INIT_METHODS.indexOf(m.getName());
+            if (nameIdx < 0) {
+                continue;
+            }
+            int rank = nameIdx * 2 + paramCount;
+            if (rank < bestRank) {
+                bestRank = rank;
+                best = m;
+                if (rank == 0) {
+                    return best;
+                }
+            }
+        }
+        return best;
+    }
+
     private static Method findPublicStaticNoArg(Class<?> cls, String name) {
-        try {
-            Method m = cls.getMethod(name);
-            return Modifier.isStatic(m.getModifiers()) ? m : null;
-        } catch (NoSuchMethodException e) {
-            return null;
+        for (Method m : cls.getMethods()) {
+            if (m.getParameterCount() == 0 && Modifier.isStatic(m.getModifiers()) && name.equals(m.getName())) {
+                return m;
+            }
         }
+        return null;
     }
 
-    private static Method findPublicStaticContextArg(Class<?> cls, String name) {
-        try {
-            Method m = cls.getMethod(name, MindContext.class);
-            return Modifier.isStatic(m.getModifiers()) ? m : null;
-        } catch (NoSuchMethodException e) {
-            return null;
+    private static Method findPublicStaticSingleArg(Class<?> cls, String name, Class<?> argType) {
+        for (Method m : cls.getMethods()) {
+            if (m.getParameterCount() == 1
+                    && Modifier.isStatic(m.getModifiers())
+                    && name.equals(m.getName())
+                    && m.getParameterTypes()[0] == argType) {
+                return m;
+            }
         }
+        return null;
     }
 
-    private static boolean hasPublicNoArgMethod(Class<?> cls, String name) {
-        try {
-            Method m = cls.getMethod(name);
-            return !Modifier.isStatic(m.getModifiers());
-        } catch (NoSuchMethodException e) {
-            return false;
+    private static Method findPublicInstanceNoArg(Class<?> cls, String name) {
+        for (Method m : cls.getMethods()) {
+            if (m.getParameterCount() == 0 && !Modifier.isStatic(m.getModifiers()) && name.equals(m.getName())) {
+                return m;
+            }
         }
+        return null;
+    }
+
+    private static Method findPreferredInstanceNoArg(Class<?> cls, String first, String second, String third) {
+        Method m2 = null;
+        Method m3 = null;
+        for (Method m : cls.getMethods()) {
+            if (m.getParameterCount() != 0 || Modifier.isStatic(m.getModifiers())) {
+                continue;
+            }
+            String name = m.getName();
+            if (first.equals(name)) {
+                return m;
+            }
+            if (second.equals(name)) {
+                m2 = m;
+            } else if (third.equals(name)) {
+                m3 = m;
+            }
+        }
+        return m2 != null ? m2 : m3;
     }
 
     private static Constructor<?> findPublicNoArgCtor(Class<?> cls) {
-        try {
-            return cls.getConstructor();
-        } catch (NoSuchMethodException e) {
-            return null;
+        for (Constructor<?> c : cls.getConstructors()) {
+            if (c.getParameterCount() == 0) {
+                return c;
+            }
         }
+        return null;
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -1029,13 +1241,18 @@ public final class OalgoMindMod {
         if (target == null) {
             return;
         }
+        Method m = findPublicInstanceNoArg(target.getClass(), methodName);
+        if (m != null) {
+            invokeMethodQuietly(target, m);
+        }
+    }
+
+    private static void invokeMethodQuietly(Object target, Method method) {
         try {
-            Method m = target.getClass().getMethod(methodName);
-            m.invoke(target);
-        } catch (NoSuchMethodException ignored) {
+            method.invoke(target);
         } catch (Throwable t) {
             LOG.warn("[oalgomind] {}.{}() failed: {}",
-                    target.getClass().getSimpleName(), methodName, unwrap(t).getMessage());
+                    target.getClass().getSimpleName(), method.getName(), unwrap(t).getMessage());
         }
     }
 
@@ -1067,6 +1284,7 @@ public final class OalgoMindMod {
         private final Consumer<Object> startedListener;
         private final Consumer<Object> stoppingListener;
         private final Consumer<Object> tickListener;
+        private volatile Object cachedMinecraft;
 
         @SuppressWarnings({"unchecked", "rawtypes"})
         private ClientLifecycleHook(OalgoMindMod mod) throws ReflectiveOperationException {
@@ -1075,16 +1293,28 @@ public final class OalgoMindMod {
             Class<?> stoppingCls = Class.forName("net.neoforged.neoforge.client.event.lifecycle.ClientStoppingEvent");
             Class<?> tickCls = Class.forName("net.neoforged.neoforge.client.event.ClientTickEvent$Post");
             Class<?> mcCls = Class.forName("net.minecraft.client.Minecraft");
-            Method mcGetInstance = mcCls.getMethod("getInstance");
+            MethodHandle mcGetInstance = MethodHandles.publicLookup()
+                    .unreflect(mcCls.getMethod("getInstance"))
+                    .asType(MethodType.methodType(Object.class));
 
             this.startedListener = event -> mod.onClientStarted();
             this.stoppingListener = event -> mod.shutdown();
             this.tickListener = event -> {
-                if (!mod.stopped.get()) {
-                    try {
-                        mod.tickTaskManager(mcGetInstance.invoke(null));
-                    } catch (Throwable ignored) {
+                if (mod.stopped.get() || !mod.subsystemsStarted.get()) {
+                    return;
+                }
+                try {
+                    Object mc = this.cachedMinecraft;
+                    if (mc == null) {
+                        mc = mcGetInstance.invokeExact();
+                        if (mc != null) {
+                            this.cachedMinecraft = mc;
+                        }
                     }
+                    if (mc != null) {
+                        mod.tickTaskManager(mc);
+                    }
+                } catch (Throwable ignored) {
                 }
             };
             gameBus.addListener((Class) startedCls, (Consumer) startedListener);
@@ -1102,6 +1332,7 @@ public final class OalgoMindMod {
         }
 
         public void unregister() {
+            cachedMinecraft = null;
             try {
                 gameBus.unregister(startedListener);
                 gameBus.unregister(stoppingListener);

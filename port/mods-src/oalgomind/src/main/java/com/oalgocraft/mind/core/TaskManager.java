@@ -25,12 +25,16 @@ import net.minecraft.client.Minecraft;
 public final class TaskManager {
     public static final int DEFAULT_MAX_HISTORY = 200;
     private static final int MAX_ERROR_TRACE_CHARS = 1500;
+    private static final ActiveEntry[] EMPTY_ACTIVE = new ActiveEntry[0];
 
     private final MindContext context;
     private final int maxHistory;
     private final ConcurrentHashMap<String, ActiveEntry> active = new ConcurrentHashMap<>();
+    private final Object activeLock = new Object();
+    private volatile ActiveEntry[] activeSnapshot = EMPTY_ACTIVE;
     private final Object historyLock = new Object();
-    private final LinkedHashMap<String, HistoryEntry> history = new LinkedHashMap<>();
+    private final LinkedHashMap<String, HistoryEntry> history;
+    private volatile int historySize = 0;
     private final AtomicBoolean ticking = new AtomicBoolean(false);
 
     public TaskManager() {
@@ -47,6 +51,13 @@ public final class TaskManager {
         }
         this.context = context;
         this.maxHistory = Math.max(1, maxHistory);
+        int boundedCap = this.maxHistory;
+        this.history = new LinkedHashMap<>(Math.min(boundedCap + 1, 64), 0.75f, false) {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<String, HistoryEntry> eldest) {
+                return size() > boundedCap;
+            }
+        };
         if (registerInContext) {
             register();
         }
@@ -101,7 +112,7 @@ public final class TaskManager {
             return id;
         }
 
-        ActiveEntry replaced = active.put(id, entry);
+        ActiveEntry replaced = putActive(id, entry);
         if (replaced != null && replaced != entry) {
             cancelEntry(replaced, "Replaced by new task submission");
             if (!replaced.finalized.get()) {
@@ -115,25 +126,29 @@ public final class TaskManager {
             entry.startedAtMs = now;
             entry.startEventEmitted.set(true);
         }
-        publishEvent(submitEvent, "INFO", buildSnapshot(entry, initialStatus, safeError(task), now));
+        if (context.hasEventSink()) {
+            publishEventOwned(submitEvent, "INFO", buildSnapshot(entry, initialStatus, safeError(task), now));
+        }
         return id;
     }
 
     /**
      * Advances all active tasks by one client tick. Each task executes inside an isolated
      * {@code try/catch (Throwable)} so a misbehaving task cannot crash the tick loop or starve others.
+     * Zero-allocation when idle AND zero list/iterator copy when tasks are active.
      */
     public void tick(Minecraft mc) {
-        if (active.isEmpty() || !ticking.compareAndSet(false, true)) {
+        ActiveEntry[] snapshot = activeSnapshot;
+        if (snapshot.length == 0 || !ticking.compareAndSet(false, true)) {
             return;
         }
         try {
-            List<ActiveEntry> snapshot = new ArrayList<>(active.values());
-            for (ActiveEntry entry : snapshot) {
-                if (entry.finalized.get()) {
-                    continue;
+            snapshot = activeSnapshot;
+            for (int i = 0, len = snapshot.length; i < len; i++) {
+                ActiveEntry entry = snapshot[i];
+                if (!entry.finalized.get()) {
+                    tickSingle(entry, mc);
                 }
-                tickSingle(entry, mc);
             }
         } finally {
             ticking.set(false);
@@ -141,24 +156,26 @@ public final class TaskManager {
     }
 
     private void tickSingle(ActiveEntry entry, Minecraft mc) {
-        long now = System.currentTimeMillis();
         if (entry.cancelRequested.get()) {
             String reason = !entry.overrideError.isBlank() ? entry.overrideError : safeError(entry.task);
-            finalizeEntry(entry, MindTask.Status.CANCELLED, reason, now, "cancel");
+            finalizeEntry(entry, MindTask.Status.CANCELLED, reason, System.currentTimeMillis(), "cancel");
             return;
         }
 
         MindTask.Status before = safeStatus(entry.task);
         if (isTerminal(before)) {
-            finalizeEntry(entry, before, safeError(entry.task), now, eventNameForStatus(before));
+            finalizeEntry(entry, before, safeError(entry.task), System.currentTimeMillis(), eventNameForStatus(before));
             return;
         }
 
+        long startNow = 0L;
         if (entry.startedAtMs == 0L) {
-            entry.startedAtMs = now;
+            startNow = System.currentTimeMillis();
+            entry.startedAtMs = startNow;
         }
-        if (entry.startEventEmitted.compareAndSet(false, true)) {
-            publishEvent("start", "INFO", buildSnapshot(entry, MindTask.Status.RUNNING, safeError(entry.task), now));
+        if (entry.startEventEmitted.compareAndSet(false, true) && context.hasEventSink()) {
+            long ts = startNow != 0L ? startNow : System.currentTimeMillis();
+            publishEventOwned("start", "INFO", buildSnapshot(entry, MindTask.Status.RUNNING, safeError(entry.task), ts));
         }
 
         entry.tickCount.incrementAndGet();
@@ -175,38 +192,42 @@ public final class TaskManager {
             return;
         }
 
-        long afterTime = System.currentTimeMillis();
+        // If cancelled and finalized concurrently during task.tick(mc), exit cleanly with zero work.
+        if (entry.finalized.get()) {
+            return;
+        }
+
         MindTask.Status after = safeStatus(entry.task);
         entry.lastObservedStatus = after;
 
         if (entry.cancelRequested.get() || after == MindTask.Status.CANCELLED) {
             String reason = !entry.overrideError.isBlank() ? entry.overrideError : safeError(entry.task);
-            finalizeEntry(entry, MindTask.Status.CANCELLED, reason, afterTime, "cancel");
+            finalizeEntry(entry, MindTask.Status.CANCELLED, reason, System.currentTimeMillis(), "cancel");
             return;
         }
         if (after == MindTask.Status.SUCCEEDED) {
-            finalizeEntry(entry, MindTask.Status.SUCCEEDED, safeError(entry.task), afterTime, "finish");
+            finalizeEntry(entry, MindTask.Status.SUCCEEDED, safeError(entry.task), System.currentTimeMillis(), "finish");
             return;
         }
         if (after == MindTask.Status.FAILED) {
-            finalizeEntry(entry, MindTask.Status.FAILED, safeError(entry.task), afterTime, "fail");
+            finalizeEntry(entry, MindTask.Status.FAILED, safeError(entry.task), System.currentTimeMillis(), "fail");
             return;
         }
 
         double progress = safeProgress(entry.task);
         int step = progressStep(progress);
         int prevStep = entry.lastProgressStep.get();
-        if (step > prevStep && entry.lastProgressStep.compareAndSet(prevStep, step)) {
-            JsonObject payload = buildSnapshot(entry, after, safeError(entry.task), afterTime);
+        if (step > prevStep && entry.lastProgressStep.compareAndSet(prevStep, step) && context.hasEventSink()) {
+            JsonObject payload = buildSnapshot(entry, after, safeError(entry.task), System.currentTimeMillis());
             payload.addProperty("step", step);
             payload.addProperty("percent", step * 10);
-            publishEvent("progress", "INFO", payload);
+            publishEventOwned("progress", "INFO", payload);
         }
     }
 
     /** Cooperatively cancels the active task matching {@code id}. Returns true if an active task was cancelled. */
     public boolean cancel(String id) {
-        if (id == null || id.isBlank()) {
+        if (id == null || id.isBlank() || activeSnapshot.length == 0) {
             return false;
         }
         ActiveEntry entry = active.get(id);
@@ -227,16 +248,22 @@ public final class TaskManager {
     }
 
     private int cancelByType(String type, String excludeId) {
+        ActiveEntry[] snap = activeSnapshot;
+        if (snap.length == 0) {
+            return 0;
+        }
         boolean filterType = type != null && !type.isBlank();
+        String reason = filterType ? ("Replaced or cancelled by type: " + type) : "";
         int count = 0;
-        for (ActiveEntry entry : new ArrayList<>(active.values())) {
+        for (int i = 0, len = snap.length; i < len; i++) {
+            ActiveEntry entry = snap[i];
             if (excludeId != null && excludeId.equals(entry.id)) {
                 continue;
             }
             if (filterType && !type.equals(entry.type)) {
                 continue;
             }
-            if (cancelEntry(entry, filterType ? "Replaced or cancelled by type: " + type : "")) {
+            if (cancelEntry(entry, reason)) {
                 count++;
             }
         }
@@ -251,22 +278,26 @@ public final class TaskManager {
             entry.overrideError = reason;
         }
         boolean firstRequest = entry.cancelRequested.compareAndSet(false, true);
-        boolean cancelThrew = false;
+        if (!firstRequest) {
+            if (!entry.finalized.get()) {
+                String err = !entry.overrideError.isBlank() ? entry.overrideError : safeError(entry.task);
+                finalizeEntry(entry, MindTask.Status.CANCELLED, err, System.currentTimeMillis(), "cancel");
+            }
+            return false;
+        }
         try {
             entry.task.cancel();
         } catch (Throwable t) {
-            cancelThrew = true;
             if (entry.overrideError.isBlank()) {
                 entry.overrideError = "Cancel error: " + formatThrowable(t);
             }
         }
 
-        MindTask.Status status = safeStatus(entry.task);
-        if (isTerminal(status) || cancelThrew) {
-            String err = !entry.overrideError.isBlank() ? entry.overrideError : safeError(entry.task);
-            finalizeEntry(entry, MindTask.Status.CANCELLED, err, System.currentTimeMillis(), "cancel");
-        }
-        return firstRequest;
+        // Crisp instant cancellation: immediately evict from active & finalize into history even
+        // if a task implementation did not flip its own status() inside cancel().
+        String err = !entry.overrideError.isBlank() ? entry.overrideError : safeError(entry.task);
+        finalizeEntry(entry, MindTask.Status.CANCELLED, err, System.currentTimeMillis(), "cancel");
+        return true;
     }
 
     /** Returns an active task or an immutable snapshot view of a completed task in bounded history. */
@@ -308,9 +339,14 @@ public final class TaskManager {
 
     /** Lists active tasks and optionally completed history tasks (most recent completed last). */
     public List<MindTask> list(boolean includeDone) {
-        List<MindTask> out = new ArrayList<>();
-        for (ActiveEntry entry : active.values()) {
-            out.add(entry.task);
+        ActiveEntry[] snap = activeSnapshot;
+        int histEst = includeDone ? historySize : 0;
+        if (snap.length == 0 && histEst == 0) {
+            return List.of();
+        }
+        List<MindTask> out = new ArrayList<>(snap.length + histEst);
+        for (int i = 0, len = snap.length; i < len; i++) {
+            out.add(snap[i].task);
         }
         if (includeDone) {
             synchronized (historyLock) {
@@ -324,9 +360,15 @@ public final class TaskManager {
 
     /** Lists rich JSON summaries for active tasks and optionally completed history tasks. */
     public List<JsonObject> listSummaries(boolean includeDone) {
-        long now = System.currentTimeMillis();
-        List<JsonObject> out = new ArrayList<>();
-        for (ActiveEntry entry : active.values()) {
+        ActiveEntry[] snap = activeSnapshot;
+        int histEst = includeDone ? historySize : 0;
+        if (snap.length == 0 && histEst == 0) {
+            return List.of();
+        }
+        long now = snap.length > 0 ? System.currentTimeMillis() : 0L;
+        List<JsonObject> out = new ArrayList<>(snap.length + histEst);
+        for (int i = 0, len = snap.length; i < len; i++) {
+            ActiveEntry entry = snap[i];
             MindTask.Status st = entry.cancelRequested.get()
                     ? MindTask.Status.CANCELLED
                     : safeStatus(entry.task);
@@ -350,22 +392,44 @@ public final class TaskManager {
         synchronized (historyLock) {
             int removed = history.size();
             history.clear();
+            historySize = 0;
             return removed;
         }
     }
 
     public int activeCount() {
-        return active.size();
+        return activeSnapshot.length;
     }
 
     public int historyCount() {
-        synchronized (historyLock) {
-            return history.size();
-        }
+        return historySize;
     }
 
     public int maxHistory() {
         return maxHistory;
+    }
+
+    private ActiveEntry putActive(String id, ActiveEntry entry) {
+        synchronized (activeLock) {
+            ActiveEntry prev = active.put(id, entry);
+            rebuildActiveSnapshotLocked();
+            return prev;
+        }
+    }
+
+    private boolean removeActive(String id, ActiveEntry entry) {
+        synchronized (activeLock) {
+            boolean removed = active.remove(id, entry);
+            if (removed) {
+                rebuildActiveSnapshotLocked();
+            }
+            return removed;
+        }
+    }
+
+    private void rebuildActiveSnapshotLocked() {
+        int size = active.size();
+        activeSnapshot = size == 0 ? EMPTY_ACTIVE : active.values().toArray(new ActiveEntry[size]);
     }
 
     private void finalizeEntry(
@@ -377,7 +441,7 @@ public final class TaskManager {
         if (!entry.finalized.compareAndSet(false, true)) {
             return;
         }
-        active.remove(entry.id, entry);
+        removeActive(entry.id, entry);
         entry.finishedAtMs = now;
         entry.lastObservedStatus = finalStatus;
         String err = errorMessage != null ? errorMessage : "";
@@ -391,23 +455,17 @@ public final class TaskManager {
         synchronized (historyLock) {
             history.remove(entry.id);
             history.put(entry.id, hist);
-            while (history.size() > maxHistory) {
-                var it = history.entrySet().iterator();
-                if (it.hasNext()) {
-                    it.next();
-                    it.remove();
-                } else {
-                    break;
-                }
-            }
+            historySize = history.size();
         }
 
-        String severity = switch (finalStatus) {
-            case FAILED -> "ERROR";
-            case CANCELLED -> "WARN";
-            default -> "INFO";
-        };
-        publishEvent(eventName, severity, summary.deepCopy());
+        if (context.hasEventSink()) {
+            String severity = switch (finalStatus) {
+                case FAILED -> "ERROR";
+                case CANCELLED -> "WARN";
+                default -> "INFO";
+            };
+            publishEventOwned(eventName, severity, summary.deepCopy());
+        }
     }
 
     private JsonObject buildSnapshot(ActiveEntry entry, MindTask.Status status, String error, long now) {
@@ -438,11 +496,10 @@ public final class TaskManager {
         return o;
     }
 
-    private void publishEvent(String eventName, String severity, JsonObject snapshot) {
-        JsonObject payload = snapshot.deepCopy();
-        payload.addProperty("event", eventName);
+    private void publishEventOwned(String eventName, String severity, JsonObject ownedPayload) {
+        ownedPayload.addProperty("event", eventName);
         try {
-            context.publish("task", severity, payload);
+            context.publish("task", severity, ownedPayload);
         } catch (Throwable ignored) {
             // Event sink failures must never break task scheduling.
         }
@@ -454,18 +511,45 @@ public final class TaskManager {
         String statusFilter = JsonUtil.getString(params, "status", "").trim().toUpperCase(Locale.ROOT);
         int limit = Math.max(0, JsonUtil.getInt(params, "limit", 0));
 
-        List<JsonObject> summaries = listSummaries(includeDone);
+        boolean filterType = !typeFilter.isEmpty();
+        boolean filterStatus = !statusFilter.isEmpty();
         JsonArray arr = new JsonArray();
-        for (JsonObject s : summaries) {
-            if (!typeFilter.isEmpty() && !typeFilter.equals(JsonUtil.getString(s, "type", ""))) {
-                continue;
-            }
-            if (!statusFilter.isEmpty() && !statusFilter.equals(JsonUtil.getString(s, "status", ""))) {
-                continue;
-            }
-            arr.add(s);
+
+        ActiveEntry[] snap = activeSnapshot;
+        long now = snap.length > 0 ? System.currentTimeMillis() : 0L;
+        for (int i = 0, len = snap.length; i < len; i++) {
             if (limit > 0 && arr.size() >= limit) {
                 break;
+            }
+            ActiveEntry entry = snap[i];
+            if (filterType && !typeFilter.equals(entry.type)) {
+                continue;
+            }
+            MindTask.Status st = entry.cancelRequested.get()
+                    ? MindTask.Status.CANCELLED
+                    : safeStatus(entry.task);
+            if (filterStatus && !statusFilter.equals(st.name())) {
+                continue;
+            }
+            String err = !entry.overrideError.isBlank()
+                    ? entry.overrideError
+                    : safeError(entry.task);
+            arr.add(buildSnapshot(entry, st, err, now));
+        }
+        if (includeDone && (limit == 0 || arr.size() < limit)) {
+            synchronized (historyLock) {
+                for (HistoryEntry hist : history.values()) {
+                    if (limit > 0 && arr.size() >= limit) {
+                        break;
+                    }
+                    if (filterType && !typeFilter.equals(hist.type)) {
+                        continue;
+                    }
+                    if (filterStatus && !statusFilter.equals(hist.status.name())) {
+                        continue;
+                    }
+                    arr.add(hist.summary.deepCopy());
+                }
             }
         }
 
@@ -516,11 +600,16 @@ public final class TaskManager {
         String typeFilter = JsonUtil.getString(params, "type", "").trim();
         JsonArray ids = new JsonArray();
         boolean filterType = !typeFilter.isEmpty();
-        for (ActiveEntry entry : new ArrayList<>(active.values())) {
+        ActiveEntry[] snap = activeSnapshot;
+        String reason = filterType
+                ? ("Cancelled by task.cancel_all (type=" + typeFilter + ")")
+                : "Cancelled by task.cancel_all";
+        for (int i = 0, len = snap.length; i < len; i++) {
+            ActiveEntry entry = snap[i];
             if (filterType && !typeFilter.equals(entry.type)) {
                 continue;
             }
-            if (cancelEntry(entry, filterType ? "Cancelled by task.cancel_all (type=" + typeFilter + ")" : "Cancelled by task.cancel_all")) {
+            if (cancelEntry(entry, reason)) {
                 ids.add(entry.id);
             }
         }

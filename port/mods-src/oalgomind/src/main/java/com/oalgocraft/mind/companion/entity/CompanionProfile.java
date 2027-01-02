@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.oalgocraft.mind.api.JsonUtil;
+import java.util.AbstractMap;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -13,6 +14,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.WeakHashMap;
+import net.minecraft.nbt.CompoundTag;
 
 /**
  * Immutable profile describing an embodied OalgoMind AI companion.
@@ -153,7 +156,15 @@ public record CompanionProfile(
         }
 
         public String toJsonString() {
-            return toJson().toString();
+            if (this.equals(DEFAULT)) {
+                return DEFAULT_FBX_GOGOLOCO_JSON;
+            }
+            StringBuilder sb = new StringBuilder(64);
+            sb.append("{\"heightOffset\":").append(heightOffset)
+                    .append(",\"poseLock\":").append(poseLock)
+                    .append(",\"autoStand\":").append(autoStand)
+                    .append('}');
+            return sb.toString();
         }
 
         public static GoGoLocoState fromJson(JsonObject obj) {
@@ -179,6 +190,9 @@ public record CompanionProfile(
 
         public static GoGoLocoState parse(String raw) {
             if (raw == null || raw.isBlank() || raw.length() > MAX_FBX_GOGOLOCO_JSON_CHARS * 2) {
+                return DEFAULT;
+            }
+            if (DEFAULT_FBX_GOGOLOCO_JSON.equals(raw)) {
                 return DEFAULT;
             }
             try {
@@ -266,6 +280,21 @@ public record CompanionProfile(
         }
 
         public String toJsonString() {
+            if (this.equals(DEFAULT)) {
+                return DEFAULT_VOICE_PROFILE_JSON;
+            }
+            if (isSimpleJsonAscii(voiceId) && isSimpleJsonAscii(voiceLang) && isSimpleJsonAscii(voiceStyle)) {
+                StringBuilder sb = new StringBuilder(160);
+                sb.append("{\"voiceId\":\"").append(voiceId)
+                        .append("\",\"voiceLang\":\"").append(voiceLang)
+                        .append("\",\"voiceSpeed\":").append(voiceSpeed)
+                        .append(",\"voicePitch\":").append(voicePitch)
+                        .append(",\"voiceVolume\":").append(voiceVolume)
+                        .append(",\"voiceStyle\":\"").append(voiceStyle)
+                        .append("\",\"bargeInEnabled\":").append(bargeInEnabled)
+                        .append('}');
+                return sb.toString();
+            }
             return toJson().toString();
         }
 
@@ -290,6 +319,9 @@ public record CompanionProfile(
 
         public static VoiceProfile parse(String raw) {
             if (raw == null || raw.isBlank() || raw.length() > MAX_VOICE_PROFILE_JSON_CHARS * 2) {
+                return DEFAULT;
+            }
+            if (DEFAULT_VOICE_PROFILE_JSON.equals(raw)) {
                 return DEFAULT;
             }
             try {
@@ -430,15 +462,175 @@ public record CompanionProfile(
             PRESET_SCOUT
     );
 
-    private static final Map<String, CompanionProfile> PRESETS_BY_KEY;
+    private static final Optional<Float> OPT_FLOAT_ONE = Optional.of(1.0f);
+    private static final Optional<Float> OPT_FLOAT_ZERO = Optional.of(0.0f);
+
+    private static final Map<String, Optional<CompanionProfile>> PRESETS_BY_KEY;
+    private static final Map<String, Optional<CompanionProfile>> PRESETS_BY_FALLBACK;
+
+    private static final Map<CompanionProfile, CachedProfileDerived> DERIVED_CACHE =
+            new WeakHashMap<>();
+
+    private static final class CachedProfileDerived {
+        volatile GoGoLocoState goGoLocoState;
+        volatile String voiceProfileJson;
+        volatile Map<String, Float> fbxMenuOverrides;
+        volatile CompoundTag nbtTemplate;
+        volatile String lastOutfitCombatStyle;
+        volatile String cachedOutfitJson;
+    }
+
+    /**
+     * Unmodifiable normalized favorite-outfits map carrying a lazy canonical JSON string so
+     * repeated {@link #normalizeFavoriteOutfits(Map)} and {@link #serializeFavoriteOutfitsJson(Map)}
+     * calls are O(1) with zero Gson re-parsing or re-serialization.
+     */
+    private static final class NormalizedOutfitsMap extends AbstractMap<String, String> {
+        private final Map<String, String> delegate;
+        private volatile String cachedJson;
+
+        NormalizedOutfitsMap(LinkedHashMap<String, String> normalized) {
+            this.delegate = Collections.unmodifiableMap(normalized);
+        }
+
+        String getOrSerializeJson() {
+            String cached = this.cachedJson;
+            if (cached != null) {
+                return cached;
+            }
+            JsonObject obj = new JsonObject();
+            for (Map.Entry<String, String> entry : delegate.entrySet()) {
+                obj.addProperty(entry.getKey(), entry.getValue());
+            }
+            String json = obj.toString();
+            String safe = json.length() <= MAX_FAVORITE_OUTFITS_JSON_CHARS ? json : EMPTY_FAVORITE_OUTFITS_JSON;
+            this.cachedJson = safe;
+            return safe;
+        }
+
+        @Override
+        public Set<Entry<String, String>> entrySet() {
+            return delegate.entrySet();
+        }
+
+        @Override
+        public int size() {
+            return delegate.size();
+        }
+
+        @Override
+        public boolean isEmpty() {
+            return delegate.isEmpty();
+        }
+
+        @Override
+        public boolean containsKey(Object key) {
+            return delegate.containsKey(key);
+        }
+
+        @Override
+        public String get(Object key) {
+            return delegate.get(key);
+        }
+    }
+
+    /**
+     * Dirty-flagged NBT and outfit-JSON serialization cache for a mutable holder of an immutable
+     * {@link CompanionProfile} (e.g. {@link OalgoCompanionEntity}). Re-serializes NBT or outfit
+     * JSON ONLY when the profile or combat style actually changed or {@link #markDirty()} was called.
+     */
+    public static final class NbtDirtyTracker {
+        private CompanionProfile lastNbtProfile;
+        private CompoundTag cachedNbt;
+        private boolean nbtDirty = true;
+        private int nbtSerializationCount = 0;
+
+        private CompanionProfile lastOutfitProfile;
+        private String lastOutfitCombatStyle;
+        private String cachedOutfitJson;
+        private boolean outfitDirty = true;
+        private int outfitSerializationCount = 0;
+
+        public synchronized void markDirty() {
+            this.nbtDirty = true;
+            this.outfitDirty = true;
+        }
+
+        public synchronized boolean isNbtDirty(CompanionProfile current) {
+            CompanionProfile safe = current != null ? current : defaultPreset();
+            return nbtDirty || cachedNbt == null
+                    || (lastNbtProfile != safe && !safe.equals(lastNbtProfile));
+        }
+
+        public synchronized boolean isOutfitDirty(CompanionProfile current, String combatStyle) {
+            CompanionProfile safe = current != null ? current : defaultPreset();
+            String normStyle = OalgoCompanionEntity.normalizeCombatStyle(combatStyle);
+            return outfitDirty || cachedOutfitJson == null
+                    || (lastOutfitProfile != safe && !safe.equals(lastOutfitProfile))
+                    || !normStyle.equals(lastOutfitCombatStyle);
+        }
+
+        /**
+         * Returns the cached {@link CompoundTag} when unchanged; serializes fresh NBT only when dirty.
+         * Callers must treat the returned tag as read-only (use {@link #getOrSerializeNbtCopy} if mutating).
+         */
+        public synchronized CompoundTag getOrSerializeNbt(CompanionProfile current) {
+            CompanionProfile safe = current != null ? current : defaultPreset();
+            if (!isNbtDirty(safe)) {
+                return cachedNbt;
+            }
+            CompoundTag tag = safe.toNbt();
+            this.lastNbtProfile = safe;
+            this.cachedNbt = tag;
+            this.nbtDirty = false;
+            this.nbtSerializationCount++;
+            return tag;
+        }
+
+        public synchronized CompoundTag getOrSerializeNbtCopy(CompanionProfile current) {
+            return getOrSerializeNbt(current).copy();
+        }
+
+        /**
+         * Returns the cached outfit JSON string when neither profile nor combat style changed;
+         * re-serializes only when dirty.
+         */
+        public synchronized String getOrSerializeOutfitJson(CompanionProfile current, String combatStyle) {
+            CompanionProfile safe = current != null ? current : defaultPreset();
+            String normStyle = OalgoCompanionEntity.normalizeCombatStyle(combatStyle);
+            if (!isOutfitDirty(safe, normStyle)) {
+                return cachedOutfitJson;
+            }
+            String serialized = safe.serializeOutfitJsonCached(normStyle);
+            this.lastOutfitProfile = safe;
+            this.lastOutfitCombatStyle = normStyle;
+            this.cachedOutfitJson = serialized;
+            this.outfitDirty = false;
+            this.outfitSerializationCount++;
+            return serialized;
+        }
+
+        public synchronized int nbtSerializationCount() {
+            return nbtSerializationCount;
+        }
+
+        public synchronized int outfitSerializationCount() {
+            return outfitSerializationCount;
+        }
+    }
 
     static {
-        Map<String, CompanionProfile> map = new LinkedHashMap<>();
+        Map<String, Optional<CompanionProfile>> map = new LinkedHashMap<>();
+        Map<String, Optional<CompanionProfile>> fallback = new LinkedHashMap<>();
         for (CompanionProfile preset : PRESET_LIST) {
-            map.put(preset.id().toLowerCase(Locale.ROOT), preset);
-            map.put(preset.name().toLowerCase(Locale.ROOT), preset);
+            Optional<CompanionProfile> opt = Optional.of(preset);
+            map.put(preset.id().toLowerCase(Locale.ROOT), opt);
+            map.put(preset.name().toLowerCase(Locale.ROOT), opt);
+            fallback.putIfAbsent(preset.skinId().toLowerCase(Locale.ROOT), opt);
+            fallback.putIfAbsent(preset.role().toLowerCase(Locale.ROOT), opt);
         }
         PRESETS_BY_KEY = Collections.unmodifiableMap(map);
+        PRESETS_BY_FALLBACK = Collections.unmodifiableMap(fallback);
     }
 
     public CompanionProfile {
@@ -568,22 +760,25 @@ public record CompanionProfile(
         if (query == null || query.isBlank()) {
             return Optional.empty();
         }
+        Optional<CompanionProfile> fast = PRESETS_BY_KEY.get(query);
+        if (fast != null) {
+            return fast;
+        }
         String key = query.trim().toLowerCase(Locale.ROOT);
-        CompanionProfile direct = PRESETS_BY_KEY.get(key);
+        Optional<CompanionProfile> direct = PRESETS_BY_KEY.get(key);
         if (direct != null) {
-            return Optional.of(direct);
+            return direct;
         }
-        for (CompanionProfile preset : PRESET_LIST) {
-            if (preset.skinId().equalsIgnoreCase(key) || preset.role().equalsIgnoreCase(key)) {
-                return Optional.of(preset);
-            }
-        }
-        return Optional.empty();
+        Optional<CompanionProfile> fallback = PRESETS_BY_FALLBACK.get(key);
+        return fallback != null ? fallback : Optional.empty();
     }
 
     public static String normalizeRole(String raw) {
         if (raw == null || raw.isBlank()) {
             return ROLE_ASSISTANT;
+        }
+        if (VALID_ROLES.contains(raw)) {
+            return raw;
         }
         String lower = raw.trim().toLowerCase(Locale.ROOT);
         return VALID_ROLES.contains(lower) ? lower : ROLE_CUSTOM;
@@ -593,6 +788,9 @@ public record CompanionProfile(
         if (raw == null || raw.isBlank()) {
             return SKIN_ANTIGRAVITY;
         }
+        if (VALID_SKINS.contains(raw)) {
+            return raw;
+        }
         String lower = raw.trim().toLowerCase(Locale.ROOT);
         return VALID_SKINS.contains(lower) ? lower : SKIN_ANTIGRAVITY;
     }
@@ -600,6 +798,9 @@ public record CompanionProfile(
     public static String normalizeAiMode(String raw) {
         if (raw == null || raw.isBlank()) {
             return AI_MODE_HYBRID;
+        }
+        if (VALID_AI_MODES.contains(raw)) {
+            return raw;
         }
         String lower = raw.trim().toLowerCase(Locale.ROOT);
         return VALID_AI_MODES.contains(lower) ? lower : AI_MODE_HYBRID;
@@ -610,22 +811,26 @@ public record CompanionProfile(
      * (explicitly disable FBX and use 64x64 PNG skin), or a sanitized single path segment.
      */
     public static String normalizeFbxModel(String raw) {
-        if (raw == null) {
+        if (raw == null || raw.isEmpty()) {
             return "";
         }
-        String trimmed = raw.trim();
+        int len = raw.length();
+        boolean needsTrim = raw.charAt(0) <= ' ' || raw.charAt(len - 1) <= ' ';
+        String trimmed = needsTrim ? raw.trim() : raw;
         if (trimmed.isEmpty()) {
             return "";
         }
-        String lower = trimmed.toLowerCase(Locale.ROOT);
-        if ("none".equals(lower) || "off".equals(lower) || "vanilla".equals(lower) || "png".equals(lower)
-                || "default_png".equals(lower)) {
+        if (trimmed.equalsIgnoreCase("none") || trimmed.equalsIgnoreCase("off")
+                || trimmed.equalsIgnoreCase("vanilla") || trimmed.equalsIgnoreCase("png")
+                || trimmed.equalsIgnoreCase("default_png")) {
             return FBX_MODEL_NONE;
         }
-        if ("default".equals(lower) || "auto".equals(lower) || "inherit".equals(lower)) {
+        if (trimmed.equalsIgnoreCase("default") || trimmed.equalsIgnoreCase("auto")
+                || trimmed.equalsIgnoreCase("inherit")) {
             return "";
         }
-        if (trimmed.contains("..") || trimmed.contains("/") || trimmed.contains("\\") || trimmed.indexOf('\0') >= 0) {
+        if (trimmed.contains("..") || trimmed.indexOf('/') >= 0 || trimmed.indexOf('\\') >= 0
+                || trimmed.indexOf('\0') >= 0) {
             return "";
         }
         return trimmed.length() > 64 ? trimmed.substring(0, 64) : trimmed;
@@ -640,8 +845,17 @@ public record CompanionProfile(
      * {@code "none"}/{@code "off"}/{@code "stand"}/{@code "reset"} map to {@code ""}.
      */
     public static String normalizeFbxPose(String raw) {
-        if (raw == null) {
+        if (raw == null || raw.isEmpty()) {
             return "";
+        }
+        int len = raw.length();
+        if (len <= 32 && isCleanLowerSlug(raw, '_', '-')) {
+            if ("none".equals(raw) || "off".equals(raw)
+                    || "stand".equals(raw) || "standing".equals(raw)
+                    || "reset".equals(raw) || "clear".equals(raw)) {
+                return "";
+            }
+            return raw;
         }
         String trimmed = raw.trim().toLowerCase(Locale.ROOT);
         if (trimmed.isEmpty() || "none".equals(trimmed) || "off".equals(trimmed)
@@ -649,7 +863,10 @@ public record CompanionProfile(
                 || "reset".equals(trimmed) || "clear".equals(trimmed)) {
             return "";
         }
-        StringBuilder sb = new StringBuilder();
+        if (trimmed.length() <= 32 && isCleanLowerSlug(trimmed, '_', '-')) {
+            return trimmed;
+        }
+        StringBuilder sb = new StringBuilder(Math.min(32, trimmed.length()));
         for (int i = 0; i < trimmed.length() && sb.length() < 32; i++) {
             char ch = trimmed.charAt(i);
             if ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_' || ch == '-') {
@@ -680,15 +897,20 @@ public record CompanionProfile(
     }
 
     public static String normalizeVoiceId(String raw) {
-        if (raw == null) {
+        if (raw == null || raw.isEmpty()) {
             return DEFAULT_VOICE_ID;
         }
-        String trimmed = raw.trim();
+        int len = raw.length();
+        boolean needsTrim = raw.charAt(0) <= ' ' || raw.charAt(len - 1) <= ' ';
+        String trimmed = needsTrim ? raw.trim() : raw;
         if (trimmed.isEmpty() || "auto".equalsIgnoreCase(trimmed)
                 || "default".equalsIgnoreCase(trimmed) || "none".equalsIgnoreCase(trimmed)) {
             return DEFAULT_VOICE_ID;
         }
-        StringBuilder sb = new StringBuilder();
+        if (trimmed.length() <= 64 && isAllPrintableAsciiOrUnicode(trimmed)) {
+            return trimmed;
+        }
+        StringBuilder sb = new StringBuilder(Math.min(64, trimmed.length()));
         for (int i = 0; i < trimmed.length() && sb.length() < 64; i++) {
             char ch = trimmed.charAt(i);
             if (ch >= 0x20 && ch != 0x7F) {
@@ -702,8 +924,14 @@ public record CompanionProfile(
         if (raw == null || raw.isBlank()) {
             return DEFAULT_VOICE_LANG;
         }
+        if (raw.length() <= 16 && isCleanLowerSlug(raw, '_', '-')) {
+            return raw;
+        }
         String trimmed = raw.trim().toLowerCase(Locale.ROOT);
-        StringBuilder sb = new StringBuilder();
+        if (trimmed.length() <= 16 && isCleanLowerSlug(trimmed, '_', '-')) {
+            return trimmed;
+        }
+        StringBuilder sb = new StringBuilder(Math.min(16, trimmed.length()));
         for (int i = 0; i < trimmed.length() && sb.length() < 16; i++) {
             char ch = trimmed.charAt(i);
             if ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '-' || ch == '_') {
@@ -742,8 +970,14 @@ public record CompanionProfile(
         if (raw == null || raw.isBlank()) {
             return DEFAULT_VOICE_STYLE;
         }
+        if (raw.length() <= 32 && isCleanLowerSlug(raw, '_', '-')) {
+            return raw;
+        }
         String trimmed = raw.trim().toLowerCase(Locale.ROOT);
-        StringBuilder sb = new StringBuilder();
+        if (trimmed.length() <= 32 && isCleanLowerSlug(trimmed, '_', '-')) {
+            return trimmed;
+        }
+        StringBuilder sb = new StringBuilder(Math.min(32, trimmed.length()));
         for (int i = 0; i < trimmed.length() && sb.length() < 32; i++) {
             char ch = trimmed.charAt(i);
             if ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '-' || ch == '_') {
@@ -761,8 +995,13 @@ public record CompanionProfile(
         if (raw == null || raw.isBlank()) {
             return "";
         }
+        int len = raw.length();
+        if (len <= MAX_FAVORITE_SLOT_CHARS && isCleanLowerSlug(raw, '_', '-')
+                && raw.charAt(len - 1) != '_' && raw.charAt(len - 1) != '-') {
+            return raw;
+        }
         String trimmed = raw.trim().toLowerCase(Locale.ROOT);
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new StringBuilder(Math.min(MAX_FAVORITE_SLOT_CHARS, trimmed.length()));
         for (int i = 0; i < trimmed.length() && sb.length() < MAX_FAVORITE_SLOT_CHARS; i++) {
             char ch = trimmed.charAt(i);
             if ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_' || ch == '-') {
@@ -771,11 +1010,11 @@ public record CompanionProfile(
                 sb.append('_');
             }
         }
-        String result = sb.toString();
-        while (result.endsWith("_") || result.endsWith("-")) {
-            result = result.substring(0, result.length() - 1);
+        int end = sb.length();
+        while (end > 0 && (sb.charAt(end - 1) == '_' || sb.charAt(end - 1) == '-')) {
+            end--;
         }
-        return result;
+        return end == sb.length() ? sb.toString() : sb.substring(0, end);
     }
 
     /**
@@ -840,7 +1079,10 @@ public record CompanionProfile(
         if (raw == null || raw.isEmpty()) {
             return Collections.emptyMap();
         }
-        Map<String, String> out = new LinkedHashMap<>();
+        if (raw instanceof NormalizedOutfitsMap) {
+            return raw;
+        }
+        LinkedHashMap<String, String> out = new LinkedHashMap<>();
         for (Map.Entry<String, String> entry : raw.entrySet()) {
             if (out.size() >= MAX_FAVORITE_OUTFITS) {
                 break;
@@ -851,11 +1093,12 @@ public record CompanionProfile(
                 out.put(slot, snap);
             }
         }
-        return out.isEmpty() ? Collections.emptyMap() : Collections.unmodifiableMap(out);
+        return out.isEmpty() ? Collections.emptyMap() : new NormalizedOutfitsMap(out);
     }
 
     public static Map<String, String> parseFavoriteOutfitsJson(String raw) {
-        if (raw == null || raw.isBlank() || raw.length() > MAX_FAVORITE_OUTFITS_JSON_CHARS * 2) {
+        if (raw == null || raw.isBlank() || EMPTY_FAVORITE_OUTFITS_JSON.equals(raw)
+                || raw.length() > MAX_FAVORITE_OUTFITS_JSON_CHARS * 2) {
             return Collections.emptyMap();
         }
         try {
@@ -873,7 +1116,7 @@ public record CompanionProfile(
         if (obj == null || obj.isEmpty()) {
             return Collections.emptyMap();
         }
-        Map<String, String> out = new LinkedHashMap<>();
+        LinkedHashMap<String, String> out = new LinkedHashMap<>();
         for (Map.Entry<String, JsonElement> entry : obj.entrySet()) {
             if (out.size() >= MAX_FAVORITE_OUTFITS) {
                 break;
@@ -896,13 +1139,22 @@ public record CompanionProfile(
                 out.put(slot, normSnap);
             }
         }
-        return out.isEmpty() ? Collections.emptyMap() : Collections.unmodifiableMap(out);
+        return out.isEmpty() ? Collections.emptyMap() : new NormalizedOutfitsMap(out);
     }
 
     public static String serializeFavoriteOutfitsJson(Map<String, String> outfits) {
+        if (outfits == null || outfits.isEmpty()) {
+            return EMPTY_FAVORITE_OUTFITS_JSON;
+        }
+        if (outfits instanceof NormalizedOutfitsMap norm) {
+            return norm.getOrSerializeJson();
+        }
         Map<String, String> norm = normalizeFavoriteOutfits(outfits);
         if (norm.isEmpty()) {
             return EMPTY_FAVORITE_OUTFITS_JSON;
+        }
+        if (norm instanceof NormalizedOutfitsMap cached) {
+            return cached.getOrSerializeJson();
         }
         JsonObject obj = new JsonObject();
         for (Map.Entry<String, String> entry : norm.entrySet()) {
@@ -917,6 +1169,9 @@ public record CompanionProfile(
      * {@code {"heightOffset":<float>,"poseLock":<bool>,"autoStand":<bool>}}.
      */
     public static String normalizeFbxGoGoLocoJson(String raw) {
+        if (raw == null || raw.isBlank() || DEFAULT_FBX_GOGOLOCO_JSON.equals(raw)) {
+            return DEFAULT_FBX_GOGOLOCO_JSON;
+        }
         return GoGoLocoState.parse(raw).toJsonString();
     }
 
@@ -947,12 +1202,16 @@ public record CompanionProfile(
      * Canonicalizes a JSON object mapping FBX menu toggle/slider paths to finite float values.
      */
     public static String normalizeFbxMenuJson(String raw) {
+        if (raw == null || raw.isBlank() || EMPTY_FBX_MENU_JSON.equals(raw)) {
+            return EMPTY_FBX_MENU_JSON;
+        }
         Map<String, Float> parsed = parseFbxMenuOverrides(raw);
         return serializeFbxMenuOverrides(parsed);
     }
 
     public static Map<String, Float> parseFbxMenuOverrides(String raw) {
-        if (raw == null || raw.isBlank() || raw.length() > MAX_FBX_MENU_JSON_CHARS * 2) {
+        if (raw == null || raw.isBlank() || EMPTY_FBX_MENU_JSON.equals(raw)
+                || raw.length() > MAX_FBX_MENU_JSON_CHARS * 2) {
             return Collections.emptyMap();
         }
         try {
@@ -1049,10 +1308,12 @@ public record CompanionProfile(
     }
 
     public static String sanitizeMenuPath(String raw) {
-        if (raw == null) {
+        if (raw == null || raw.isEmpty()) {
             return "";
         }
-        String trimmed = raw.trim();
+        int len = raw.length();
+        boolean needsTrim = raw.charAt(0) <= ' ' || raw.charAt(len - 1) <= ' ';
+        String trimmed = needsTrim ? raw.trim() : raw;
         if (trimmed.isEmpty() || trimmed.indexOf('\0') >= 0) {
             return "";
         }
@@ -1067,26 +1328,65 @@ public record CompanionProfile(
         if (raw == null || raw.isBlank()) {
             return Optional.empty();
         }
-        String lower = raw.trim().toLowerCase(Locale.ROOT);
-        if ("on".equals(lower) || "true".equals(lower) || "yes".equals(lower) || "enable".equals(lower)) {
-            return Optional.of(1.0f);
+        String trimmed = raw.trim();
+        if ("on".equalsIgnoreCase(trimmed) || "true".equalsIgnoreCase(trimmed)
+                || "yes".equalsIgnoreCase(trimmed) || "enable".equalsIgnoreCase(trimmed)) {
+            return OPT_FLOAT_ONE;
         }
-        if ("off".equals(lower) || "false".equals(lower) || "no".equals(lower) || "disable".equals(lower)) {
-            return Optional.of(0.0f);
+        if ("off".equalsIgnoreCase(trimmed) || "false".equalsIgnoreCase(trimmed)
+                || "no".equalsIgnoreCase(trimmed) || "disable".equalsIgnoreCase(trimmed)) {
+            return OPT_FLOAT_ZERO;
         }
         try {
-            float parsed = Float.parseFloat(lower);
+            float parsed = Float.parseFloat(trimmed);
             if (!Float.isFinite(parsed)) {
                 return Optional.empty();
             }
-            return Optional.of(Math.max(0.0f, Math.min(10.0f, parsed)));
+            float clamped = Math.max(0.0f, Math.min(10.0f, parsed));
+            if (clamped == 0.0f) {
+                return OPT_FLOAT_ZERO;
+            }
+            if (clamped == 1.0f) {
+                return OPT_FLOAT_ONE;
+            }
+            return Optional.of(clamped);
         } catch (NumberFormatException ignored) {
             return Optional.empty();
         }
     }
 
+    private CachedProfileDerived derivedCache() {
+        synchronized (DERIVED_CACHE) {
+            return DERIVED_CACHE.computeIfAbsent(this, k -> new CachedProfileDerived());
+        }
+    }
+
     public GoGoLocoState goGoLocoState() {
-        return GoGoLocoState.parse(fbxGoGoLocoJson);
+        if (DEFAULT_FBX_GOGOLOCO_JSON.equals(fbxGoGoLocoJson)) {
+            return GoGoLocoState.DEFAULT;
+        }
+        CachedProfileDerived d = derivedCache();
+        GoGoLocoState cached = d.goGoLocoState;
+        if (cached != null) {
+            return cached;
+        }
+        GoGoLocoState parsed = GoGoLocoState.parse(fbxGoGoLocoJson);
+        d.goGoLocoState = parsed;
+        return parsed;
+    }
+
+    public Map<String, Float> fbxMenuOverrides() {
+        if (EMPTY_FBX_MENU_JSON.equals(fbxMenuJson)) {
+            return Collections.emptyMap();
+        }
+        CachedProfileDerived d = derivedCache();
+        Map<String, Float> cached = d.fbxMenuOverrides;
+        if (cached != null) {
+            return cached;
+        }
+        Map<String, Float> parsed = parseFbxMenuOverrides(fbxMenuJson);
+        d.fbxMenuOverrides = parsed;
+        return parsed;
     }
 
     public String favoriteOutfitsJson() {
@@ -1094,14 +1394,134 @@ public record CompanionProfile(
     }
 
     public String voiceProfileJson() {
-        return (voiceProfile != null ? voiceProfile : VoiceProfile.DEFAULT).toJsonString();
+        VoiceProfile vp = voiceProfile != null ? voiceProfile : VoiceProfile.DEFAULT;
+        if (vp.equals(VoiceProfile.DEFAULT)) {
+            return DEFAULT_VOICE_PROFILE_JSON;
+        }
+        CachedProfileDerived d = derivedCache();
+        String cached = d.voiceProfileJson;
+        if (cached != null) {
+            return cached;
+        }
+        String json = vp.toJsonString();
+        d.voiceProfileJson = json;
+        return json;
+    }
+
+    /**
+     * Returns the canonical serialized outfit JSON string for this profile and {@code combatStyle},
+     * lazily cached on this immutable profile so unchanged companion ticks never re-serialize.
+     */
+    public String serializeOutfitJsonCached(String combatStyle) {
+        String normStyle = OalgoCompanionEntity.normalizeCombatStyle(combatStyle);
+        CachedProfileDerived d = derivedCache();
+        String prevStyle = d.lastOutfitCombatStyle;
+        String prevJson = d.cachedOutfitJson;
+        if (prevJson != null && normStyle.equals(prevStyle)) {
+            return prevJson;
+        }
+        JsonObject o = new JsonObject();
+        o.addProperty("role", role);
+        o.addProperty("skinId", skinId);
+        o.addProperty("slim", slim);
+        o.addProperty("personality", personality);
+        o.addProperty("aiMode", aiMode);
+        o.addProperty("autoChat", autoChat);
+        o.addProperty("voiceEnabled", voiceEnabled);
+        o.addProperty("fbxModel", fbxModel);
+        o.addProperty("fbxPose", fbxPose);
+        o.addProperty("fbxMenuJson", fbxMenuJson);
+        o.addProperty("fbxGoGoLocoJson", fbxGoGoLocoJson);
+        o.addProperty("autoEmotes", autoEmotes);
+        o.addProperty("autoIdlePose", autoIdlePose);
+        o.addProperty("idleDelaySec", idleDelaySec);
+        o.addProperty("favoriteOutfitsJson", favoriteOutfitsJson());
+        o.addProperty("voiceProfileJson", voiceProfileJson());
+        o.addProperty("combatStyle", normStyle);
+        String json = o.toString();
+        d.lastOutfitCombatStyle = normStyle;
+        d.cachedOutfitJson = json;
+        return json;
+    }
+
+    /**
+     * Serializes this immutable profile into a {@link CompoundTag} (pure NBT, zero registry bootstrap).
+     */
+    public CompoundTag toNbt() {
+        CachedProfileDerived d = derivedCache();
+        CompoundTag template = d.nbtTemplate;
+        if (template != null) {
+            return template.copy();
+        }
+        CompoundTag tag = new CompoundTag();
+        tag.putString("ProfileId", id);
+        tag.putString("CompanionName", name);
+        tag.putString("Role", role);
+        tag.putString("SkinId", skinId);
+        tag.putBoolean("Slim", slim);
+        tag.putString("Personality", personality);
+        tag.putString("AiMode", aiMode);
+        tag.putBoolean("AutoChat", autoChat);
+        tag.putBoolean("VoiceEnabled", voiceEnabled);
+        tag.putString("OwnerUuid", ownerUuid);
+        tag.putString("OwnerName", ownerName);
+        tag.putString("FbxModel", fbxModel);
+        tag.putString("FbxPose", fbxPose);
+        tag.putString("FbxMenuJson", fbxMenuJson);
+        tag.putString("FbxGoGoLocoJson", fbxGoGoLocoJson);
+        tag.putBoolean("AutoEmotes", autoEmotes);
+        tag.putBoolean("AutoIdlePose", autoIdlePose);
+        tag.putInt("IdleDelaySec", idleDelaySec);
+        tag.putString("FavoriteOutfitsJson", favoriteOutfitsJson());
+        tag.putString("VoiceProfileJson", voiceProfileJson());
+        d.nbtTemplate = tag;
+        return tag.copy();
+    }
+
+    /**
+     * Restores a {@link CompanionProfile} from a {@link CompoundTag} produced by {@link #toNbt()}.
+     */
+    public static CompanionProfile fromNbt(CompoundTag tag) {
+        if (tag == null || tag.isEmpty()) {
+            return defaultPreset();
+        }
+        CompanionProfile def = defaultPreset();
+        String profileId = tag.getStringOr("ProfileId", def.id());
+        String name = tag.getStringOr("CompanionName", def.name());
+        String role = tag.getStringOr("Role", ROLE_ASSISTANT);
+        String skinId = tag.getStringOr("SkinId", SKIN_ANTIGRAVITY);
+        boolean slim = tag.getBooleanOr("Slim", false);
+        String personality = tag.getStringOr("Personality", def.personality());
+        String aiMode = tag.getStringOr("AiMode", AI_MODE_HYBRID);
+        boolean autoChat = tag.getBooleanOr("AutoChat", true);
+        boolean voiceEnabled = tag.getBooleanOr("VoiceEnabled", true);
+        String ownerUuid = tag.getStringOr("OwnerUuid", "");
+        String ownerName = tag.getStringOr("OwnerName", "");
+        String fbxModel = tag.getStringOr("FbxModel", "");
+        String fbxPose = tag.getStringOr("FbxPose", "");
+        String fbxMenuJson = tag.getStringOr("FbxMenuJson", EMPTY_FBX_MENU_JSON);
+        String fbxGoGoLocoJson = tag.getStringOr("FbxGoGoLocoJson", DEFAULT_FBX_GOGOLOCO_JSON);
+        boolean autoEmotes = tag.getBooleanOr("AutoEmotes", DEFAULT_AUTO_EMOTES);
+        boolean autoIdlePose = tag.getBooleanOr("AutoIdlePose", DEFAULT_AUTO_IDLE_POSE);
+        int idleDelaySec = tag.getIntOr("IdleDelaySec", DEFAULT_IDLE_DELAY_SEC);
+        Map<String, String> favs = parseFavoriteOutfitsJson(
+                tag.getStringOr("FavoriteOutfitsJson", EMPTY_FAVORITE_OUTFITS_JSON));
+        VoiceProfile vp = VoiceProfile.parse(
+                tag.getStringOr("VoiceProfileJson", DEFAULT_VOICE_PROFILE_JSON));
+        return new CompanionProfile(
+                profileId, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                autoEmotes, autoIdlePose, idleDelaySec, favs, vp);
     }
 
     public CompanionProfile withVoiceProfile(VoiceProfile nextVoiceProfile) {
+        VoiceProfile safe = nextVoiceProfile != null ? nextVoiceProfile : VoiceProfile.DEFAULT;
+        if (Objects.equals(this.voiceProfile, safe)) {
+            return this;
+        }
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
-                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits,
-                nextVoiceProfile != null ? nextVoiceProfile : VoiceProfile.DEFAULT);
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, safe);
     }
 
     public CompanionProfile withOwner(UUID uuid, String name) {
@@ -1109,74 +1529,121 @@ public record CompanionProfile(
     }
 
     public CompanionProfile withOwner(String newOwnerUuid, String newOwnerName) {
+        String safeUuid = newOwnerUuid == null ? "" : newOwnerUuid.trim();
+        String safeName = newOwnerName == null ? "" : sanitizeText(newOwnerName, "", 64);
+        if (this.ownerUuid.equals(safeUuid) && this.ownerName.equals(safeName)) {
+            return this;
+        }
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                newOwnerUuid, newOwnerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                safeUuid, safeName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
                 autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withName(String newName) {
-        return new CompanionProfile(id, newName, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
+        String safe = sanitizeText(newName, "Companion", 32);
+        if (this.name.equals(safe)) {
+            return this;
+        }
+        return new CompanionProfile(id, safe, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
                 autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withRole(String newRole) {
-        return new CompanionProfile(id, name, newRole, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
+        String norm = normalizeRole(newRole);
+        if (this.role.equals(norm)) {
+            return this;
+        }
+        return new CompanionProfile(id, name, norm, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
                 autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withSkin(String newSkinId, boolean newSlim) {
-        return new CompanionProfile(id, name, role, newSkinId, newSlim, personality, aiMode, autoChat, voiceEnabled,
+        String norm = normalizeSkinId(newSkinId);
+        if (this.skinId.equals(norm) && this.slim == newSlim) {
+            return this;
+        }
+        return new CompanionProfile(id, name, role, norm, newSlim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
                 autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withPersonality(String newPersonality) {
-        return new CompanionProfile(id, name, role, skinId, slim, newPersonality, aiMode, autoChat, voiceEnabled,
+        String safe = sanitizeText(newPersonality, "Helpful Minecraft co-op companion.", 512);
+        if (this.personality.equals(safe)) {
+            return this;
+        }
+        return new CompanionProfile(id, name, role, skinId, slim, safe, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
                 autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withAiMode(String newAiMode) {
-        return new CompanionProfile(id, name, role, skinId, slim, personality, newAiMode, autoChat, voiceEnabled,
+        String norm = normalizeAiMode(newAiMode);
+        if (this.aiMode.equals(norm)) {
+            return this;
+        }
+        return new CompanionProfile(id, name, role, skinId, slim, personality, norm, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
                 autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withAutoChat(boolean enabled) {
+        if (this.autoChat == enabled) {
+            return this;
+        }
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, enabled, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
                 autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withVoiceEnabled(boolean enabled) {
+        if (this.voiceEnabled == enabled) {
+            return this;
+        }
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, enabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
                 autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withFbxModel(String newFbxModel) {
+        String norm = normalizeFbxModel(newFbxModel);
+        if (this.fbxModel.equals(norm)) {
+            return this;
+        }
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, newFbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                ownerUuid, ownerName, norm, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
                 autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withFbxPose(String newFbxPose) {
+        String norm = normalizeFbxPose(newFbxPose);
+        if (this.fbxPose.equals(norm)) {
+            return this;
+        }
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, newFbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                ownerUuid, ownerName, fbxModel, norm, fbxMenuJson, fbxGoGoLocoJson,
                 autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withFbxMenuJson(String newFbxMenuJson) {
+        String norm = normalizeFbxMenuJson(newFbxMenuJson);
+        if (this.fbxMenuJson.equals(norm)) {
+            return this;
+        }
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, newFbxMenuJson, fbxGoGoLocoJson,
+                ownerUuid, ownerName, fbxModel, fbxPose, norm, fbxGoGoLocoJson,
                 autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withFbxGoGoLocoJson(String newFbxGoGoLocoJson) {
+        String norm = normalizeFbxGoGoLocoJson(newFbxGoGoLocoJson);
+        if (this.fbxGoGoLocoJson.equals(norm)) {
+            return this;
+        }
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, newFbxGoGoLocoJson,
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, norm,
                 autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
@@ -1190,27 +1657,41 @@ public record CompanionProfile(
     }
 
     public CompanionProfile withAutoEmotes(boolean enabled) {
+        if (this.autoEmotes == enabled) {
+            return this;
+        }
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
                 enabled, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withAutoIdlePose(boolean enabled) {
+        if (this.autoIdlePose == enabled) {
+            return this;
+        }
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
                 autoEmotes, enabled, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withIdleDelaySec(int delaySec) {
+        int clamped = clampIdleDelaySec(delaySec);
+        if (this.idleDelaySec == clamped) {
+            return this;
+        }
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
-                autoEmotes, autoIdlePose, delaySec, favoriteOutfits, voiceProfile);
+                autoEmotes, autoIdlePose, clamped, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withFavoriteOutfits(Map<String, String> outfits) {
+        Map<String, String> norm = normalizeFavoriteOutfits(outfits);
+        if (this.favoriteOutfits.equals(norm)) {
+            return this;
+        }
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
-                autoEmotes, autoIdlePose, idleDelaySec, outfits, voiceProfile);
+                autoEmotes, autoIdlePose, idleDelaySec, norm, voiceProfile);
     }
 
     public CompanionProfile withFavoriteOutfit(String slot, String snapshotJson) {
@@ -1344,25 +1825,161 @@ public record CompanionProfile(
     }
 
     private static String sanitizeText(String raw, String fallback, int maxLen) {
-        if (raw == null) {
+        if (raw == null || raw.isEmpty()) {
             return fallback;
         }
-        String trimmed = raw.trim();
+        int len = raw.length();
+        boolean needsTrim = raw.charAt(0) <= ' ' || raw.charAt(len - 1) <= ' ';
+        String trimmed = needsTrim ? raw.trim() : raw;
         if (trimmed.isEmpty()) {
             return fallback;
         }
         return trimmed.length() > maxLen ? trimmed.substring(0, maxLen) : trimmed;
     }
 
-    public static Optional<UUID> parseOwnerUuid(String raw) {
-        if (raw == null || raw.isBlank()) {
-            return Optional.empty();
+    /**
+     * Fast zero-substring UUID parser for canonical 36-char UUID strings, falling back to
+     * {@link UUID#fromString(String)} for non-canonical valid inputs. Returns {@code null} if invalid.
+     */
+    public static UUID parseUuidFast(String raw) {
+        if (raw == null || raw.isEmpty()) {
+            return null;
+        }
+        int start = 0;
+        int end = raw.length();
+        while (start < end && raw.charAt(start) <= ' ') {
+            start++;
+        }
+        while (end > start && raw.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        int len = end - start;
+        if (len == 0) {
+            return null;
+        }
+        if (len == 36
+                && raw.charAt(start + 8) == '-'
+                && raw.charAt(start + 13) == '-'
+                && raw.charAt(start + 18) == '-'
+                && raw.charAt(start + 23) == '-') {
+            long p1 = parseHexLong(raw, start, start + 8);
+            long p2 = parseHexLong(raw, start + 9, start + 13);
+            long p3 = parseHexLong(raw, start + 14, start + 18);
+            long p4 = parseHexLong(raw, start + 19, start + 23);
+            long p5 = parseHexLong(raw, start + 24, start + 36);
+            if ((p1 | p2 | p3 | p4 | p5) >= 0L) {
+                long msb = (p1 << 32) | (p2 << 16) | p3;
+                long lsb = (p4 << 48) | p5;
+                return new UUID(msb, lsb);
+            }
+            return null;
         }
         try {
-            return Optional.of(UUID.fromString(raw.trim()));
+            return UUID.fromString(start == 0 && end == raw.length() ? raw : raw.substring(start, end));
         } catch (IllegalArgumentException e) {
-            return Optional.empty();
+            return null;
         }
+    }
+
+    /**
+     * Zero-allocation case-insensitive comparison between a raw UUID string and a {@link UUID}.
+     */
+    public static boolean uuidEqualsString(String raw, UUID uuid) {
+        if (uuid == null || raw == null || raw.isEmpty()) {
+            return false;
+        }
+        int start = 0;
+        int end = raw.length();
+        while (start < end && raw.charAt(start) <= ' ') {
+            start++;
+        }
+        while (end > start && raw.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        int len = end - start;
+        if (len == 36
+                && raw.charAt(start + 8) == '-'
+                && raw.charAt(start + 13) == '-'
+                && raw.charAt(start + 18) == '-'
+                && raw.charAt(start + 23) == '-') {
+            long p1 = parseHexLong(raw, start, start + 8);
+            long p2 = parseHexLong(raw, start + 9, start + 13);
+            long p3 = parseHexLong(raw, start + 14, start + 18);
+            if ((p1 | p2 | p3) < 0L) {
+                return false;
+            }
+            long msb = (p1 << 32) | (p2 << 16) | p3;
+            if (msb != uuid.getMostSignificantBits()) {
+                return false;
+            }
+            long p4 = parseHexLong(raw, start + 19, start + 23);
+            long p5 = parseHexLong(raw, start + 24, start + 36);
+            if ((p4 | p5) < 0L) {
+                return false;
+            }
+            long lsb = (p4 << 48) | p5;
+            return lsb == uuid.getLeastSignificantBits();
+        }
+        UUID parsed = parseUuidFast(raw);
+        return uuid.equals(parsed);
+    }
+
+    private static long parseHexLong(String s, int start, int end) {
+        long val = 0L;
+        for (int i = start; i < end; i++) {
+            char c = s.charAt(i);
+            int d;
+            if (c >= '0' && c <= '9') {
+                d = c - '0';
+            } else if (c >= 'a' && c <= 'f') {
+                d = c - 'a' + 10;
+            } else if (c >= 'A' && c <= 'F') {
+                d = c - 'A' + 10;
+            } else {
+                return -1L;
+            }
+            val = (val << 4) | d;
+        }
+        return val;
+    }
+
+    private static boolean isCleanLowerSlug(String s, char extra1, char extra2) {
+        int len = s.length();
+        if (len == 0) {
+            return false;
+        }
+        for (int i = 0; i < len; i++) {
+            char ch = s.charAt(i);
+            if (!((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == extra1 || ch == extra2)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isAllPrintableAsciiOrUnicode(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (ch < 0x20 || ch == 0x7F) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isSimpleJsonAscii(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (ch < 0x20 || ch > 0x7E || ch == '"' || ch == '\\'
+                    || ch == '<' || ch == '>' || ch == '&' || ch == '=' || ch == '\'') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public static Optional<UUID> parseOwnerUuid(String raw) {
+        return Optional.ofNullable(parseUuidFast(raw));
     }
 
     public Optional<UUID> ownerUuidParsed() {
@@ -1370,9 +1987,6 @@ public record CompanionProfile(
     }
 
     public boolean isOwnedBy(UUID uuid) {
-        if (uuid == null || ownerUuid.isEmpty()) {
-            return false;
-        }
-        return Objects.equals(ownerUuid.toLowerCase(Locale.ROOT), uuid.toString().toLowerCase(Locale.ROOT));
+        return uuidEqualsString(ownerUuid, uuid);
     }
 }

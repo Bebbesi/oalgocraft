@@ -16,7 +16,9 @@ import com.oalgocraft.mind.companion.entity.CompanionProfile;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
 import com.oalgocraft.mind.companion.net.CompanionNetworking;
 import com.oalgocraft.mind.core.OalgoMindConfig;
-import java.lang.reflect.Method;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -42,6 +44,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
 public final class CompanionAvatarBrainExecutor {
     private static final String FBX_BRIDGE_CLASS = "com.oalgocraft.mind.companion.client.FbxCompanionBridge";
     private static final float DEFAULT_HEIGHT_STEP = 0.25f;
+    private static final boolean IS_CLIENT_DIST = detectClientDist();
     private static final Pattern SIGNED_FLOAT_PATTERN = Pattern.compile("([+-]?\\d+(?:[.,]\\d+)?)");
     private static final Pattern CLAUSE_SPLIT_PATTERN = Pattern.compile(
             "\\s*(?:[,;+]|\\b(?:e|ed|and|poi|then|plus)\\b)\\s*",
@@ -51,6 +54,145 @@ public final class CompanionAvatarBrainExecutor {
             "\\s+\\b(con|with|senza|without)\\b\\s+",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
     );
+    private static final Pattern FAVORITE_SLOT_BAD_CHARS = Pattern.compile("[^a-z0-9_\\-]+");
+    private static final Pattern FAVORITE_SLOT_EDGE_UNDERSCORES = Pattern.compile("^_+|_+$");
+    private static final Pattern MODIFIER_ARTICLE_PREFIX = Pattern.compile(
+            "^(?i)(il|lo|la|le|li|gli|l'|un|una|uno|del|della|dei|delle|the|a|an|my|your)\\s+");
+    private static final Pattern CLEAN_AFTER_ARTICLE_PREFIX = Pattern.compile(
+            "^(?i)(il|lo|la|le|li|gli|l'|un|una|uno|del|della|dei|delle|the|a|an|my|your|to|in|into|a)\\s+");
+    private static final Pattern FAVORITE_FILLER_PREFIX = Pattern.compile(
+            "^(?i)(chiamato|chiamata|nome|named|called|slot|as|come)\\s+");
+    private static final Pattern ITALIAN_WORD_PATTERN = Pattern.compile("\\b(blu|ali|posa|alza)\\b");
+    private static final Pattern RIDI_WORD_PATTERN = Pattern.compile("\\bridi\\b");
+
+    // Pre-allocated phrase tables to eliminate per-message String[] varargs allocations on chat routing
+    private static final String[] PHRASES_LIST_FAV = {
+            "quali outfit preferiti", "lista outfit preferiti", "i tuoi outfit preferiti",
+            "list favorite outfits", "list favourite outfits", "what favorite outfits", "what favourite outfits",
+            "my favorite outfits", "your favorite outfits"
+    };
+    private static final String[] PHRASES_LIST_FAV_BLOCK = {
+            "metti", "indossa", "usa", "applica", "wear", "put on", "apply", "salva", "save"
+    };
+    private static final String[] PHRASES_SAVE_FAV = {
+            "salva questo outfit come preferito", "salva l'outfit come preferito",
+            "salva outfit come preferito", "salva outfit preferito",
+            "salva come outfit preferito", "salva come preferito",
+            "save this outfit as favorite", "save this outfit as favourite",
+            "save outfit as favorite", "save outfit as favourite",
+            "save favorite outfit", "save favourite outfit",
+            "save as favorite outfit", "save as favourite outfit"
+    };
+    private static final String[] PHRASES_APPLY_FAV = {
+            "metti il tuo outfit preferito", "indossa il tuo outfit preferito",
+            "usa il tuo outfit preferito", "metti l'outfit preferito", "indossa l'outfit preferito",
+            "metti outfit preferito", "applica outfit preferito", "usa outfit preferito",
+            "wear your favorite outfit", "wear your favourite outfit",
+            "put on your favorite outfit", "put on your favourite outfit",
+            "apply favorite outfit", "apply favourite outfit",
+            "wear favorite outfit", "wear favourite outfit",
+            "load favorite outfit", "load favourite outfit"
+    };
+    private static final String[] PHRASES_RESET_OUTFIT = {
+            "reset outfit", "resetta outfit", "resetta l'outfit", "ripristina outfit",
+            "togli tutto", "outfit predefinito", "default outfit", "clear outfit"
+    };
+    private static final String[] PHRASES_LIST_OPTIONS = {
+            "che outfit hai", "quali outfit", "lista outfit", "what outfits", "list outfits",
+            "che pose hai", "quali pose", "lista pose", "what poses", "list poses", "gogoloco options"
+    };
+    private static final String[] PHRASES_UNLOCK_POSE = {
+            "sblocca la posa", "sblocca posa", "unlock pose", "pose lock off", "disattiva blocco posa"
+    };
+    private static final String[] PHRASES_LOCK_POSE = {
+            "blocca la posa", "blocca posa", "lock pose", "pose lock on", "attiva blocco posa", "mantieni la posa", "hold pose"
+    };
+    private static final String[] PHRASES_AUTOSTAND_OFF = {
+            "auto stand off", "autostand off", "non alzarti"
+    };
+    private static final String[] PHRASES_AUTOSTAND_ON = {
+            "auto stand on", "autostand on", "alzati quando cammini"
+    };
+    private static final String[] PHRASES_RESET_HEIGHT = {
+            "resetta altezza", "reset altezza", "altezza normale", "reset height", "default height"
+    };
+    private static final String[] PHRASES_LOWER_HEIGHT = {
+            "abbassa l'altezza", "abbassa altezza", "più bassa", "piu bassa",
+            "lower height", "height down", "move lower", "float down"
+    };
+    private static final String[] PHRASES_RAISE_HEIGHT = {
+            "alza l'altezza", "alza altezza", "più alta", "piu alta",
+            "raise height", "height up", "move higher", "float up"
+    };
+    private static final String[] PHRASES_SET_HEIGHT = {
+            "imposta altezza", "altezza a ", "set height", "height offset"
+    };
+    private static final String[] PHRASES_OUTFIT_SET_DETECT = {
+            "cambia outfit", "cambiami outfit", "metti l'outfit", "metti outfit",
+            "indossa l'outfit", "indossa outfit", "usa l'outfit", "usa outfit",
+            "change outfit", "switch outfit", "apply outfit", "wear outfit", "outfit set"
+    };
+    private static final String[] PHRASES_OUTFIT_SET_CLEAN = {
+            "cambia outfit in", "cambia outfit a", "cambia outfit",
+            "cambiami outfit in", "cambiami outfit",
+            "metti l'outfit", "metti outfit", "indossa l'outfit", "indossa outfit",
+            "usa l'outfit", "usa outfit",
+            "change outfit to", "change outfit", "switch outfit to", "switch outfit",
+            "apply outfit set", "apply outfit", "wear outfit", "outfit set"
+    };
+    private static final String[] PHRASES_GOGOLOCO_POSE = {
+            "siediti", "sdraiati", "stenditi", "inginocchiati", "in ginocchio",
+            "accovacciati", "fluttua", "levita", "balla", "danza", "medita",
+            "fai una posa", "metti in posa", "togli la posa", "reset posa", "alzati", "in piedi",
+            "sit on", "sit down", "sit ", "lay down", "lie down", "lay ", "kneel", "crouch",
+            "float ", "hover", "meditate", "dance", "strike a pose", "do a pose", "stand up",
+            "get up", "reset pose", "clear pose", "gogoloco", "afk"
+    };
+    private static final String[] PHRASES_EXPRESSION = {
+            "sorridi", "sorriso", "faccia felice", "arrabbiati", "arrabbiata",
+            "faccia arrabbiata", "faccia triste", "fai blep", "linguaccia", "fai owo", "occhi a cuore",
+            "cuori negli occhi", "occhiolino", "ridi", "fai il broncio", "faccia sorpresa",
+            "smile", "look happy", "look angry", "angry face", "sad face", "look sad",
+            "blep", "owo", "heart eyes", "smirk", "wink", "pout", "surprised face", "expression"
+    };
+    private static final String[] PHRASES_EXPRESSION_DISABLE = {
+            "smetti di", "togli", "stop ", "clear ", "reset ", "no "
+    };
+    private static final String[] PHRASES_TOGGLE_OFF_DETECT = {
+            "togli ", "togliti ", "rimuovi ", "leva ", "levati ", "disattiva ", "spegni ", "nascondi ",
+            "take off ", "remove ", "disable ", "turn off ", "hide ", "unequip "
+    };
+    private static final String[] PHRASES_TOGGLE_OFF_CLEAN = {
+            "togliti", "togli", "rimuovi", "levati", "leva", "disattiva", "spegni", "nascondi",
+            "take off", "remove", "disable", "turn off", "hide", "unequip"
+    };
+    private static final String[] PHRASES_TOGGLE_ON_DETECT = {
+            "metti ", "mettiti ", "indossa ", "attiva ", "accendi ", "mostra ", "cambia colore",
+            "put on ", "wear ", "enable ", "turn on ", "show ", "set glow", "set eye", "set hair", "set fang"
+    };
+    private static final String[] PHRASES_TOGGLE_ON_CLEAN = {
+            "mettiti", "metti", "indossa", "attiva", "accendi", "mostra", "cambia colore",
+            "put on", "wear", "enable", "turn on", "show", "set"
+    };
+    private static final String[] PHRASES_OUTFIT_SET_HINTS = {
+            "outfit", "set", "tuta", "catsuit", "streetwear",
+            "cyber", "rave", "punk", "cozy", "drone", "dragon", "casual", "combat"
+    };
+    private static final String[] PHRASES_ITALIAN_DETECT = {
+            "metti", "togli", "indossa", "cambia", "attiva", "disattiva",
+            "siediti", "sdraiati", "inginocchiati", "alzati", "blocca", "sblocca",
+            "abbassa", "altezza", "sorridi", "arrabbiat", "triste",
+            "tuta", "maschera", "corna", "felpa", "gonna", "viola", "rosso",
+            "quali", "che outfit", "che pose", "ripristina", "resetta",
+            "preferito", "preferiti", "salva"
+    };
+    private static final String[] PHRASES_EXPRESSION_CLEAN = {
+            "expression", "espressione", "faccia", "fai", "look"
+    };
+    private static final String[] PHRASES_NON_AVATAR = {
+            "spada", "piccone", "ascia", "torcia", "torce", "blocco", "blocchi",
+            "cassa", "fornace", "sword", "pickaxe", "axe", "torch", "block", "chest", "furnace"
+    };
     public static final String DEFAULT_FAVORITE_SLOT = "default";
 
     public enum AvatarActionKind {
@@ -225,9 +367,8 @@ public final class CompanionAvatarBrainExecutor {
         if (raw == null || raw.isBlank()) {
             return DEFAULT_FAVORITE_SLOT;
         }
-        String cleaned = raw.trim().toLowerCase(Locale.ROOT)
-                .replaceAll("[^a-z0-9_\\-]+", "_")
-                .replaceAll("^_+|_+$", "");
+        String cleaned = FAVORITE_SLOT_BAD_CHARS.matcher(raw.trim().toLowerCase(Locale.ROOT)).replaceAll("_");
+        cleaned = FAVORITE_SLOT_EDGE_UNDERSCORES.matcher(cleaned).replaceAll("");
         if (cleaned.isEmpty()) {
             return DEFAULT_FAVORITE_SLOT;
         }
@@ -853,8 +994,9 @@ public final class CompanionAvatarBrainExecutor {
 
         CompanionNetworking.markRosterDirty();
 
-        String activeSet = catalog.detectActiveOutfitSet(companion.getFbxMenuOverrides()).orElse(appliedPresetPath);
-        String activeExpr = catalog.detectActiveExpression(companion.getFbxMenuOverrides()).orElse("");
+        Map<String, Float> finalOverrides = companion.getFbxMenuOverrides();
+        String activeSet = catalog.detectActiveOutfitSet(finalOverrides).orElse(appliedPresetPath);
+        String activeExpr = catalog.detectActiveExpression(finalOverrides).orElse("");
 
         JsonObject o = JsonUtil.ok();
         o.addProperty("name", companion.getCompanionName());
@@ -869,10 +1011,12 @@ public final class CompanionAvatarBrainExecutor {
         o.add("applied", toFloatJson(applied));
         o.addProperty("appliedCount", applied.size());
         JsonArray unres = new JsonArray();
-        unresolved.forEach(unres::add);
+        for (int i = 0, n = unresolved.size(); i < n; i++) {
+            unres.add(unresolved.get(i));
+        }
         o.add("unresolved", unres);
         o.addProperty("fbxMenuJson", companion.getFbxMenuJson());
-        o.add("fbxMenu", toFloatJson(companion.getFbxMenuOverrides()));
+        o.add("fbxMenu", toFloatJson(finalOverrides));
         o.addProperty("fbxPose", companion.getFbxPose());
         o.addProperty("fbxGoGoLocoJson", companion.getFbxGoGoLocoJson());
         o.add("gogoloco", updatedGoGo.toJson());
@@ -1222,52 +1366,24 @@ public final class CompanionAvatarBrainExecutor {
 
     private static ParsedAvatarAction parseFavoriteOutfitAction(String stripped, String lower, String lang) {
         // List favorite outfits
-        if (containsAnyPhrase(lower, "quali outfit preferiti", "lista outfit preferiti", "i tuoi outfit preferiti",
-                "list favorite outfits", "list favourite outfits", "what favorite outfits", "what favourite outfits",
-                "my favorite outfits", "your favorite outfits")) {
-            if (!containsAnyPhrase(lower, "metti", "indossa", "usa", "applica", "wear", "put on", "apply", "salva", "save")) {
+        if (containsAnyPhrase(lower, PHRASES_LIST_FAV)) {
+            if (!containsAnyPhrase(lower, PHRASES_LIST_FAV_BLOCK)) {
                 return new ParsedAvatarAction(AvatarActionKind.LIST_FAVORITE_OUTFITS, "", null,
                         null, null, null, null, null, lang);
             }
         }
 
         // Save favorite outfit
-        if (containsAnyPhrase(lower, "salva questo outfit come preferito", "salva l'outfit come preferito",
-                "salva outfit come preferito", "salva outfit preferito", "salva come outfit preferito",
-                "salva come preferito", "save this outfit as favorite", "save this outfit as favourite",
-                "save outfit as favorite", "save outfit as favourite", "save favorite outfit",
-                "save favourite outfit", "save as favorite outfit", "save as favourite outfit")) {
-            String rawSlot = cleanAfterAny(stripped,
-                    "salva questo outfit come preferito", "salva l'outfit come preferito",
-                    "salva outfit come preferito", "salva outfit preferito",
-                    "salva come outfit preferito", "salva come preferito",
-                    "save this outfit as favorite", "save this outfit as favourite",
-                    "save outfit as favorite", "save outfit as favourite",
-                    "save favorite outfit", "save favourite outfit",
-                    "save as favorite outfit", "save as favourite outfit");
+        if (containsAnyPhrase(lower, PHRASES_SAVE_FAV)) {
+            String rawSlot = cleanAfterAny(stripped, lower, PHRASES_SAVE_FAV);
             String slot = normalizeFavoriteSlot(stripFavoriteSlotFillers(rawSlot));
             return new ParsedAvatarAction(AvatarActionKind.SAVE_FAVORITE_OUTFIT, slot, null,
                     null, null, null, null, null, lang);
         }
 
         // Apply / wear favorite outfit
-        if (containsAnyPhrase(lower, "metti il tuo outfit preferito", "indossa il tuo outfit preferito",
-                "usa il tuo outfit preferito", "metti l'outfit preferito", "indossa l'outfit preferito",
-                "metti outfit preferito", "applica outfit preferito", "usa outfit preferito",
-                "wear your favorite outfit", "wear your favourite outfit",
-                "put on your favorite outfit", "put on your favourite outfit",
-                "apply favorite outfit", "apply favourite outfit",
-                "wear favorite outfit", "wear favourite outfit",
-                "load favorite outfit", "load favourite outfit")) {
-            String rawSlot = cleanAfterAny(stripped,
-                    "metti il tuo outfit preferito", "indossa il tuo outfit preferito",
-                    "usa il tuo outfit preferito", "metti l'outfit preferito", "indossa l'outfit preferito",
-                    "metti outfit preferito", "applica outfit preferito", "usa outfit preferito",
-                    "wear your favorite outfit", "wear your favourite outfit",
-                    "put on your favorite outfit", "put on your favourite outfit",
-                    "apply favorite outfit", "apply favourite outfit",
-                    "wear favorite outfit", "wear favourite outfit",
-                    "load favorite outfit", "load favourite outfit");
+        if (containsAnyPhrase(lower, PHRASES_APPLY_FAV)) {
+            String rawSlot = cleanAfterAny(stripped, lower, PHRASES_APPLY_FAV);
             String slot = normalizeFavoriteSlot(stripFavoriteSlotFillers(rawSlot));
             return new ParsedAvatarAction(AvatarActionKind.APPLY_FAVORITE_OUTFIT, slot, null,
                     null, null, null, null, null, lang);
@@ -1278,46 +1394,42 @@ public final class CompanionAvatarBrainExecutor {
     private static ParsedAvatarAction parseSingleAvatarAction(String stripped, String lower, String lang) {
 
         // 1. Reset outfit
-        if (containsAnyPhrase(lower, "reset outfit", "resetta outfit", "resetta l'outfit", "ripristina outfit",
-                "togli tutto", "outfit predefinito", "default outfit", "clear outfit")) {
+        if (containsAnyPhrase(lower, PHRASES_RESET_OUTFIT)) {
             return new ParsedAvatarAction(AvatarActionKind.RESET_OUTFIT, "", null, null, null, null, null, null, lang);
         }
 
         // 2. Query available outfits / poses
-        if (containsAnyPhrase(lower, "che outfit hai", "quali outfit", "lista outfit", "what outfits", "list outfits",
-                "che pose hai", "quali pose", "lista pose", "what poses", "list poses", "gogoloco options")) {
+        if (containsAnyPhrase(lower, PHRASES_LIST_OPTIONS)) {
             return new ParsedAvatarAction(AvatarActionKind.LIST_OPTIONS, lower, null, null, null, null, null, null, lang);
         }
 
         // 3. GoGoLoco poseLock / autoStand / heightOffset controls
-        if (containsAnyPhrase(lower, "sblocca la posa", "sblocca posa", "unlock pose", "pose lock off", "disattiva blocco posa")) {
+        if (containsAnyPhrase(lower, PHRASES_UNLOCK_POSE)) {
             return new ParsedAvatarAction(AvatarActionKind.SET_GOGOLOCO, "", null, null, null, null, false, null, lang);
         }
-        if (containsAnyPhrase(lower, "blocca la posa", "blocca posa", "lock pose", "pose lock on", "attiva blocco posa", "mantieni la posa", "hold pose")) {
+        if (containsAnyPhrase(lower, PHRASES_LOCK_POSE)) {
             return new ParsedAvatarAction(AvatarActionKind.SET_GOGOLOCO, "", null, null, null, null, true, null, lang);
         }
-        if (containsAnyPhrase(lower, "auto stand off", "autostand off", "non alzarti")) {
+        if (containsAnyPhrase(lower, PHRASES_AUTOSTAND_OFF)) {
             return new ParsedAvatarAction(AvatarActionKind.SET_GOGOLOCO, "", null, null, null, null, null, false, lang);
         }
-        if (containsAnyPhrase(lower, "auto stand on", "autostand on", "alzati quando cammini")) {
+        if (containsAnyPhrase(lower, PHRASES_AUTOSTAND_ON)) {
             return new ParsedAvatarAction(AvatarActionKind.SET_GOGOLOCO, "", null, null, null, null, null, true, lang);
         }
-        if (containsAnyPhrase(lower, "resetta altezza", "reset altezza", "altezza normale", "reset height", "default height")) {
+        if (containsAnyPhrase(lower, PHRASES_RESET_HEIGHT)) {
             return new ParsedAvatarAction(AvatarActionKind.SET_GOGOLOCO, "", null, null, 0.0f, null, null, null, lang);
         }
-        if (containsAnyPhrase(lower, "abbassa l'altezza", "abbassa altezza", "più bassa", "piu bassa",
-                "lower height", "height down", "move lower", "float down")) {
+        if (containsAnyPhrase(lower, PHRASES_LOWER_HEIGHT)) {
             Float num = extractSignedFloat(lower);
             float delta = num != null ? -Math.abs(num) : -DEFAULT_HEIGHT_STEP;
             return new ParsedAvatarAction(AvatarActionKind.SET_GOGOLOCO, "", null, null, null, delta, null, null, lang);
         }
-        if (containsAnyPhrase(lower, "alza l'altezza", "alza altezza", "più alta", "piu alta",
-                "raise height", "height up", "move higher", "float up")) {
+        if (containsAnyPhrase(lower, PHRASES_RAISE_HEIGHT)) {
             Float num = extractSignedFloat(lower);
             float delta = num != null ? Math.abs(num) : DEFAULT_HEIGHT_STEP;
             return new ParsedAvatarAction(AvatarActionKind.SET_GOGOLOCO, "", null, null, null, delta, null, null, lang);
         }
-        if (containsAnyPhrase(lower, "imposta altezza", "altezza a ", "set height", "height offset")) {
+        if (containsAnyPhrase(lower, PHRASES_SET_HEIGHT)) {
             Float num = extractSignedFloat(lower);
             if (num != null) {
                 return new ParsedAvatarAction(AvatarActionKind.SET_GOGOLOCO, "", null, null,
@@ -1326,16 +1438,8 @@ public final class CompanionAvatarBrainExecutor {
         }
 
         // 4. Outfit Set switching ("cambia outfit in Punk", "metti outfit Cyber Rave", "switch outfit to ...")
-        if (containsAnyPhrase(lower, "cambia outfit", "cambiami outfit", "metti l'outfit", "metti outfit",
-                "indossa l'outfit", "indossa outfit", "usa l'outfit", "usa outfit",
-                "change outfit", "switch outfit", "apply outfit", "wear outfit", "outfit set")) {
-            String target = cleanAfterAny(stripped,
-                    "cambia outfit in", "cambia outfit a", "cambia outfit",
-                    "cambiami outfit in", "cambiami outfit",
-                    "metti l'outfit", "metti outfit", "indossa l'outfit", "indossa outfit",
-                    "usa l'outfit", "usa outfit",
-                    "change outfit to", "change outfit", "switch outfit to", "switch outfit",
-                    "apply outfit set", "apply outfit", "wear outfit", "outfit set");
+        if (containsAnyPhrase(lower, PHRASES_OUTFIT_SET_DETECT)) {
+            String target = cleanAfterAny(stripped, lower, PHRASES_OUTFIT_SET_CLEAN);
             if (!target.isEmpty()) {
                 return new ParsedAvatarAction(AvatarActionKind.APPLY_OUTFIT_SET, target, 1.0f,
                         null, null, null, null, null, lang);
@@ -1343,12 +1447,7 @@ public final class CompanionAvatarBrainExecutor {
         }
 
         // 5. Explicit GoGoLoco poses ("siediti sul pavimento", "fai una posa", "sdraiati", "inginocchiati", "balla", "fluttua", "alzati")
-        if (containsAnyPhrase(lower, "siediti", "sdraiati", "stenditi", "inginocchiati", "in ginocchio",
-                "accovacciati", "fluttua", "levita", "balla", "danza", "medita",
-                "fai una posa", "metti in posa", "togli la posa", "reset posa", "alzati", "in piedi",
-                "sit on", "sit down", "sit ", "lay down", "lie down", "lay ", "kneel", "crouch",
-                "float ", "hover", "meditate", "dance", "strike a pose", "do a pose", "stand up",
-                "get up", "reset pose", "clear pose", "gogoloco", "afk")) {
+        if (containsAnyPhrase(lower, PHRASES_GOGOLOCO_POSE)) {
             Optional<String> pose = FbxModelCatalogReader.resolveGoGoLocoPose(lower);
             if (pose.isPresent()) {
                 return new ParsedAvatarAction(AvatarActionKind.SET_GOGOLOCO, pose.get(), null,
@@ -1357,23 +1456,16 @@ public final class CompanionAvatarBrainExecutor {
         }
 
         // 6. Facial expressions ("sorridi", "arrabbiati", "fai blep", "smile", "heart eyes", "sad face", "wink")
-        if (containsAnyPhrase(lower, "sorridi", "sorriso", "faccia felice", "arrabbiati", "arrabbiata",
-                "faccia arrabbiata", "faccia triste", "fai blep", "linguaccia", "fai owo", "occhi a cuore",
-                "cuori negli occhi", "occhiolino", "ridi", "fai il broncio", "faccia sorpresa",
-                "smile", "look happy", "look angry", "angry face", "sad face", "look sad",
-                "blep", "owo", "heart eyes", "smirk", "wink", "pout", "surprised face", "expression")) {
-            boolean disable = containsAnyPhrase(lower, "smetti di", "togli", "stop ", "clear ", "reset ", "no ");
-            String target = cleanExpressionTarget(stripped);
+        if (containsAnyPhrase(lower, PHRASES_EXPRESSION)) {
+            boolean disable = containsAnyPhrase(lower, PHRASES_EXPRESSION_DISABLE);
+            String target = cleanExpressionTarget(stripped, lower);
             return new ParsedAvatarAction(AvatarActionKind.SET_EXPRESSION, target, disable ? 0.0f : 1.0f,
                     null, null, null, null, null, lang);
         }
 
         // 7. Individual toggle OFF ("togli la maschera", "disattiva le ali", "rimuovi il cappello", "take off the mask", "disable wings")
-        if (containsAnyPhrase(lower, "togli ", "togliti ", "rimuovi ", "leva ", "levati ", "disattiva ", "spegni ", "nascondi ",
-                "take off ", "remove ", "disable ", "turn off ", "hide ", "unequip ")) {
-            String target = cleanAfterAny(stripped,
-                    "togliti", "togli", "rimuovi", "levati", "leva", "disattiva", "spegni", "nascondi",
-                    "take off", "remove", "disable", "turn off", "hide", "unequip");
+        if (containsAnyPhrase(lower, PHRASES_TOGGLE_OFF_DETECT)) {
+            String target = cleanAfterAny(stripped, lower, PHRASES_TOGGLE_OFF_CLEAN);
             if (!target.isEmpty() && !isNonAvatarObject(target)) {
                 return new ParsedAvatarAction(AvatarActionKind.SET_TOGGLE, target, 0.0f,
                         null, null, null, null, null, lang);
@@ -1381,11 +1473,8 @@ public final class CompanionAvatarBrainExecutor {
         }
 
         // 8. Individual toggle / material swap / slider ON ("metti la tuta in latex", "attiva le ali", "metti il glow blu", "enable wings", "put on ...")
-        if (containsAnyPhrase(lower, "metti ", "mettiti ", "indossa ", "attiva ", "accendi ", "mostra ", "cambia colore",
-                "put on ", "wear ", "enable ", "turn on ", "show ", "set glow", "set eye", "set hair", "set fang")) {
-            String target = cleanAfterAny(stripped,
-                    "mettiti", "metti", "indossa", "attiva", "accendi", "mostra", "cambia colore",
-                    "put on", "wear", "enable", "turn on", "show", "set");
+        if (containsAnyPhrase(lower, PHRASES_TOGGLE_ON_DETECT)) {
+            String target = cleanAfterAny(stripped, lower, PHRASES_TOGGLE_ON_CLEAN);
             if (!target.isEmpty() && !isNonAvatarObject(target)) {
                 Float explicitNum = extractSignedFloat(target);
                 if (explicitNum != null) {
@@ -1559,10 +1648,17 @@ public final class CompanionAvatarBrainExecutor {
                 String modelKey = resolveEffectiveModel(companion);
                 ModelCatalog cat = FbxModelCatalogReader.loadCatalog(modelKey);
                 res = FbxModelCatalogReader.buildCatalogJson(cat, companion.getFbxMenuOverrides(), readGoGoLocoState(companion));
-                List<String> setNames = cat.outfitSets().stream().map(CatalogItem::label).toList();
-                if (!setNames.isEmpty()) {
-                    reply = it ? ("Outfit disponibili: " + String.join(", ", setNames) + ".")
-                            : ("Available outfits: " + String.join(", ", setNames) + ".");
+                List<CatalogItem> sets = cat.outfitSets();
+                if (!sets.isEmpty()) {
+                    StringBuilder joined = new StringBuilder(sets.size() * 16);
+                    for (int i = 0, n = sets.size(); i < n; i++) {
+                        if (i > 0) {
+                            joined.append(", ");
+                        }
+                        joined.append(sets.get(i).label());
+                    }
+                    reply = it ? ("Outfit disponibili: " + joined + ".")
+                            : ("Available outfits: " + joined + ".");
                 } else {
                     reply = it ? ("Ho " + cat.toggles().size() + " toggle e " + FbxModelCatalogReader.allGoGoLocoPoses().size() + " pose GoGoLoco!")
                             : ("I have " + cat.toggles().size() + " toggles and " + FbxModelCatalogReader.allGoGoLocoPoses().size() + " GoGoLoco poses!");
@@ -1620,49 +1716,46 @@ public final class CompanionAvatarBrainExecutor {
     }
 
     private static String cleanModifierFragment(String raw) {
-        String s = raw == null ? "" : raw.trim();
-        s = s.replaceFirst("^(?i)(il|lo|la|le|li|gli|l'|un|una|uno|del|della|dei|delle|the|a|an|my|your)\\s+", "").trim();
-        s = s.replaceAll("[?!.,]+$", "").trim();
-        return s;
+        if (raw == null) {
+            return "";
+        }
+        String s = raw.trim();
+        if (s.isEmpty()) {
+            return "";
+        }
+        s = MODIFIER_ARTICLE_PREFIX.matcher(s).replaceFirst("").trim();
+        return trimTrailingPunct(s);
     }
 
     private static boolean looksLikeOutfitSetPhrase(String target) {
         String low = target.toLowerCase(Locale.ROOT);
-        return containsAnyPhrase(low, "outfit", "set", "tuta", "catsuit", "streetwear",
-                "cyber", "rave", "punk", "cozy", "drone", "dragon", "casual", "combat");
+        return containsAnyPhrase(low, PHRASES_OUTFIT_SET_HINTS);
     }
 
     private static String stripFavoriteSlotFillers(String raw) {
         if (raw == null || raw.isBlank()) {
             return "";
         }
-        String s = raw.trim();
-        s = s.replaceFirst("^(?i)(chiamato|chiamata|nome|named|called|slot|as|come)\\s+", "").trim();
-        s = s.replaceAll("^['\"`]+|['\"`]+$", "").trim();
-        return s;
+        String s = FAVORITE_FILLER_PREFIX.matcher(raw.trim()).replaceFirst("").trim();
+        return trimSurroundingQuotes(s);
     }
 
     private static String detectAvatarLanguage(String lower) {
-        if (containsAnyPhrase(lower, "metti", "togli", "indossa", "cambia", "attiva", "disattiva",
-                "siediti", "sdraiati", "inginocchiati", "alzati", "blocca", "sblocca",
-                "abbassa", "altezza", "sorridi", "arrabbiat", "triste",
-                "tuta", "maschera", "corna", "felpa", "gonna", "viola", "rosso",
-                "quali", "che outfit", "che pose", "ripristina", "resetta",
-                "preferito", "preferiti", "salva")
-                || Pattern.compile("\\b(blu|ali|posa|alza)\\b").matcher(lower).find()) {
+        if (containsAnyPhrase(lower, PHRASES_ITALIAN_DETECT)
+                || ITALIAN_WORD_PATTERN.matcher(lower).find()) {
             return "it";
         }
         return "en";
     }
 
-    private static String cleanAfterAny(String text, String... prefixes) {
-        String lower = text.toLowerCase(Locale.ROOT);
-        for (String p : prefixes) {
+    private static String cleanAfterAny(String text, String lower, String[] prefixes) {
+        for (int i = 0; i < prefixes.length; i++) {
+            String p = prefixes[i];
             int idx = lower.indexOf(p);
             if (idx >= 0) {
                 String tail = text.substring(idx + p.length()).trim();
-                tail = tail.replaceFirst("^(?i)(il|lo|la|le|li|gli|l'|un|una|uno|del|della|dei|delle|the|a|an|my|your|to|in|into|a)\\s+", "").trim();
-                tail = tail.replaceAll("[?!.,]+$", "").trim();
+                tail = CLEAN_AFTER_ARTICLE_PREFIX.matcher(tail).replaceFirst("").trim();
+                tail = trimTrailingPunct(tail);
                 if (!tail.isEmpty()) {
                     return tail;
                 }
@@ -1671,8 +1764,7 @@ public final class CompanionAvatarBrainExecutor {
         return "";
     }
 
-    private static String cleanExpressionTarget(String text) {
-        String lower = text.toLowerCase(Locale.ROOT);
+    private static String cleanExpressionTarget(String text, String lower) {
         if (lower.contains("heart") || lower.contains("cuor") || lower.contains("innamorat")) return "heart eyes";
         if (lower.contains("blep") || lower.contains("linguaccia")) return "blep";
         if (lower.contains("owo")) return "owo";
@@ -1680,17 +1772,51 @@ public final class CompanionAvatarBrainExecutor {
         if (lower.contains("wink") || lower.contains("occhiolino")) return "wink";
         if (lower.contains("pout") || lower.contains("broncio")) return "pout";
         if (lower.contains("sorrid") || lower.contains("sorris") || lower.contains("smile") || lower.contains("happy") || lower.contains("felice")) return "smile";
-        if (lower.contains("laugh") || lower.matches(".*\\bridi\\b.*")) return "laugh";
+        if (lower.contains("laugh") || RIDI_WORD_PATTERN.matcher(lower).find()) return "laugh";
         if (lower.contains("surpris") || lower.contains("sorpres")) return "surprised";
         if (lower.contains("angry") || lower.contains("arrabbiat") || lower.contains("rabbia")) return "angry";
         if (lower.contains("sad") || lower.contains("triste")) return "sad";
-        return cleanAfterAny(text, "expression", "espressione", "faccia", "fai", "look");
+        return cleanAfterAny(text, lower, PHRASES_EXPRESSION_CLEAN);
     }
 
     private static boolean isNonAvatarObject(String target) {
         String low = target.toLowerCase(Locale.ROOT);
-        return containsAnyPhrase(low, "spada", "piccone", "ascia", "torcia", "torce", "blocco", "blocchi",
-                "cassa", "fornace", "sword", "pickaxe", "axe", "torch", "block", "chest", "furnace");
+        return containsAnyPhrase(low, PHRASES_NON_AVATAR);
+    }
+
+    private static String trimTrailingPunct(String s) {
+        int end = s.length();
+        while (end > 0) {
+            char c = s.charAt(end - 1);
+            if (c == '?' || c == '!' || c == '.' || c == ',') {
+                end--;
+            } else {
+                break;
+            }
+        }
+        return end == s.length() ? s : s.substring(0, end).trim();
+    }
+
+    private static String trimSurroundingQuotes(String s) {
+        int start = 0;
+        int end = s.length();
+        while (start < end) {
+            char c = s.charAt(start);
+            if (c == '\'' || c == '"' || c == '`') {
+                start++;
+            } else {
+                break;
+            }
+        }
+        while (end > start) {
+            char c = s.charAt(end - 1);
+            if (c == '\'' || c == '"' || c == '`') {
+                end--;
+            } else {
+                break;
+            }
+        }
+        return (start == 0 && end == s.length()) ? s : s.substring(start, end).trim();
     }
 
     private static Float extractSignedFloat(String text) {
@@ -1706,9 +1832,9 @@ public final class CompanionAvatarBrainExecutor {
         }
     }
 
-    private static boolean containsAnyPhrase(String haystack, String... needles) {
-        for (String n : needles) {
-            if (haystack.contains(n)) {
+    private static boolean containsAnyPhrase(String haystack, String[] needles) {
+        for (int i = 0; i < needles.length; i++) {
+            if (haystack.contains(needles[i])) {
                 return true;
             }
         }
@@ -1725,11 +1851,88 @@ public final class CompanionAvatarBrainExecutor {
         return o;
     }
 
-    private static boolean isClientDist() {
+    private static boolean detectClientDist() {
         try {
             return FMLEnvironment.getDist().isClient();
         } catch (Throwable ignored) {
             return false;
+        }
+    }
+
+    private static boolean isClientDist() {
+        return IS_CLIENT_DIST;
+    }
+
+    /**
+     * Lazily bound typed {@link MethodHandle} cache for optional client-side {@code FbxCompanionBridge}
+     * notifications — zero compile-time client or {@code dev.fbxskins.*} imports and zero repeated
+     * reflective {@code Class.forName}/{@code getMethod} lookups.
+     */
+    private static final class ClientBridgeHandles {
+        static final MethodHandle APPLY_PRESET;
+        static final MethodHandle SET_MENU_BATCH;
+        static final MethodHandle SET_MENU_VALUE;
+        static final MethodHandle RESET_MENU;
+        static final MethodHandle CLEAR_ENTITY_STATE;
+        static final MethodHandle SET_GOGOLOCO;
+
+        static {
+            MethodHandle applyPreset = null;
+            MethodHandle setMenuBatch = null;
+            MethodHandle setMenuValue = null;
+            MethodHandle resetMenu = null;
+            MethodHandle clearState = null;
+            MethodHandle setGoGoLoco = null;
+            try {
+                Class<?> cls = Class.forName(FBX_BRIDGE_CLASS);
+                MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+                applyPreset = findStaticOrNull(lookup, cls, "applyEntityPreset",
+                        MethodType.methodType(boolean.class, UUID.class, String.class, String.class));
+                setMenuBatch = findStaticOrNull(lookup, cls, "setEntityMenuBatch",
+                        MethodType.methodType(boolean.class, UUID.class, String.class, Map.class));
+                setMenuValue = findStaticVoidAdapter(lookup, cls, "setEntityMenuValue",
+                        UUID.class, String.class, String.class, float.class);
+                resetMenu = findStaticVoidAdapter(lookup, cls, "resetEntityMenu",
+                        UUID.class, String.class);
+                clearState = findStaticOrNull(lookup, cls, "clearEntityState",
+                        MethodType.methodType(void.class, UUID.class));
+                setGoGoLoco = findStaticVoidAdapter(lookup, cls, "setEntityGoGoLoco",
+                        UUID.class, String.class, float.class, boolean.class);
+            } catch (Throwable ignored) {
+            }
+            APPLY_PRESET = applyPreset;
+            SET_MENU_BATCH = setMenuBatch;
+            SET_MENU_VALUE = setMenuValue;
+            RESET_MENU = resetMenu;
+            CLEAR_ENTITY_STATE = clearState;
+            SET_GOGOLOCO = setGoGoLoco;
+        }
+
+        private static MethodHandle findStaticOrNull(
+                MethodHandles.Lookup lookup,
+                Class<?> cls,
+                String name,
+                MethodType type
+        ) {
+            try {
+                return lookup.findStatic(cls, name, type);
+            } catch (Throwable ignored) {
+                return null;
+            }
+        }
+
+        private static MethodHandle findStaticVoidAdapter(
+                MethodHandles.Lookup lookup,
+                Class<?> cls,
+                String name,
+                Class<?>... params
+        ) {
+            MethodType voidType = MethodType.methodType(void.class, params);
+            MethodHandle boolMh = findStaticOrNull(lookup, cls, name, MethodType.methodType(boolean.class, params));
+            if (boolMh != null) {
+                return boolMh.asType(voidType);
+            }
+            return findStaticOrNull(lookup, cls, name, voidType);
         }
     }
 
@@ -1740,14 +1943,9 @@ public final class CompanionAvatarBrainExecutor {
             Map<String, Float> mergedOverrides
     ) {
         try {
-            Class<?> cls = Class.forName(FBX_BRIDGE_CLASS);
-            try {
-                Method m = cls.getMethod("applyEntityPreset", UUID.class, String.class, String.class);
-                Object res = m.invoke(null, entityId, modelKey, presetPath);
-                if (Boolean.TRUE.equals(res)) {
-                    return;
-                }
-            } catch (NoSuchMethodException ignored) {
+            MethodHandle mh = ClientBridgeHandles.APPLY_PRESET;
+            if (mh != null && (boolean) mh.invokeExact(entityId, modelKey, presetPath)) {
+                return;
             }
             invokeClientSetMenuBatch(entityId, modelKey, mergedOverrides);
         } catch (Throwable ignored) {
@@ -1765,18 +1963,18 @@ public final class CompanionAvatarBrainExecutor {
             return;
         }
         try {
-            Class<?> cls = Class.forName(FBX_BRIDGE_CLASS);
-            Method m = cls.getMethod("setEntityMenuValue", UUID.class, String.class, String.class, float.class);
-            m.invoke(null, entityId, modelKey, path, value);
+            MethodHandle mh = ClientBridgeHandles.SET_MENU_VALUE;
+            if (mh != null) {
+                mh.invokeExact(entityId, modelKey, path, value);
+            }
         } catch (Throwable ignored) {
         }
     }
 
     private static boolean invokeClientSetMenuBatch(UUID entityId, String modelKey, Map<String, Float> values) {
         try {
-            Class<?> cls = Class.forName(FBX_BRIDGE_CLASS);
-            Method m = cls.getMethod("setEntityMenuBatch", UUID.class, String.class, Map.class);
-            return Boolean.TRUE.equals(m.invoke(null, entityId, modelKey, values));
+            MethodHandle mh = ClientBridgeHandles.SET_MENU_BATCH;
+            return mh != null && (boolean) mh.invokeExact(entityId, modelKey, values);
         } catch (Throwable ignored) {
             return false;
         }
@@ -1784,24 +1982,25 @@ public final class CompanionAvatarBrainExecutor {
 
     private static void invokeClientResetMenu(UUID entityId, String modelKey) {
         try {
-            Class<?> cls = Class.forName(FBX_BRIDGE_CLASS);
-            try {
-                Method m = cls.getMethod("resetEntityMenu", UUID.class, String.class);
-                m.invoke(null, entityId, modelKey);
+            MethodHandle reset = ClientBridgeHandles.RESET_MENU;
+            if (reset != null) {
+                reset.invokeExact(entityId, modelKey);
                 return;
-            } catch (NoSuchMethodException ignored) {
             }
-            Method clear = cls.getMethod("clearEntityState", UUID.class);
-            clear.invoke(null, entityId);
+            MethodHandle clear = ClientBridgeHandles.CLEAR_ENTITY_STATE;
+            if (clear != null) {
+                clear.invokeExact(entityId);
+            }
         } catch (Throwable ignored) {
         }
     }
 
     private static void invokeClientSetGoGoLoco(UUID entityId, String pose, float heightOffset, boolean poseLock) {
         try {
-            Class<?> cls = Class.forName(FBX_BRIDGE_CLASS);
-            Method m = cls.getMethod("setEntityGoGoLoco", UUID.class, String.class, float.class, boolean.class);
-            m.invoke(null, entityId, pose, heightOffset, poseLock);
+            MethodHandle mh = ClientBridgeHandles.SET_GOGOLOCO;
+            if (mh != null) {
+                mh.invokeExact(entityId, pose, heightOffset, poseLock);
+            }
         } catch (Throwable ignored) {
         }
     }

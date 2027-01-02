@@ -6,15 +6,21 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import com.oalgocraft.mind.companion.entity.CompanionProfile;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Enumeration;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -24,7 +30,11 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 /**
  * Pure-Java, server-safe catalog reader for FBX avatar {@code <model>.json} metadata and
@@ -46,12 +56,375 @@ public final class FbxModelCatalogReader {
     public static final int MAX_SYNCED_CACHE_MODELS = 64;
     private static final float FLOAT_TOLERANCE = 0.02f;
     private static final int MAX_JSON_BYTES = 4 * 1024 * 1024;
+    private static final long MAX_ZIP_BYTES = 128L * 1024L * 1024L;
+    private static final int MAX_DISK_CACHE_ENTRIES = 256;
+    private static final int INDEX_CACHE_SIZE = 64;
+    private static final int INDEX_CACHE_MASK = INDEX_CACHE_SIZE - 1;
 
     private static final ConcurrentHashMap<Path, CachedCatalog> CACHE = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<ModelPathKey, CachedCatalog> MODEL_PATH_CACHE = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, SyncedCatalog> SYNCED_CACHE = new ConcurrentHashMap<>();
+    private static final AtomicReferenceArray<CatalogIndexSlot> INDEX_CACHE =
+            new AtomicReferenceArray<>(INDEX_CACHE_SIZE);
+    private static final AtomicLong DISK_PARSE_COUNT = new AtomicLong(0L);
+    private static volatile Path cachedDefaultGameDir = null;
     private static volatile Path gameDirOverrideForTest = null;
 
-    private record CachedCatalog(Path path, FileTime mtime, long size, ModelCatalog catalog) {
+    private record ModelPathKey(Path gameDir, String lowerModelKey) {
+    }
+
+    private record CachedCatalog(
+            Path path,
+            FileTime mtime,
+            long size,
+            boolean fromConfigRoot,
+            boolean isZip,
+            ModelCatalog catalog
+    ) {
+    }
+
+    private record ResolvedSettings(Path path, boolean fromConfigRoot) {
+    }
+
+    private record CatalogIndexSlot(WeakReference<ModelCatalog> ref, CatalogIndex index) {
+    }
+
+    private record IndexedItem(
+            CatalogItem item,
+            String normLabel,
+            String normPath,
+            List<String> labelTokens,
+            List<String> pathTokens
+    ) {
+    }
+
+    private static final class SearchBucket {
+        static final SearchBucket EMPTY = new SearchBucket(List.of());
+
+        final IndexedItem[] items;
+        final Map<String, CatalogItem> byExactPath;
+        final Map<String, CatalogItem> byLowerPath;
+        final Map<String, CatalogItem> byLowerLabel;
+        final Map<String, CatalogItem> byNormExact;
+
+        SearchBucket(List<CatalogItem> source) {
+            int n = source.size();
+            if (n == 0) {
+                this.items = new IndexedItem[0];
+                this.byExactPath = Map.of();
+                this.byLowerPath = Map.of();
+                this.byLowerLabel = Map.of();
+                this.byNormExact = Map.of();
+                return;
+            }
+            IndexedItem[] arr = new IndexedItem[n];
+            Map<String, CatalogItem> exactPath = new HashMap<>(n * 2);
+            Map<String, CatalogItem> lowerPath = new HashMap<>(n * 2);
+            Map<String, CatalogItem> lowerLabel = new HashMap<>(n * 2);
+            Map<String, CatalogItem> normExact = new HashMap<>(n * 4);
+            for (int i = 0; i < n; i++) {
+                CatalogItem item = source.get(i);
+                String path = item.path();
+                String label = item.label();
+                exactPath.putIfAbsent(path, item);
+                lowerPath.putIfAbsent(path.toLowerCase(Locale.ROOT), item);
+                lowerLabel.putIfAbsent(label.toLowerCase(Locale.ROOT), item);
+                String normLeaf = normalizeAlphaNum(label);
+                String normFull = normalizeAlphaNum(path);
+                if (!normLeaf.isEmpty()) {
+                    normExact.putIfAbsent(normLeaf, item);
+                }
+                if (!normFull.isEmpty()) {
+                    normExact.putIfAbsent(normFull, item);
+                }
+                arr[i] = new IndexedItem(item, normLeaf, normFull, tokenize(label), tokenize(path));
+            }
+            this.items = arr;
+            this.byExactPath = exactPath;
+            this.byLowerPath = lowerPath;
+            this.byLowerLabel = lowerLabel;
+            this.byNormExact = normExact;
+        }
+
+        Optional<CatalogItem> match(String query) {
+            if (items.length == 0 || query == null || isBlankFast(query)) {
+                return Optional.empty();
+            }
+            String q = trimFast(query);
+            // 1. Exact path match
+            CatalogItem hit = byExactPath.get(q);
+            if (hit != null) {
+                return Optional.of(hit);
+            }
+            // 2. Case-insensitive path match
+            String lowerQ = q.toLowerCase(Locale.ROOT);
+            hit = byLowerPath.get(lowerQ);
+            if (hit != null) {
+                return Optional.of(hit);
+            }
+            // 3. Exact case-insensitive leaf label match
+            hit = byLowerLabel.get(lowerQ);
+            if (hit != null) {
+                return Optional.of(hit);
+            }
+            // 4. Normalized exact & substring match on leaf or full path
+            String normQ = normalizeAlphaNum(q);
+            if (normQ.isEmpty()) {
+                return Optional.empty();
+            }
+            hit = byNormExact.get(normQ);
+            if (hit != null) {
+                return Optional.of(hit);
+            }
+            CatalogItem substringBest = null;
+            int substringBestScore = -1;
+            int normQLen = normQ.length();
+            for (IndexedItem idx : items) {
+                String normLeaf = idx.normLabel();
+                if (!normLeaf.isEmpty() && (normLeaf.contains(normQ) || normQ.contains(normLeaf))) {
+                    int s = 100 - Math.abs(normLeaf.length() - normQLen);
+                    if (s > substringBestScore) {
+                        substringBestScore = s;
+                        substringBest = idx.item();
+                    }
+                } else {
+                    String normPath = idx.normPath();
+                    if (normPath.contains(normQ)) {
+                        int s = 60 - Math.abs(normPath.length() - normQLen);
+                        if (s > substringBestScore) {
+                            substringBestScore = s;
+                            substringBest = idx.item();
+                        }
+                    }
+                }
+            }
+            if (substringBest != null) {
+                return Optional.of(substringBest);
+            }
+            // 5. Bilingual token overlap with IT -> EN synonym expansion
+            Set<String> expandedQueryTokens = expandBilingualTokens(q);
+            if (expandedQueryTokens.isEmpty()) {
+                return Optional.empty();
+            }
+            CatalogItem best = null;
+            int bestScore = 0;
+            for (IndexedItem idx : items) {
+                List<String> leafTokens = idx.labelTokens();
+                List<String> pathTokens = idx.pathTokens();
+                int score = 0;
+                for (String qt : expandedQueryTokens) {
+                    int qtLen = qt.length();
+                    for (int j = 0, ln = leafTokens.size(); j < ln; j++) {
+                        String lt = leafTokens.get(j);
+                        if (lt.equals(qt)) {
+                            score += 5;
+                        } else if (lt.length() >= 3 && qtLen >= 3 && (lt.startsWith(qt) || qt.startsWith(lt))) {
+                            score += 3;
+                        }
+                    }
+                    for (int j = 0, pn = pathTokens.size(); j < pn; j++) {
+                        if (pathTokens.get(j).equals(qt)) {
+                            score += 2;
+                        }
+                    }
+                }
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = idx.item();
+                }
+            }
+            return bestScore >= 4 && best != null ? Optional.of(best) : Optional.empty();
+        }
+    }
+
+    private static final class CatalogIndex {
+        static final CatalogIndex EMPTY = new CatalogIndex(
+                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
+                Map.of(), SearchBucket.EMPTY, SearchBucket.EMPTY, SearchBucket.EMPTY, SearchBucket.EMPTY
+        );
+
+        final List<CatalogItem> outfitSets;
+        final List<CatalogItem> toggles;
+        final List<CatalogItem> sliders;
+        final List<CatalogItem> expressions;
+        final List<CatalogItem> materialSwaps;
+        final List<CatalogItem> poseTriggers;
+        final List<CatalogItem> togglesAndSliders;
+        final Map<String, Float> defaultEffectiveValues;
+        final SearchBucket allBucket;
+        final SearchBucket presetBucket;
+        final SearchBucket toggleOrSliderBucket;
+        final SearchBucket expressionBucket;
+
+        private CatalogIndex(
+                List<CatalogItem> outfitSets,
+                List<CatalogItem> toggles,
+                List<CatalogItem> sliders,
+                List<CatalogItem> expressions,
+                List<CatalogItem> materialSwaps,
+                List<CatalogItem> poseTriggers,
+                List<CatalogItem> togglesAndSliders,
+                Map<String, Float> defaultEffectiveValues,
+                SearchBucket allBucket,
+                SearchBucket presetBucket,
+                SearchBucket toggleOrSliderBucket,
+                SearchBucket expressionBucket
+        ) {
+            this.outfitSets = outfitSets;
+            this.toggles = toggles;
+            this.sliders = sliders;
+            this.expressions = expressions;
+            this.materialSwaps = materialSwaps;
+            this.poseTriggers = poseTriggers;
+            this.togglesAndSliders = togglesAndSliders;
+            this.defaultEffectiveValues = defaultEffectiveValues;
+            this.allBucket = allBucket;
+            this.presetBucket = presetBucket;
+            this.toggleOrSliderBucket = toggleOrSliderBucket;
+            this.expressionBucket = expressionBucket;
+        }
+
+        static CatalogIndex build(ModelCatalog catalog) {
+            List<CatalogItem> items = catalog.items();
+            if (items == null || items.isEmpty()) {
+                return EMPTY;
+            }
+            List<CatalogItem> presets = new ArrayList<>();
+            List<CatalogItem> toggles = new ArrayList<>();
+            List<CatalogItem> sliders = new ArrayList<>();
+            List<CatalogItem> expressions = new ArrayList<>();
+            List<CatalogItem> swaps = new ArrayList<>();
+            List<CatalogItem> poses = new ArrayList<>();
+            List<CatalogItem> togglesAndSliders = new ArrayList<>();
+            for (int i = 0, n = items.size(); i < n; i++) {
+                CatalogItem item = items.get(i);
+                if (item.isPreset()) {
+                    presets.add(item);
+                } else if (item.isPose()) {
+                    poses.add(item);
+                } else if (item.isSlider()) {
+                    sliders.add(item);
+                    togglesAndSliders.add(item);
+                } else if (item.isToggle()) {
+                    toggles.add(item);
+                    togglesAndSliders.add(item);
+                    if (item.isExpression()) {
+                        expressions.add(item);
+                    }
+                    if (item.isMaterialSwap()) {
+                        swaps.add(item);
+                    }
+                }
+            }
+            List<CatalogItem> uPresets = presets.isEmpty() ? List.of() : Collections.unmodifiableList(presets);
+            List<CatalogItem> uToggles = toggles.isEmpty() ? List.of() : Collections.unmodifiableList(toggles);
+            List<CatalogItem> uSliders = sliders.isEmpty() ? List.of() : Collections.unmodifiableList(sliders);
+            List<CatalogItem> uExprs = expressions.isEmpty() ? List.of() : Collections.unmodifiableList(expressions);
+            List<CatalogItem> uSwaps = swaps.isEmpty() ? List.of() : Collections.unmodifiableList(swaps);
+            List<CatalogItem> uPoses = poses.isEmpty() ? List.of() : Collections.unmodifiableList(poses);
+            List<CatalogItem> uToggleSliders = togglesAndSliders.isEmpty()
+                    ? List.of() : Collections.unmodifiableList(togglesAndSliders);
+            Map<String, Float> defEff = computeEffectiveValuesUncached(items, catalog.defaultMenuState(), null);
+            return new CatalogIndex(
+                    uPresets,
+                    uToggles,
+                    uSliders,
+                    uExprs,
+                    uSwaps,
+                    uPoses,
+                    uToggleSliders,
+                    defEff,
+                    new SearchBucket(items),
+                    new SearchBucket(uPresets),
+                    new SearchBucket(uToggleSliders),
+                    new SearchBucket(uExprs)
+            );
+        }
+    }
+
+    private static CatalogIndex indexFor(ModelCatalog catalog) {
+        if (catalog == null || catalog.items().isEmpty()) {
+            return CatalogIndex.EMPTY;
+        }
+        int slotIdx = System.identityHashCode(catalog) & INDEX_CACHE_MASK;
+        CatalogIndexSlot slot = INDEX_CACHE.getAcquire(slotIdx);
+        if (slot != null && slot.ref().get() == catalog) {
+            return slot.index();
+        }
+        CatalogIndex built = CatalogIndex.build(catalog);
+        INDEX_CACHE.setRelease(slotIdx, new CatalogIndexSlot(new WeakReference<>(catalog), built));
+        return built;
+    }
+
+    private static Map<String, Float> computeEffectiveValuesUncached(
+            List<CatalogItem> items,
+            Map<String, Float> defaultMenuState,
+            Map<String, Float> entityOverrides
+    ) {
+        int defSize = defaultMenuState == null ? 0 : defaultMenuState.size();
+        int ovSize = entityOverrides == null ? 0 : entityOverrides.size();
+        Map<String, Float> mergedExact = (defSize + ovSize == 0)
+                ? Map.of() : new HashMap<>((defSize + ovSize) * 2 + 2);
+        Map<String, Float> mergedLower = (defSize + ovSize == 0)
+                ? Map.of() : new HashMap<>((defSize + ovSize) * 2 + 2);
+        if (defSize > 0) {
+            for (Map.Entry<String, Float> e : defaultMenuState.entrySet()) {
+                if (e.getKey() != null && e.getValue() != null && Float.isFinite(e.getValue())) {
+                    mergedExact.put(e.getKey(), e.getValue());
+                    mergedLower.put(e.getKey().toLowerCase(Locale.ROOT), e.getValue());
+                }
+            }
+        }
+        if (ovSize > 0) {
+            for (Map.Entry<String, Float> e : entityOverrides.entrySet()) {
+                if (e.getKey() != null && e.getValue() != null && Float.isFinite(e.getValue())) {
+                    mergedExact.put(e.getKey(), e.getValue());
+                    mergedLower.put(e.getKey().toLowerCase(Locale.ROOT), e.getValue());
+                }
+            }
+        }
+
+        Map<String, Float> effective = new LinkedHashMap<>(items.size() * 2 + 2);
+        Map<String, String> groupWinner = null;
+        for (int i = 0, n = items.size(); i < n; i++) {
+            CatalogItem item = items.get(i);
+            if (item.isPreset() || item.isPose()) {
+                continue;
+            }
+            Float saved = null;
+            if (!mergedExact.isEmpty()) {
+                saved = mergedExact.get(item.path());
+                if (saved == null) {
+                    saved = mergedLower.get(item.path().toLowerCase(Locale.ROOT));
+                }
+            }
+            float val = saved != null ? saved : item.defaultEffectiveValue();
+            if (item.isSlider()) {
+                val = clampRange(val, item.min(), item.max());
+            } else {
+                val = val > 0.5f ? 1.0f : 0.0f;
+                if (val > 0.5f && !item.group().isEmpty()) {
+                    if (groupWinner == null) {
+                        groupWinner = new HashMap<>();
+                    }
+                    groupWinner.put(item.group(), item.path());
+                }
+            }
+            effective.put(item.path(), val);
+        }
+
+        if (groupWinner != null) {
+            for (int i = 0, n = items.size(); i < n; i++) {
+                CatalogItem item = items.get(i);
+                if (item.isToggle() && !item.group().isEmpty()) {
+                    String winner = groupWinner.get(item.group());
+                    if (winner != null && !winner.equals(item.path())) {
+                        effective.put(item.path(), 0.0f);
+                    }
+                }
+            }
+        }
+        return Collections.unmodifiableMap(effective);
     }
 
     /**
@@ -307,27 +680,27 @@ public final class FbxModelCatalogReader {
         }
 
         public List<CatalogItem> outfitSets() {
-            return items.stream().filter(CatalogItem::isPreset).toList();
+            return indexFor(this).outfitSets;
         }
 
         public List<CatalogItem> toggles() {
-            return items.stream().filter(CatalogItem::isToggle).toList();
+            return indexFor(this).toggles;
         }
 
         public List<CatalogItem> sliders() {
-            return items.stream().filter(CatalogItem::isSlider).toList();
+            return indexFor(this).sliders;
         }
 
         public List<CatalogItem> expressions() {
-            return items.stream().filter(CatalogItem::isExpression).toList();
+            return indexFor(this).expressions;
         }
 
         public List<CatalogItem> materialSwaps() {
-            return items.stream().filter(CatalogItem::isMaterialSwap).toList();
+            return indexFor(this).materialSwaps;
         }
 
         public List<CatalogItem> poseTriggers() {
-            return items.stream().filter(CatalogItem::isPose).toList();
+            return indexFor(this).poseTriggers;
         }
 
         /**
@@ -336,47 +709,10 @@ public final class FbxModelCatalogReader {
          * exclusive radio groups (last active winner).
          */
         public Map<String, Float> computeEffectiveValues(Map<String, Float> entityOverrides) {
-            Map<String, Float> merged = new LinkedHashMap<>();
-            if (defaultMenuState != null) {
-                merged.putAll(defaultMenuState);
+            if (entityOverrides == null || entityOverrides.isEmpty()) {
+                return indexFor(this).defaultEffectiveValues;
             }
-            if (entityOverrides != null) {
-                for (Map.Entry<String, Float> e : entityOverrides.entrySet()) {
-                    if (e.getKey() != null && e.getValue() != null && Float.isFinite(e.getValue())) {
-                        merged.put(e.getKey(), e.getValue());
-                    }
-                }
-            }
-
-            Map<String, Float> effective = new LinkedHashMap<>();
-            Map<String, String> groupWinner = new LinkedHashMap<>();
-            for (CatalogItem item : items) {
-                if (item.isPreset() || item.isPose()) {
-                    continue;
-                }
-                Float saved = findCaseInsensitive(merged, item.path());
-                float val = saved != null ? saved : item.defaultEffectiveValue();
-                if (item.isSlider()) {
-                    val = clampRange(val, item.min(), item.max());
-                } else {
-                    val = val > 0.5f ? 1.0f : 0.0f;
-                    if (val > 0.5f && !item.group().isEmpty()) {
-                        groupWinner.put(item.group(), item.path());
-                    }
-                }
-                effective.put(item.path(), val);
-            }
-
-            // Enforce exclusive groups deterministically.
-            for (CatalogItem item : items) {
-                if (item.isToggle() && !item.group().isEmpty()) {
-                    String winner = groupWinner.get(item.group());
-                    if (winner != null && !winner.equals(item.path())) {
-                        effective.put(item.path(), 0.0f);
-                    }
-                }
-            }
-            return Collections.unmodifiableMap(effective);
+            return computeEffectiveValuesUncached(items, defaultMenuState, entityOverrides);
         }
 
         /**
@@ -441,7 +777,7 @@ public final class FbxModelCatalogReader {
          * leaf name, or bilingual fuzzy token matching.
          */
         public Optional<CatalogItem> findPreset(String query) {
-            return matchItem(outfitSets(), query);
+            return indexFor(this).presetBucket.match(query);
         }
 
         /**
@@ -449,24 +785,21 @@ public final class FbxModelCatalogReader {
          * Italian &amp; English matching.
          */
         public Optional<CatalogItem> findMenuItem(String query) {
-            return matchItem(items, query);
+            return indexFor(this).allBucket.match(query);
         }
 
         /**
          * Finds a toggle or slider (excluding presets/poses) via exact/fuzzy matching.
          */
         public Optional<CatalogItem> findToggleOrSlider(String query) {
-            List<CatalogItem> candidates = items.stream()
-                    .filter(i -> i.isToggle() || i.isSlider())
-                    .toList();
-            return matchItem(candidates, query);
+            return indexFor(this).toggleOrSliderBucket.match(query);
         }
 
         /**
          * Finds a facial expression toggle via exact/fuzzy Italian &amp; English matching.
          */
         public Optional<CatalogItem> findExpression(String query) {
-            return matchItem(expressions(), query);
+            return indexFor(this).expressionBucket.match(query);
         }
 
         /**
@@ -668,14 +1001,28 @@ public final class FbxModelCatalogReader {
     );
 
     private static final Map<String, GoGoLocoPoseInfo> POSES_BY_ID;
+    private static final List<List<String>> GOGOLOCO_POSE_TOKENS;
+    private static final String GOGOLOCO_PROMPT_FOOTER;
     private static final Map<String, List<String>> BILINGUAL_SYNONYMS;
 
     static {
         Map<String, GoGoLocoPoseInfo> byId = new LinkedHashMap<>();
+        List<List<String>> poseTokens = new ArrayList<>(GOGOLOCO_POSES.size());
+        Map<String, List<String>> posesByCat = new LinkedHashMap<>();
         for (GoGoLocoPoseInfo p : GOGOLOCO_POSES) {
             byId.put(p.id(), p);
+            poseTokens.add(tokenize(p.id() + " " + p.label()));
+            posesByCat.computeIfAbsent(p.category(), k -> new ArrayList<>()).add(p.id());
         }
         POSES_BY_ID = Collections.unmodifiableMap(byId);
+        GOGOLOCO_POSE_TOKENS = Collections.unmodifiableList(poseTokens);
+        StringBuilder footer = new StringBuilder(384);
+        footer.append("GoGoLoco Poses by Category:\n");
+        for (Map.Entry<String, List<String>> e : posesByCat.entrySet()) {
+            footer.append("  - ").append(e.getKey()).append(": ")
+                    .append(String.join(", ", e.getValue())).append('\n');
+        }
+        GOGOLOCO_PROMPT_FOOTER = footer.toString();
 
         Map<String, List<String>> syn = new LinkedHashMap<>();
         // Clothing & accessories (IT -> EN generic tokens)
@@ -786,18 +1133,64 @@ public final class FbxModelCatalogReader {
         if (norm.isEmpty() || CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(norm) || gameDir == null) {
             return Optional.empty();
         }
-        Path cfgRoot = gameDir.resolve("config").resolve("fbxskins").toAbsolutePath().normalize();
-        Optional<Path> inConfig = findSettingsInRoot(cfgRoot, norm);
+        ResolvedSettings resolved = resolveSettingsFileInternal(normalizeGameDir(gameDir), norm);
+        return resolved == null ? Optional.empty() : Optional.of(resolved.path());
+    }
+
+    private static ResolvedSettings resolveSettingsFileInternal(Path normGameDir, String normModel) {
+        Path cfgRoot = normGameDir.resolve("config").resolve("fbxskins").normalize();
+        Optional<Path> inConfig = findSettingsInRoot(cfgRoot, normModel);
         if (inConfig.isPresent()) {
-            return inConfig;
+            return new ResolvedSettings(inConfig.get(), true);
         }
-        Path libRoot = gameDir.resolve("fbxskins").toAbsolutePath().normalize();
-        return findSettingsInRoot(libRoot, norm);
+        Path libRoot = normGameDir.resolve("fbxskins").normalize();
+        Optional<Path> inLib = findSettingsInRoot(libRoot, normModel);
+        return inLib.map(path -> new ResolvedSettings(path, false)).orElse(null);
+    }
+
+    private static ResolvedSettings resolveZipArchiveInternal(Path normGameDir, String normModel) {
+        Path cfgRoot = normGameDir.resolve("config").resolve("fbxskins").normalize();
+        Path inConfig = findZipInRoot(cfgRoot, normModel);
+        if (inConfig != null) {
+            return new ResolvedSettings(inConfig, true);
+        }
+        Path libRoot = normGameDir.resolve("fbxskins").normalize();
+        Path inLib = findZipInRoot(libRoot, normModel);
+        return inLib != null ? new ResolvedSettings(inLib, false) : null;
+    }
+
+    private static Path findZipInRoot(Path root, String modelKey) {
+        if (root == null || !Files.isDirectory(root)) {
+            return null;
+        }
+        Path directZip = root.resolve(modelKey + ".zip").normalize();
+        if (directZip.startsWith(root) && Files.isRegularFile(directZip)) {
+            return directZip;
+        }
+        Path subDir = root.resolve(modelKey).normalize();
+        if (subDir.startsWith(root) && Files.isDirectory(subDir)) {
+            Path subZip = subDir.resolve(modelKey + ".zip").normalize();
+            if (subZip.startsWith(subDir) && Files.isRegularFile(subZip)) {
+                return subZip;
+            }
+        }
+        return null;
+    }
+
+    private static boolean hasHigherPriorityConfigJson(Path normGameDir, String normModel) {
+        Path cfgRoot = normGameDir.resolve("config").resolve("fbxskins").normalize();
+        Path subJson = cfgRoot.resolve(normModel).resolve(normModel + ".json").normalize();
+        if (subJson.startsWith(cfgRoot) && Files.isRegularFile(subJson)) {
+            return true;
+        }
+        Path directJson = cfgRoot.resolve(normModel + ".json").normalize();
+        return directJson.startsWith(cfgRoot) && Files.isRegularFile(directJson);
     }
 
     /**
-     * Loads and caches the {@link ModelCatalog} for {@code modelKey} from disk, falling back to
-     * the in-memory C2S synced catalog cache when no disk JSON exists (e.g. dedicated servers).
+     * Loads and caches the {@link ModelCatalog} for {@code modelKey} from disk (JSON or ZIP archive)
+     * keyed by file {@code mtime + size}, falling back to the in-memory C2S synced catalog cache
+     * when no disk catalog exists (e.g. dedicated servers).
      * Never throws; returns {@link ModelCatalog#empty(String)} if absent or unreadable.
      */
     public static ModelCatalog loadCatalog(String modelKey) {
@@ -809,33 +1202,180 @@ public final class FbxModelCatalogReader {
         if (norm.isEmpty() || CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(norm)) {
             return ModelCatalog.empty(norm);
         }
-        Optional<Path> fileOpt = resolveSettingsFile(gameDir, norm);
-        if (fileOpt.isEmpty()) {
+        if (gameDir == null) {
             return getSyncedCatalog(norm).orElseGet(() -> ModelCatalog.empty(norm));
         }
-        Path file = fileOpt.get();
+        Path normGameDir = normalizeGameDir(gameDir);
+        ModelPathKey pathKey = new ModelPathKey(normGameDir, norm.toLowerCase(Locale.ROOT));
+
+        // 1. Fast warm-cache hit: 1 single OS stat (BasicFileAttributes) -> zero directory walks,
+        // zero ZIP opens, zero JSON re-parsing when file mtime + size are unchanged.
+        CachedCatalog fast = MODEL_PATH_CACHE.get(pathKey);
+        if (fast != null) {
+            boolean overriddenByConfigJson = (!fast.fromConfigRoot() || fast.isZip())
+                    && hasHigherPriorityConfigJson(normGameDir, norm);
+            if (!overriddenByConfigJson) {
+                try {
+                    BasicFileAttributes attrs = Files.readAttributes(fast.path(), BasicFileAttributes.class);
+                    if (attrs.isRegularFile()) {
+                        long size = attrs.size();
+                        FileTime mtime = attrs.lastModifiedTime();
+                        if (size == fast.size() && mtime.equals(fast.mtime())) {
+                            return !fast.catalog().isEmpty()
+                                    ? fast.catalog()
+                                    : getSyncedCatalog(norm).orElse(fast.catalog());
+                        }
+                        ModelCatalog reparsed = loadAndCacheResolvedFile(
+                                pathKey, norm, fast.path(), fast.fromConfigRoot(), fast.isZip(), attrs);
+                        if (reparsed != null) {
+                            return !reparsed.isEmpty()
+                                    ? reparsed
+                                    : getSyncedCatalog(norm).orElse(reparsed);
+                        }
+                    }
+                } catch (IOException | RuntimeException ignored) {
+                    // File moved/deleted/unreadable -> evict and fall through to full resolution.
+                }
+            }
+            MODEL_PATH_CACHE.remove(pathKey, fast);
+            CACHE.remove(fast.path(), fast);
+        }
+
+        // 2. Full disk resolution: JSON settings first, then optional ZIP archive.
+        ResolvedSettings resolved = resolveSettingsFileInternal(normGameDir, norm);
+        boolean isZip = false;
+        if (resolved == null) {
+            resolved = resolveZipArchiveInternal(normGameDir, norm);
+            isZip = resolved != null;
+        }
+        if (resolved == null) {
+            return getSyncedCatalog(norm).orElseGet(() -> ModelCatalog.empty(norm));
+        }
         try {
-            if (!Files.isRegularFile(file)) {
+            BasicFileAttributes attrs = Files.readAttributes(resolved.path(), BasicFileAttributes.class);
+            if (!attrs.isRegularFile()) {
                 return getSyncedCatalog(norm).orElseGet(() -> ModelCatalog.empty(norm));
             }
-            long size = Files.size(file);
-            if (size <= 0 || size > MAX_JSON_BYTES) {
+            ModelCatalog loaded = loadAndCacheResolvedFile(
+                    pathKey, norm, resolved.path(), resolved.fromConfigRoot(), isZip, attrs);
+            if (loaded == null) {
                 return getSyncedCatalog(norm).orElseGet(() -> ModelCatalog.empty(norm));
             }
-            FileTime mtime = Files.getLastModifiedTime(file);
-            CachedCatalog cached = CACHE.get(file);
-            if (cached != null && cached.size() == size && mtime.equals(cached.mtime())) {
-                return !cached.catalog().isEmpty()
-                        ? cached.catalog()
-                        : getSyncedCatalog(norm).orElse(cached.catalog());
-            }
-            String content = Files.readString(file, StandardCharsets.UTF_8);
-            ModelCatalog parsed = parseCatalog(norm, content, file);
-            CACHE.put(file, new CachedCatalog(file, mtime, size, parsed));
-            return !parsed.isEmpty() ? parsed : getSyncedCatalog(norm).orElse(parsed);
+            return !loaded.isEmpty() ? loaded : getSyncedCatalog(norm).orElse(loaded);
         } catch (IOException | RuntimeException ignored) {
             return getSyncedCatalog(norm).orElseGet(() -> ModelCatalog.empty(norm));
         }
+    }
+
+    private static ModelCatalog loadAndCacheResolvedFile(
+            ModelPathKey pathKey,
+            String normModel,
+            Path file,
+            boolean fromConfigRoot,
+            boolean isZip,
+            BasicFileAttributes attrs
+    ) throws IOException {
+        long size = attrs.size();
+        long maxBytes = isZip ? MAX_ZIP_BYTES : MAX_JSON_BYTES;
+        if (size <= 0 || size > maxBytes) {
+            return null;
+        }
+        FileTime mtime = attrs.lastModifiedTime();
+        CachedCatalog cached = CACHE.get(file);
+        if (cached != null && cached.size() == size && mtime.equals(cached.mtime()) && cached.isZip() == isZip) {
+            putModelPathCache(pathKey, cached);
+            return cached.catalog();
+        }
+        String content = isZip
+                ? readCatalogJsonFromZip(file, normModel)
+                : Files.readString(file, StandardCharsets.UTF_8);
+        DISK_PARSE_COUNT.incrementAndGet();
+        ModelCatalog parsed = (content == null || content.isBlank())
+                ? ModelCatalog.empty(normModel)
+                : parseCatalog(normModel, content, file);
+        CachedCatalog entry = new CachedCatalog(file, mtime, size, fromConfigRoot, isZip, parsed);
+        putDiskCache(file, pathKey, entry);
+        return parsed;
+    }
+
+    private static void putDiskCache(Path file, ModelPathKey pathKey, CachedCatalog entry) {
+        if (CACHE.size() >= MAX_DISK_CACHE_ENTRIES && !CACHE.containsKey(file)) {
+            CACHE.clear();
+        }
+        CACHE.put(file, entry);
+        putModelPathCache(pathKey, entry);
+    }
+
+    private static void putModelPathCache(ModelPathKey pathKey, CachedCatalog entry) {
+        if (MODEL_PATH_CACHE.size() >= MAX_DISK_CACHE_ENTRIES && !MODEL_PATH_CACHE.containsKey(pathKey)) {
+            MODEL_PATH_CACHE.clear();
+        }
+        MODEL_PATH_CACHE.put(pathKey, entry);
+    }
+
+    private static String readCatalogJsonFromZip(Path zipPath, String normModel) throws IOException {
+        String preferredName = normModel + ".json";
+        try (ZipFile zf = new ZipFile(zipPath.toFile(), StandardCharsets.UTF_8)) {
+            ZipEntry exactEntry = null;
+            ZipEntry fallbackEntry = null;
+            String fallbackName = null;
+            Enumeration<? extends ZipEntry> entries = zf.entries();
+            while (entries.hasMoreElements()) {
+                ZipEntry ze = entries.nextElement();
+                if (ze.isDirectory()) {
+                    continue;
+                }
+                String name = ze.getName();
+                if (name == null || name.contains("..")) {
+                    continue;
+                }
+                int slash = Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\'));
+                String base = slash >= 0 ? name.substring(slash + 1) : name;
+                if (!base.regionMatches(true, Math.max(0, base.length() - 5), ".json", 0, 5)) {
+                    continue;
+                }
+                if (base.equalsIgnoreCase(preferredName)) {
+                    exactEntry = ze;
+                    break;
+                }
+                String lowName = name.toLowerCase(Locale.ROOT);
+                if (fallbackEntry == null || lowName.compareTo(fallbackName) < 0) {
+                    fallbackEntry = ze;
+                    fallbackName = lowName;
+                }
+            }
+            ZipEntry chosen = exactEntry != null ? exactEntry : fallbackEntry;
+            if (chosen == null) {
+                return "";
+            }
+            long uncompressed = chosen.getSize();
+            if (uncompressed > MAX_JSON_BYTES) {
+                return "";
+            }
+            try (InputStream in = zf.getInputStream(chosen)) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream(
+                        uncompressed > 0 ? (int) Math.min(uncompressed, 65536L) : 4096);
+                byte[] buf = new byte[4096];
+                int total = 0;
+                int n;
+                while ((n = in.read(buf)) != -1) {
+                    total += n;
+                    if (total > MAX_JSON_BYTES) {
+                        return "";
+                    }
+                    out.write(buf, 0, n);
+                }
+                return out.toString(StandardCharsets.UTF_8);
+            }
+        }
+    }
+
+    private static Path normalizeGameDir(Path gameDir) {
+        Path cached = cachedDefaultGameDir;
+        if (gameDir == cached || gameDir == gameDirOverrideForTest) {
+            return gameDir.isAbsolute() ? gameDir : gameDir.toAbsolutePath().normalize();
+        }
+        return gameDir.toAbsolutePath().normalize();
     }
 
     // -------------------------------------------------------------------------
@@ -1109,8 +1649,12 @@ public final class FbxModelCatalogReader {
         if (norm.isEmpty() || CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(norm)) {
             return "none";
         }
-        if (resolveSettingsFile(gameDir, norm).isPresent()) {
-            return "disk";
+        if (gameDir != null) {
+            Path normGameDir = normalizeGameDir(gameDir);
+            if (resolveSettingsFileInternal(normGameDir, norm) != null
+                    || resolveZipArchiveInternal(normGameDir, norm) != null) {
+                return "disk";
+            }
         }
         if (SYNCED_CACHE.containsKey(norm.toLowerCase(Locale.ROOT))) {
             return "synced_c2s";
@@ -1559,19 +2103,23 @@ public final class FbxModelCatalogReader {
                 sb.append('\n');
             }
 
-            List<CatalogItem> nonExprToggles = safeCat.toggles().stream()
-                    .filter(t -> !t.isExpression())
-                    .toList();
-            if (!nonExprToggles.isEmpty()) {
-                sb.append("Toggles & Material Swaps (use set_outfit / set_outfit_batch):\n");
-                Map<String, List<String>> byCat = new LinkedHashMap<>();
-                for (CatalogItem t : nonExprToggles) {
-                    float v = effective.getOrDefault(t.path(), t.defaultEffectiveValue());
-                    String tag = v > 0.5f ? "ON" : "OFF";
-                    String entry = t.path() + "=" + tag;
-                    byCat.computeIfAbsent(t.category().isEmpty() ? "General" : t.category(), k -> new ArrayList<>())
-                            .add(entry);
+            List<CatalogItem> allToggles = safeCat.toggles();
+            Map<String, List<String>> byCat = null;
+            for (int i = 0, n = allToggles.size(); i < n; i++) {
+                CatalogItem t = allToggles.get(i);
+                if (t.isExpression()) {
+                    continue;
                 }
+                if (byCat == null) {
+                    byCat = new LinkedHashMap<>();
+                }
+                float v = effective.getOrDefault(t.path(), t.defaultEffectiveValue());
+                String entry = t.path() + (v > 0.5f ? "=ON" : "=OFF");
+                byCat.computeIfAbsent(t.category().isEmpty() ? "General" : t.category(), k -> new ArrayList<>())
+                        .add(entry);
+            }
+            if (byCat != null) {
+                sb.append("Toggles & Material Swaps (use set_outfit / set_outfit_batch):\n");
                 for (Map.Entry<String, List<String>> e : byCat.entrySet()) {
                     sb.append("  - ").append(e.getKey()).append(": ")
                             .append(String.join(", ", e.getValue())).append('\n');
@@ -1611,15 +2159,7 @@ public final class FbxModelCatalogReader {
                 .append(", poseLock=").append(safeGoGo.poseLock())
                 .append(", autoStand=").append(safeGoGo.autoStand())
                 .append('\n');
-        sb.append("GoGoLoco Poses by Category:\n");
-        Map<String, List<String>> posesByCat = new LinkedHashMap<>();
-        for (GoGoLocoPoseInfo p : GOGOLOCO_POSES) {
-            posesByCat.computeIfAbsent(p.category(), k -> new ArrayList<>()).add(p.id());
-        }
-        for (Map.Entry<String, List<String>> e : posesByCat.entrySet()) {
-            sb.append("  - ").append(e.getKey()).append(": ")
-                    .append(String.join(", ", e.getValue())).append('\n');
-        }
+        sb.append(GOGOLOCO_PROMPT_FOOTER);
         return sb.toString();
     }
 
@@ -1786,15 +2326,16 @@ public final class FbxModelCatalogReader {
             return Optional.of("afk_lay");
         }
 
-        // Token score fallback against catalog pose ids and labels
+        // Token score fallback against pre-tokenized catalog pose ids and labels
         List<String> qTokens = tokenize(trimmed);
         GoGoLocoPoseInfo best = null;
         int bestScore = 0;
-        for (GoGoLocoPoseInfo pose : GOGOLOCO_POSES) {
+        for (int i = 0, n = GOGOLOCO_POSES.size(); i < n; i++) {
+            GoGoLocoPoseInfo pose = GOGOLOCO_POSES.get(i);
             if ("off".equals(pose.id())) {
                 continue;
             }
-            int score = scoreTokens(qTokens, tokenize(pose.id() + " " + pose.label()));
+            int score = scoreTokens(qTokens, GOGOLOCO_POSE_TOKENS.get(i));
             if (score > bestScore) {
                 bestScore = score;
                 best = pose;
@@ -1804,95 +2345,8 @@ public final class FbxModelCatalogReader {
     }
 
     // -------------------------------------------------------------------------
-    // Bilingual Fuzzy Matcher for Catalog Items
+    // Bilingual Token Expansion for Catalog Items
     // -------------------------------------------------------------------------
-
-    private static Optional<CatalogItem> matchItem(List<CatalogItem> candidates, String query) {
-        if (candidates == null || candidates.isEmpty() || query == null || query.isBlank()) {
-            return Optional.empty();
-        }
-        String q = query.trim();
-        // 1. Exact path match
-        for (CatalogItem item : candidates) {
-            if (item.path().equals(q)) {
-                return Optional.of(item);
-            }
-        }
-        // 2. Case-insensitive path match
-        for (CatalogItem item : candidates) {
-            if (item.path().equalsIgnoreCase(q)) {
-                return Optional.of(item);
-            }
-        }
-        // 3. Exact case-insensitive leaf label match
-        for (CatalogItem item : candidates) {
-            if (item.label().equalsIgnoreCase(q)) {
-                return Optional.of(item);
-            }
-        }
-        // 4. Normalized substring match on leaf or full path
-        String normQ = normalizeAlphaNum(q);
-        if (normQ.isEmpty()) {
-            return Optional.empty();
-        }
-        CatalogItem substringBest = null;
-        int substringBestScore = -1;
-        for (CatalogItem item : candidates) {
-            String normLeaf = normalizeAlphaNum(item.label());
-            String normPath = normalizeAlphaNum(item.path());
-            if (normLeaf.equals(normQ) || normPath.equals(normQ)) {
-                return Optional.of(item);
-            }
-            if (normLeaf.contains(normQ) || normQ.contains(normLeaf)) {
-                int s = 100 - Math.abs(normLeaf.length() - normQ.length());
-                if (s > substringBestScore) {
-                    substringBestScore = s;
-                    substringBest = item;
-                }
-            } else if (normPath.contains(normQ)) {
-                int s = 60 - Math.abs(normPath.length() - normQ.length());
-                if (s > substringBestScore) {
-                    substringBestScore = s;
-                    substringBest = item;
-                }
-            }
-        }
-        if (substringBest != null) {
-            return Optional.of(substringBest);
-        }
-
-        // 5. Bilingual token overlap with IT -> EN synonym expansion
-        Set<String> expandedQueryTokens = expandBilingualTokens(q);
-        if (expandedQueryTokens.isEmpty()) {
-            return Optional.empty();
-        }
-        CatalogItem best = null;
-        int bestScore = 0;
-        for (CatalogItem item : candidates) {
-            List<String> leafTokens = tokenize(item.label());
-            List<String> pathTokens = tokenize(item.path());
-            int score = 0;
-            for (String qt : expandedQueryTokens) {
-                for (String lt : leafTokens) {
-                    if (lt.equals(qt)) {
-                        score += 5;
-                    } else if (lt.length() >= 3 && qt.length() >= 3 && (lt.startsWith(qt) || qt.startsWith(lt))) {
-                        score += 3;
-                    }
-                }
-                for (String pt : pathTokens) {
-                    if (pt.equals(qt)) {
-                        score += 2;
-                    }
-                }
-            }
-            if (score > bestScore) {
-                bestScore = score;
-                best = item;
-            }
-        }
-        return bestScore >= 4 && best != null ? Optional.of(best) : Optional.empty();
-    }
 
     private static Set<String> expandBilingualTokens(String query) {
         String lower = query.toLowerCase(Locale.ROOT);
@@ -2032,13 +2486,23 @@ public final class FbxModelCatalogReader {
         if (override != null) {
             return override;
         }
+        Path cached = cachedDefaultGameDir;
+        if (cached != null) {
+            return cached;
+        }
+        Path resolved = resolveDefaultGameDirOnce();
+        cachedDefaultGameDir = resolved;
+        return resolved;
+    }
+
+    private static Path resolveDefaultGameDirOnce() {
         try {
             Class<?> fmlPaths = Class.forName("net.neoforged.fml.loading.FMLPaths");
             Object gp = fmlPaths.getField("GAMEDIR").get(null);
             Method getM = gp.getClass().getMethod("get");
             Object res = getM.invoke(gp);
             if (res instanceof Path p) {
-                return p;
+                return p.toAbsolutePath().normalize();
             }
         } catch (Throwable ignored) {
         }
@@ -2192,17 +2656,56 @@ public final class FbxModelCatalogReader {
     }
 
     private static List<String> tokenize(String raw) {
-        if (raw == null || raw.isBlank()) {
+        if (raw == null || isBlankFast(raw)) {
             return List.of();
         }
-        String[] parts = raw.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+");
-        List<String> out = new ArrayList<>(parts.length);
-        for (String p : parts) {
-            if (!p.isEmpty()) {
-                out.add(p);
+        int len = raw.length();
+        List<String> out = new ArrayList<>(4);
+        StringBuilder tok = null;
+        for (int i = 0; i < len; ) {
+            int cp = raw.codePointAt(i);
+            int charCount = Character.charCount(cp);
+            if (Character.isLetterOrDigit(cp)) {
+                if (tok == null) {
+                    tok = new StringBuilder(16);
+                }
+                int low = Character.toLowerCase(cp);
+                if (low <= 0xFFFF) {
+                    tok.append((char) low);
+                } else {
+                    tok.appendCodePoint(low);
+                }
+            } else if (tok != null && tok.length() > 0) {
+                out.add(tok.toString());
+                tok.setLength(0);
+            }
+            i += charCount;
+        }
+        if (tok != null && tok.length() > 0) {
+            out.add(tok.toString());
+        }
+        return out.isEmpty() ? List.of() : Collections.unmodifiableList(out);
+    }
+
+    private static boolean isBlankFast(String s) {
+        int len = s.length();
+        for (int i = 0; i < len; i++) {
+            if (!Character.isWhitespace(s.charAt(i))) {
+                return false;
             }
         }
-        return out;
+        return true;
+    }
+
+    private static String trimFast(String s) {
+        int len = s.length();
+        if (len == 0) {
+            return s;
+        }
+        if (s.charAt(0) > ' ' && s.charAt(len - 1) > ' ') {
+            return s;
+        }
+        return s.trim();
     }
 
     private static int scoreTokens(List<String> a, List<String> b) {
@@ -2233,12 +2736,28 @@ public final class FbxModelCatalogReader {
     // -------------------------------------------------------------------------
 
     public static void setGameDirOverrideForTest(Path dir) {
-        gameDirOverrideForTest = dir;
+        gameDirOverrideForTest = (dir == null) ? null : dir.toAbsolutePath().normalize();
         CACHE.clear();
+        MODEL_PATH_CACHE.clear();
+        clearIndexCache();
+        DISK_PARSE_COUNT.set(0L);
     }
 
     public static void clearCacheForTest() {
         CACHE.clear();
+        MODEL_PATH_CACHE.clear();
         SYNCED_CACHE.clear();
+        clearIndexCache();
+        DISK_PARSE_COUNT.set(0L);
+    }
+
+    public static long getDiskParseCountForTest() {
+        return DISK_PARSE_COUNT.get();
+    }
+
+    private static void clearIndexCache() {
+        for (int i = 0; i < INDEX_CACHE_SIZE; i++) {
+            INDEX_CACHE.setRelease(i, null);
+        }
     }
 }

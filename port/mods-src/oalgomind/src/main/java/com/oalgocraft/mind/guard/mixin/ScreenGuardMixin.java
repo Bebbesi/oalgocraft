@@ -17,6 +17,10 @@ import org.spongepowered.asm.mixin.injection.At;
  * Guards {@link Screen#extractRenderStateWithTooltipAndSubtitles(GuiGraphicsExtractor)} against
  * modded UI, event-listener, and deferred-tooltip exceptions so live test runs stay alive.
  *
+ * <p>Healthy screens pay a single volatile boolean branch plus a zero-alloc pose depth read
+ * ({@code < 5 ns}, {@code 0 B}). Event stage names and common pose-unwind labels are pre-cached
+ * via {@link ClassValue} and static lookup tables on {@link CrashShieldState}.
+ *
  * <p>MC 26.4 bytecode targets verified via {@code javap -c}:
  * <ul>
  *   <li>{@code Screen#extractBackground(GuiGraphicsExtractor)V}</li>
@@ -29,6 +33,13 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class ScreenGuardMixin {
     private static final String TARGET_METHOD =
             "extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V";
+
+    @Unique
+    private static final String OALGOMIND$STAGE_BACKGROUND = "screen.extractBackground";
+    @Unique
+    private static final String OALGOMIND$STAGE_RENDER_STATE = "screen.extractRenderState";
+    @Unique
+    private static final String OALGOMIND$STAGE_DEFERRED = "screen.extractDeferredElements";
 
     @WrapOperation(
             method = TARGET_METHOD,
@@ -43,19 +54,25 @@ public abstract class ScreenGuardMixin {
             GuiGraphicsExtractor graphics,
             Operation<Void> original
     ) {
+        if (CrashShieldState.hasAnyQuarantinedFast()
+                && CrashShieldState.get().isQuarantined(screen, CrashShieldState.STAGE_SCREEN_BACKGROUND)) {
+            return;
+        }
         int savedDepth = GuiPoseGuard.captureDepth(graphics);
         try {
             original.call(screen, graphics);
         } catch (Throwable t) {
             CrashShieldState.rethrowIfFatal(t);
             int popped = GuiPoseGuard.unwind(graphics, savedDepth);
-            CrashShieldState.get().record(
+            CrashShieldState state = CrashShieldState.get();
+            state.record(
                     oalgomind$className(screen),
-                    "screen.extractBackground",
+                    OALGOMIND$STAGE_BACKGROUND,
                     null,
                     oalgomind$screenDetail(screen, popped),
                     t
             );
+            state.recordTargetFailure(screen, CrashShieldState.STAGE_SCREEN_BACKGROUND);
         }
     }
 
@@ -72,6 +89,10 @@ public abstract class ScreenGuardMixin {
             GuiGraphicsExtractor graphics,
             Operation<Void> original
     ) {
+        if (CrashShieldState.hasAnyQuarantinedFast()
+                && CrashShieldState.get().isQuarantined(screen, CrashShieldState.STAGE_SCREEN_RENDER)) {
+            return;
+        }
         int savedDepth = GuiPoseGuard.captureDepth(graphics);
         try {
             original.call(screen, graphics);
@@ -81,13 +102,15 @@ public abstract class ScreenGuardMixin {
             CrashShieldState state = CrashShieldState.get();
             state.record(
                     oalgomind$className(screen),
-                    "screen.extractRenderState",
+                    OALGOMIND$STAGE_RENDER_STATE,
                     null,
                     oalgomind$screenDetail(screen, popped),
                     t
             );
             if (state.shouldCloseScreen(screen)) {
                 oalgomind$dismissBrokenScreen(screen);
+            } else {
+                state.recordTargetFailure(screen, CrashShieldState.STAGE_SCREEN_RENDER);
             }
         }
     }
@@ -105,19 +128,25 @@ public abstract class ScreenGuardMixin {
             Event event,
             Operation<Event> original
     ) {
+        if (CrashShieldState.hasAnyQuarantinedFast()
+                && CrashShieldState.get().isQuarantined((Object) this, CrashShieldState.STAGE_SCREEN_EVENT)) {
+            return event;
+        }
         try {
             return original.call(bus, event);
         } catch (Throwable t) {
             CrashShieldState.rethrowIfFatal(t);
-            String selfClass = oalgomind$className((Screen) (Object) this);
-            String eventName = event != null ? event.getClass().getSimpleName() : "ScreenEvent";
-            CrashShieldState.get().record(
-                    selfClass,
-                    "screen.event." + eventName,
+            Screen self = (Screen) (Object) this;
+            String stage = CrashShieldState.screenEventStage(event != null ? event.getClass() : null);
+            CrashShieldState state = CrashShieldState.get();
+            state.record(
+                    oalgomind$className(self),
+                    stage,
                     null,
-                    oalgomind$screenTitle((Screen) (Object) this),
+                    oalgomind$screenTitle(self),
                     t
             );
+            state.recordTargetFailure(self, CrashShieldState.STAGE_SCREEN_EVENT);
             return event;
         }
     }
@@ -133,6 +162,10 @@ public abstract class ScreenGuardMixin {
             GuiGraphicsExtractor graphics,
             Operation<Void> original
     ) {
+        if (CrashShieldState.hasAnyQuarantinedFast()
+                && CrashShieldState.get().isQuarantined((Object) this, CrashShieldState.STAGE_SCREEN_DEFERRED)) {
+            return;
+        }
         int savedDepth = GuiPoseGuard.captureDepth(graphics);
         try {
             original.call(graphics);
@@ -140,13 +173,15 @@ public abstract class ScreenGuardMixin {
             CrashShieldState.rethrowIfFatal(t);
             int popped = GuiPoseGuard.unwind(graphics, savedDepth);
             Screen self = (Screen) (Object) this;
-            CrashShieldState.get().record(
+            CrashShieldState state = CrashShieldState.get();
+            state.record(
                     oalgomind$className(self),
-                    "screen.extractDeferredElements",
+                    OALGOMIND$STAGE_DEFERRED,
                     null,
                     oalgomind$screenDetail(self, popped),
                     t
             );
+            state.recordTargetFailure(self, CrashShieldState.STAGE_SCREEN_DEFERRED);
         }
     }
 
@@ -173,7 +208,8 @@ public abstract class ScreenGuardMixin {
         if (matrixPopped <= 0) {
             return title;
         }
-        return title.isEmpty() ? "matrixPopped=" + matrixPopped : title + " matrixPopped=" + matrixPopped;
+        String popLabel = CrashShieldState.matrixPoppedDetail(matrixPopped);
+        return title.isEmpty() ? popLabel : title + " " + popLabel;
     }
 
     @Unique

@@ -1,7 +1,5 @@
 package com.oalgocraft.mind.bridge;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
@@ -12,9 +10,7 @@ import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
 import com.oalgocraft.mind.api.MindEvent;
 import com.oalgocraft.mind.api.RpcHandler;
-import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -27,6 +23,7 @@ import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayDeque;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -35,8 +32,10 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.locks.Condition;
+import java.util.concurrent.atomic.LongAdder;
+import java.util.concurrent.locks.LockSupport;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
 import org.slf4j.Logger;
@@ -58,13 +57,14 @@ public final class TcpNdjsonServer implements AutoCloseable {
     public static final int DEFAULT_EVENT_QUEUE_CAPACITY = 1024;
     private static final int MAX_LINE_BYTES = 4 * 1024 * 1024;
     private static final int PRE_AUTH_TIMEOUT_MS = 30_000;
+    private static final int WRITER_BATCH_SIZE = 64;
     private static final int ERR_PARSE = -32700;
     private static final int ERR_INVALID_REQUEST = -32600;
     private static final int ERR_METHOD_NOT_FOUND = -32601;
     private static final int ERR_UNAUTHORIZED = -32001;
     private static final int ERR_INTERNAL = -32000;
 
-    private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
+    private static final JsonObject AUTH_FAIL_SENTINEL = new JsonObject();
     private static final Logger LOG = LoggerFactory.getLogger("oalgomind.sse");
 
     private final int configuredPort;
@@ -72,13 +72,14 @@ public final class TcpNdjsonServer implements AutoCloseable {
     private final EventBusStream eventBus;
     private final MindContext context;
     private final int eventQueueCapacity;
+    private volatile TokenBytes cachedToken;
 
     private final AtomicBoolean running = new AtomicBoolean(false);
     private final AtomicLong clientIdGen = new AtomicLong(0L);
-    private final AtomicLong totalConnections = new AtomicLong(0L);
-    private final AtomicLong totalRequests = new AtomicLong(0L);
-    private final AtomicLong totalEventsPushed = new AtomicLong(0L);
-    private final AtomicLong totalEventsDropped = new AtomicLong(0L);
+    private final LongAdder totalConnections = new LongAdder();
+    private final LongAdder totalRequests = new LongAdder();
+    private final LongAdder totalEventsPushed = new LongAdder();
+    private final LongAdder totalEventsDropped = new LongAdder();
     private final Set<ClientConnection> clients = ConcurrentHashMap.newKeySet();
 
     private ServerSocket serverSocket;
@@ -220,10 +221,10 @@ public final class TcpNdjsonServer implements AutoCloseable {
         o.addProperty("host", "127.0.0.1");
         o.addProperty("port", port());
         o.addProperty("activeClients", clients.size());
-        o.addProperty("totalConnections", totalConnections.get());
-        o.addProperty("totalRequests", totalRequests.get());
-        o.addProperty("totalEventsPushed", totalEventsPushed.get());
-        o.addProperty("totalEventsDropped", totalEventsDropped.get());
+        o.addProperty("totalConnections", totalConnections.sum());
+        o.addProperty("totalRequests", totalRequests.sum());
+        o.addProperty("totalEventsPushed", totalEventsPushed.sum());
+        o.addProperty("totalEventsDropped", totalEventsDropped.sum());
         return o;
     }
 
@@ -241,7 +242,7 @@ public final class TcpNdjsonServer implements AutoCloseable {
                 long id = clientIdGen.incrementAndGet();
                 ClientConnection conn = new ClientConnection(id, socket);
                 clients.add(conn);
-                totalConnections.incrementAndGet();
+                totalConnections.increment();
 
                 ExecutorService exec = this.executor;
                 if (exec == null) {
@@ -270,10 +271,21 @@ public final class TcpNdjsonServer implements AutoCloseable {
         if (expected == null || expected.isBlank()) {
             return false;
         }
+        byte[] expectedBytes = resolveExpectedTokenBytes(expected);
         return MessageDigest.isEqual(
-                expected.getBytes(StandardCharsets.UTF_8),
+                expectedBytes,
                 candidate.getBytes(StandardCharsets.UTF_8)
         );
+    }
+
+    private byte[] resolveExpectedTokenBytes(String expected) {
+        TokenBytes cur = cachedToken;
+        if (cur != null && cur.raw.equals(expected)) {
+            return cur.utf8;
+        }
+        byte[] bytes = expected.getBytes(StandardCharsets.UTF_8);
+        cachedToken = new TokenBytes(expected, bytes);
+        return bytes;
     }
 
     private EventBusStream resolveEventBus() {
@@ -283,30 +295,6 @@ public final class TcpNdjsonServer implements AutoCloseable {
         return context.findService(EventBusStream.class).orElse(null);
     }
 
-    private static String readBoundedUtf8Line(InputStream in, int maxBytes) throws IOException {
-        ByteArrayOutputStream buf = new ByteArrayOutputStream(256);
-        while (true) {
-            int b = in.read();
-            if (b == -1) {
-                if (buf.size() == 0) {
-                    return null;
-                }
-                break;
-            }
-            if (b == '\n') {
-                break;
-            }
-            if (b == '\r') {
-                continue;
-            }
-            if (buf.size() >= maxBytes) {
-                throw new LineTooLongException("Line exceeded " + maxBytes + " bytes");
-            }
-            buf.write(b);
-        }
-        return buf.toString(StandardCharsets.UTF_8);
-    }
-
     private static void safeClose(Socket s) {
         try {
             s.close();
@@ -314,10 +302,18 @@ public final class TcpNdjsonServer implements AutoCloseable {
         }
     }
 
+    private static JsonElement safeCopyId(JsonElement id) {
+        if (id == null || id.isJsonNull()) {
+            return JsonNull.INSTANCE;
+        }
+        // JsonPrimitive is immutable in Gson; skip deepCopy() on the common string/number ID path.
+        return id.isJsonPrimitive() ? id : id.deepCopy();
+    }
+
     private static JsonObject jsonRpcSuccess(JsonElement id, JsonObject result) {
         JsonObject resp = new JsonObject();
         resp.addProperty("jsonrpc", "2.0");
-        resp.add("id", id != null ? id.deepCopy() : JsonNull.INSTANCE);
+        resp.add("id", safeCopyId(id));
         resp.add("result", result != null ? result : JsonUtil.ok());
         return resp;
     }
@@ -328,7 +324,7 @@ public final class TcpNdjsonServer implements AutoCloseable {
         err.addProperty("message", message != null ? message : "error");
         JsonObject resp = new JsonObject();
         resp.addProperty("jsonrpc", "2.0");
-        resp.add("id", id != null ? id.deepCopy() : JsonNull.INSTANCE);
+        resp.add("id", safeCopyId(id));
         resp.add("error", err);
         return resp;
     }
@@ -336,9 +332,23 @@ public final class TcpNdjsonServer implements AutoCloseable {
     private static JsonObject controlError(JsonElement id, String code, String message) {
         JsonObject resp = JsonUtil.err(code, message);
         if (id != null && !id.isJsonNull()) {
-            resp.add("id", id.deepCopy());
+            resp.add("id", safeCopyId(id));
         }
         return resp;
+    }
+
+    private static byte[] serializeEventFrameNdjson(MindEvent event) {
+        StringBuilder sb = JsonRpcDispatcher.acquireStringBuilder(256);
+        try {
+            JsonRpcDispatcher.appendMindEventJson(sb, event, true, false);
+            sb.append('\n');
+            return JsonRpcDispatcher.encodeUtf8(sb);
+        } finally {
+            JsonRpcDispatcher.releaseStringBuilder(sb);
+        }
+    }
+
+    private record TokenBytes(String raw, byte[] utf8) {
     }
 
     private static final class LineTooLongException extends IOException {
@@ -349,14 +359,106 @@ public final class TcpNdjsonServer implements AutoCloseable {
         }
     }
 
+    /**
+     * Unsynchronized chunked UTF-8 NDJSON line reader reusing per-connection read &amp; line buffers
+     * to avoid {@code ByteArrayOutputStream} per-byte synchronization and reallocations.
+     */
+    private static final class NdjsonLineReader {
+        private static final int READ_BUF_SIZE = 8192;
+        private static final int INITIAL_LINE_BUF_SIZE = 512;
+        private static final int MAX_RETAINED_LINE_BUF = 8192;
+
+        private final InputStream in;
+        private final byte[] readBuf = new byte[READ_BUF_SIZE];
+        private int readPos;
+        private int readLimit;
+        private byte[] lineBuf = new byte[INITIAL_LINE_BUF_SIZE];
+
+        NdjsonLineReader(InputStream in) {
+            this.in = in;
+        }
+
+        String readLine(int maxBytes) throws IOException {
+            int lineLen = 0;
+            boolean sawAnyByte = false;
+            while (true) {
+                if (readPos >= readLimit) {
+                    int n = in.read(readBuf, 0, readBuf.length);
+                    if (n == -1) {
+                        if (!sawAnyByte) {
+                            return null;
+                        }
+                        break;
+                    }
+                    readPos = 0;
+                    readLimit = n;
+                }
+                int start = readPos;
+                int limit = readLimit;
+                int i = start;
+                while (i < limit) {
+                    byte b = readBuf[i];
+                    if (b == '\n' || b == '\r') {
+                        break;
+                    }
+                    i++;
+                }
+                int span = i - start;
+                if (span > 0) {
+                    sawAnyByte = true;
+                    if (lineLen + span > maxBytes) {
+                        readPos = i;
+                        throw new LineTooLongException("Line exceeded " + maxBytes + " bytes");
+                    }
+                    ensureLineCapacity(lineLen + span);
+                    System.arraycopy(readBuf, start, lineBuf, lineLen, span);
+                    lineLen += span;
+                }
+                if (i < limit) {
+                    byte delim = readBuf[i];
+                    readPos = i + 1;
+                    sawAnyByte = true;
+                    if (delim == '\n') {
+                        break;
+                    }
+                    // '\r' skipped (matches original readBoundedUtf8Line).
+                } else {
+                    readPos = limit;
+                }
+            }
+            String result = new String(lineBuf, 0, lineLen, StandardCharsets.UTF_8);
+            if (lineBuf.length > MAX_RETAINED_LINE_BUF) {
+                lineBuf = new byte[INITIAL_LINE_BUF_SIZE];
+            }
+            return result;
+        }
+
+        private void ensureLineCapacity(int required) {
+            if (required <= lineBuf.length) {
+                return;
+            }
+            int newCap = Math.max(required, lineBuf.length << 1);
+            lineBuf = Arrays.copyOf(lineBuf, newCap);
+        }
+    }
+
     private final class ClientConnection implements AutoCloseable {
+        private static final int WRITER_RUNNING = 0;
+        private static final int WRITER_PARKED = 1;
+        private static final int WRITER_CLOSED = 2;
+
         private final long id;
         private final Socket socket;
 
-        private final ArrayDeque<String> responseQueue = new ArrayDeque<>();
-        private final ArrayDeque<String> eventQueue = new ArrayDeque<>();
+        private final ArrayDeque<byte[]> responseQueue = new ArrayDeque<>(16);
+        private final byte[][] eventRing;
+        private final int eventRingMask;
+        private int eventHead;
+        private int eventSize;
+        private volatile int queuedItemsHint;
+
         private final ReentrantLock writeLock = new ReentrantLock();
-        private final Condition writeReady = writeLock.newCondition();
+        private final AtomicInteger writerState = new AtomicInteger(WRITER_RUNNING);
         private final AtomicBoolean closed = new AtomicBoolean(false);
         private final Object subLock = new Object();
         private final Object ioLock = new Object();
@@ -367,25 +469,34 @@ public final class TcpNdjsonServer implements AutoCloseable {
         private boolean deferEventFlush = false;
         private final ArrayDeque<MindEvent> deferredEvents = new ArrayDeque<>();
         private volatile OutputStream out;
-        private Thread writerThread;
+        private volatile Thread writerThread;
 
         ClientConnection(long id, Socket socket) {
             this.id = id;
             this.socket = socket;
+            int backing = EventBusStream.nextPowerOfTwo(eventQueueCapacity);
+            this.eventRing = new byte[backing][];
+            this.eventRingMask = backing - 1;
         }
 
         void run() {
-            try (InputStream in = new BufferedInputStream(socket.getInputStream(), 8192);
+            try (InputStream rawIn = socket.getInputStream();
                  OutputStream rawOut = new BufferedOutputStream(socket.getOutputStream(), 8192)) {
                 this.out = rawOut;
-                this.writerThread = Thread.ofVirtual()
+                Thread wt = Thread.ofVirtual()
                         .name("oalgomind-ndjson-writer-" + id)
-                        .start(this::writerLoop);
+                        .unstarted(this::writerLoop);
+                this.writerThread = wt;
+                if (closed.get()) {
+                    return;
+                }
+                wt.start();
 
+                NdjsonLineReader reader = new NdjsonLineReader(rawIn);
                 while (!closed.get() && running.get()) {
                     String line;
                     try {
-                        line = readBoundedUtf8Line(in, MAX_LINE_BYTES);
+                        line = reader.readLine(MAX_LINE_BYTES);
                     } catch (SocketTimeoutException e) {
                         if (!authenticated) {
                             enqueueResponseSync(controlError(null, "AUTH_TIMEOUT", "Authentication timed out"));
@@ -434,10 +545,12 @@ public final class TcpNdjsonServer implements AutoCloseable {
                     enqueueResponse(jsonRpcError(null, ERR_INVALID_REQUEST, "Empty batch request"));
                     return true;
                 }
-                JsonArray responses = new JsonArray();
+                int sz = batch.size();
+                JsonArray responses = new JsonArray(sz);
                 boolean subscribedInBatch = false;
                 try {
-                    for (JsonElement el : batch) {
+                    for (int i = 0; i < sz; i++) {
+                        JsonElement el = batch.get(i);
                         if (!el.isJsonObject()) {
                             responses.add(jsonRpcError(null, ERR_INVALID_REQUEST, "Invalid batch entry"));
                             continue;
@@ -459,7 +572,7 @@ public final class TcpNdjsonServer implements AutoCloseable {
                         }
                     }
                     if (!responses.isEmpty()) {
-                        enqueueResponseJson(GSON.toJson(responses));
+                        enqueueResponseBytes(JsonRpcDispatcher.toUtf8BytesWithNewline(responses, false));
                     }
                 } finally {
                     if (subscribedInBatch) {
@@ -484,16 +597,17 @@ public final class TcpNdjsonServer implements AutoCloseable {
             return true;
         }
 
-        private final JsonObject AUTH_FAIL_SENTINEL = new JsonObject();
-
         private JsonObject handleObject(JsonObject req, boolean inBatch) {
-            boolean isJsonRpc = req.has("jsonrpc") && "2.0".equals(JsonUtil.getString(req, "jsonrpc", null));
-            boolean hasId = req.has("id");
-            JsonElement id = hasId ? req.get("id") : null;
+            JsonElement verEl = req.get("jsonrpc");
+            boolean isJsonRpc = verEl != null && verEl.isJsonPrimitive()
+                    && "2.0".equals(verEl.getAsString());
+            JsonElement id = req.get("id");
+            boolean hasId = id != null;
 
             // Validate token whenever provided; require it until the connection is authenticated.
-            if (req.has("token")) {
-                String provided = JsonUtil.getString(req, "token", null);
+            JsonElement tokenEl = req.get("token");
+            if (tokenEl != null) {
+                String provided = tokenEl.isJsonNull() ? null : JsonUtil.getString(req, "token", null);
                 if (!verifyToken(provided)) {
                     JsonObject err = isJsonRpc
                             ? jsonRpcError(id, ERR_UNAUTHORIZED, "Invalid Bearer token")
@@ -524,7 +638,7 @@ public final class TcpNdjsonServer implements AutoCloseable {
 
             // Allow auth-only handshake: {"token":"..."}
             if (method == null || method.isBlank()) {
-                if (req.has("token")) {
+                if (tokenEl != null) {
                     JsonObject ok = JsonUtil.ok();
                     ok.addProperty("authenticated", true);
                     return isJsonRpc ? jsonRpcSuccess(id, ok) : ok;
@@ -534,7 +648,7 @@ public final class TcpNdjsonServer implements AutoCloseable {
                         : controlError(id, "INVALID_REQUEST", "Missing 'cmd' or 'method'");
             }
 
-            totalRequests.incrementAndGet();
+            totalRequests.increment();
             JsonObject params = extractParams(req, usedCmdField);
 
             if ("auth".equals(method)) {
@@ -568,9 +682,9 @@ public final class TcpNdjsonServer implements AutoCloseable {
                     return null;
                 }
                 JsonObject body = result != null ? result : JsonUtil.ok();
-                if (!isJsonRpc && id != null && !id.isJsonNull() && !body.has("id")) {
+                if (!isJsonRpc && id != null && !id.isJsonNull() && body.get("id") == null) {
                     body = body.deepCopy();
-                    body.add("id", id.deepCopy());
+                    body.add("id", safeCopyId(id));
                 }
                 return isJsonRpc ? jsonRpcSuccess(id, body) : body;
             } catch (Throwable t) {
@@ -594,9 +708,9 @@ public final class TcpNdjsonServer implements AutoCloseable {
                 }
                 return jsonRpcError(id, ERR_INTERNAL, JsonUtil.getString(result, "error", "error"));
             }
-            if (id != null && !id.isJsonNull() && !result.has("id")) {
+            if (id != null && !id.isJsonNull() && result.get("id") == null) {
                 JsonObject copy = result.deepCopy();
-                copy.add("id", id.deepCopy());
+                copy.add("id", safeCopyId(id));
                 return copy;
             }
             return result;
@@ -605,11 +719,13 @@ public final class TcpNdjsonServer implements AutoCloseable {
         private JsonObject extractParams(JsonObject req, boolean usedCmdField) {
             String primary = usedCmdField ? "args" : "params";
             String secondary = usedCmdField ? "params" : "args";
-            if (req.has(primary) && req.get(primary).isJsonObject()) {
-                return req.getAsJsonObject(primary);
+            JsonElement first = req.get(primary);
+            if (first != null && first.isJsonObject()) {
+                return first.getAsJsonObject();
             }
-            if (req.has(secondary) && req.get(secondary).isJsonObject()) {
-                return req.getAsJsonObject(secondary);
+            JsonElement second = req.get(secondary);
+            if (second != null && second.isJsonObject()) {
+                return second.getAsJsonObject();
             }
             return new JsonObject();
         }
@@ -629,11 +745,11 @@ public final class TcpNdjsonServer implements AutoCloseable {
             }
 
             Set<String> topics = EventBusStream.extractTopics(params);
-            if (topics.isEmpty() && (req.has("topics") || req.has("topic"))) {
+            if (topics.isEmpty() && (req.get("topics") != null || req.get("topic") != null)) {
                 topics = EventBusStream.extractTopics(req);
             }
-            boolean hasSince = params.has("since") || params.has("sinceSeq")
-                    || req.has("since") || req.has("sinceSeq");
+            boolean hasSince = params.get("since") != null || params.get("sinceSeq") != null
+                    || req.get("since") != null || req.get("sinceSeq") != null;
             long sinceSeq = Math.max(0L, JsonUtil.getLong(params, "since",
                     JsonUtil.getLong(params, "sinceSeq",
                             JsonUtil.getLong(req, "since",
@@ -655,7 +771,7 @@ public final class TcpNdjsonServer implements AutoCloseable {
                     return null;
                 }
 
-                JsonArray topicsArr = new JsonArray();
+                JsonArray topicsArr = new JsonArray(activeTopics.size());
                 for (String t : activeTopics) {
                     topicsArr.add(t);
                 }
@@ -667,14 +783,15 @@ public final class TcpNdjsonServer implements AutoCloseable {
                 JsonObject formattedAck = formatResponse(isJsonRpc, hasId, id, ack);
 
                 // For single requests, enqueue ack into responseQueue BEFORE any replay/live
-                // event can enter eventQueue (subLock also holds back live enqueueEvent calls).
+                // event can enter eventRing (subLock also holds back live enqueueEvent calls).
                 if (!inBatch && formattedAck != null) {
                     enqueueResponse(formattedAck);
                 }
 
                 if (hasSince) {
                     List<MindEvent> replay = bus.recent(sinceSeq, activeTopics, bus.capacity());
-                    for (MindEvent ev : replay) {
+                    for (int i = 0; i < replay.size(); i++) {
+                        MindEvent ev = replay.get(i);
                         if (ev.seq() <= this.lastSentSeq) {
                             continue;
                         }
@@ -693,7 +810,7 @@ public final class TcpNdjsonServer implements AutoCloseable {
         private void bufferDeferredEventLocked(MindEvent event) {
             while (deferredEvents.size() >= eventQueueCapacity) {
                 deferredEvents.pollFirst();
-                totalEventsDropped.incrementAndGet();
+                totalEventsDropped.increment();
             }
             deferredEvents.addLast(event);
         }
@@ -729,39 +846,56 @@ public final class TcpNdjsonServer implements AutoCloseable {
         }
 
         private void enqueueEventFrame(MindEvent event) {
-            JsonObject msg = event.toJson();
-            msg.addProperty("type", "event");
-            String json = GSON.toJson(msg);
+            byte[] frame = serializeEventFrameNdjson(event);
+            boolean dropped = false;
             writeLock.lock();
             try {
                 if (closed.get()) {
                     return;
                 }
-                while (eventQueue.size() >= eventQueueCapacity) {
-                    eventQueue.pollFirst();
-                    totalEventsDropped.incrementAndGet();
+                if (eventSize == eventQueueCapacity) {
+                    eventRing[eventHead] = null;
+                    eventHead = (eventHead + 1) & eventRingMask;
+                    eventSize--;
+                    dropped = true;
                 }
-                eventQueue.addLast(json);
-                writeReady.signal();
+                eventRing[(eventHead + eventSize) & eventRingMask] = frame;
+                eventSize++;
+                queuedItemsHint = responseQueue.size() + eventSize;
             } finally {
                 writeLock.unlock();
             }
+            if (dropped) {
+                totalEventsDropped.increment();
+            }
+            signalWriter();
         }
 
         private void enqueueResponse(JsonObject obj) {
-            enqueueResponseJson(GSON.toJson(obj));
+            enqueueResponseBytes(JsonRpcDispatcher.toUtf8BytesWithNewline(obj, false));
         }
 
-        private void enqueueResponseJson(String json) {
+        private void enqueueResponseBytes(byte[] bytes) {
             writeLock.lock();
             try {
                 if (closed.get()) {
                     return;
                 }
-                responseQueue.addLast(json);
-                writeReady.signal();
+                responseQueue.addLast(bytes);
+                queuedItemsHint = responseQueue.size() + eventSize;
             } finally {
                 writeLock.unlock();
+            }
+            signalWriter();
+        }
+
+        private void signalWriter() {
+            if (writerState.get() == WRITER_PARKED
+                    && writerState.compareAndSet(WRITER_PARKED, WRITER_RUNNING)) {
+                Thread wt = this.writerThread;
+                if (wt != null) {
+                    LockSupport.unpark(wt);
+                }
             }
         }
 
@@ -770,7 +904,7 @@ public final class TcpNdjsonServer implements AutoCloseable {
             if (os == null) {
                 return;
             }
-            byte[] bytes = (GSON.toJson(obj) + "\n").getBytes(StandardCharsets.UTF_8);
+            byte[] bytes = JsonRpcDispatcher.toUtf8BytesWithNewline(obj, false);
             synchronized (ioLock) {
                 try {
                     os.write(bytes);
@@ -781,47 +915,71 @@ public final class TcpNdjsonServer implements AutoCloseable {
         }
 
         private void writerLoop() {
+            byte[][] batch = new byte[WRITER_BATCH_SIZE][];
+            boolean[] batchIsEvent = new boolean[WRITER_BATCH_SIZE];
             try {
                 OutputStream os = this.out;
                 if (os == null) {
                     return;
                 }
-                while (!closed.get()) {
-                    String line;
-                    boolean isEvent = false;
-                    writeLock.lock();
-                    try {
-                        while (responseQueue.isEmpty() && eventQueue.isEmpty() && !closed.get()) {
-                            writeReady.await();
+                while (!closed.get() && !Thread.currentThread().isInterrupted()) {
+                    int count = 0;
+                    if (queuedItemsHint > 0) {
+                        writeLock.lock();
+                        try {
+                            while (count < WRITER_BATCH_SIZE && !responseQueue.isEmpty()) {
+                                batch[count] = responseQueue.pollFirst();
+                                batchIsEvent[count] = false;
+                                count++;
+                            }
+                            while (count < WRITER_BATCH_SIZE && eventSize > 0) {
+                                int idx = eventHead;
+                                batch[count] = eventRing[idx];
+                                eventRing[idx] = null;
+                                eventHead = (idx + 1) & eventRingMask;
+                                eventSize--;
+                                batchIsEvent[count] = true;
+                                count++;
+                            }
+                            queuedItemsHint = responseQueue.size() + eventSize;
+                        } finally {
+                            writeLock.unlock();
                         }
-                        if (closed.get()) {
+                    }
+
+                    if (count == 0) {
+                        if (!writerState.compareAndSet(WRITER_RUNNING, WRITER_PARKED)) {
                             return;
                         }
-                        if (!responseQueue.isEmpty()) {
-                            line = responseQueue.pollFirst();
-                        } else {
-                            line = eventQueue.pollFirst();
-                            isEvent = true;
+                        if (queuedItemsHint > 0) {
+                            writerState.compareAndSet(WRITER_PARKED, WRITER_RUNNING);
+                            continue;
                         }
-                    } finally {
-                        writeLock.unlock();
-                    }
-                    if (line == null) {
+                        LockSupport.park(this);
+                        writerState.compareAndSet(WRITER_PARKED, WRITER_RUNNING);
                         continue;
                     }
-                    byte[] bytes = (line + "\n").getBytes(StandardCharsets.UTF_8);
+
+                    int pushedEvents = 0;
                     synchronized (ioLock) {
-                        os.write(bytes);
+                        for (int i = 0; i < count; i++) {
+                            byte[] frame = batch[i];
+                            batch[i] = null;
+                            if (frame != null) {
+                                os.write(frame);
+                                if (batchIsEvent[i]) {
+                                    pushedEvents++;
+                                }
+                            }
+                        }
                         os.flush();
                     }
-                    if (isEvent) {
-                        totalEventsPushed.incrementAndGet();
+                    if (pushedEvents > 0) {
+                        totalEventsPushed.add(pushedEvents);
                     }
                 }
             } catch (IOException ignored) {
                 // Disconnected.
-            } catch (InterruptedException ignored) {
-                Thread.currentThread().interrupt();
             } finally {
                 close();
             }
@@ -845,7 +1003,12 @@ public final class TcpNdjsonServer implements AutoCloseable {
             deferredEvents.clear();
             writeLock.lock();
             try {
-                eventQueue.clear();
+                for (int i = 0; i < eventSize; i++) {
+                    eventRing[(eventHead + i) & eventRingMask] = null;
+                }
+                eventHead = 0;
+                eventSize = 0;
+                queuedItemsHint = responseQueue.size();
             } finally {
                 writeLock.unlock();
             }
@@ -856,20 +1019,28 @@ public final class TcpNdjsonServer implements AutoCloseable {
             if (!closed.compareAndSet(false, true)) {
                 return;
             }
+            writerState.set(WRITER_CLOSED);
             clients.remove(this);
             unsubscribe();
             writeLock.lock();
             try {
                 responseQueue.clear();
-                eventQueue.clear();
-                writeReady.signalAll();
+                for (int i = 0; i < eventSize; i++) {
+                    eventRing[(eventHead + i) & eventRingMask] = null;
+                }
+                eventHead = 0;
+                eventSize = 0;
+                queuedItemsHint = 0;
             } finally {
                 writeLock.unlock();
             }
             safeClose(socket);
             Thread wt = this.writerThread;
-            if (wt != null && wt != Thread.currentThread()) {
-                wt.interrupt();
+            if (wt != null) {
+                LockSupport.unpark(wt);
+                if (wt != Thread.currentThread()) {
+                    wt.interrupt();
+                }
             }
         }
     }
