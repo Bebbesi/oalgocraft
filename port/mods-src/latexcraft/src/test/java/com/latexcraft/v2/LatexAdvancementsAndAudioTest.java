@@ -534,7 +534,10 @@ class LatexAdvancementsAndAudioTest {
         JsonObject enUs = parseNoBom(assetsRoot.resolve("lang/en_us.json"));
         JsonObject itIt = parseNoBom(assetsRoot.resolve("lang/it_it.json"));
 
-        assertEquals(141, soundsJson.size(), "Expected 141 sound events (8 v1 + 131 v2..v9 + 2 v3 machines)");
+        int expectedSoundEvents = 8 + ModIdsV2.SOUND_IDS.size()
+                + com.latexcraft.v3.V3TestRegistrySupport.allV3SoundIds().size();
+        assertEquals(expectedSoundEvents, soundsJson.size(),
+                "Expected exact " + expectedSoundEvents + " sound events (8 v1 + 131 v2..v9 + V3)");
 
         Set<String> v2Ids = Set.copyOf(ModIdsV2.SOUND_IDS);
         for (Map.Entry<String, JsonElement> entry : soundsJson.entrySet()) {

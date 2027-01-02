@@ -1,0 +1,15 @@
+{
+  "type": "latexcraft:latex_infusion",
+  "base": "latexcraft:infusion_chamber_weapon_blank",
+  "core": "latexcraft:vulcanite_block",
+  "catalyst": "latexcraft:ferro_polymer_plate",
+  "fluid_amount": 1250,
+  "min_pressure": 450,
+  "result": {
+    "id": "latexcraft:v3_vulcanized_rail_harpoon",
+    "count": 1
+  },
+  "processing_time": 300,
+  "experience": 1.6,
+  "group": "v3_vulcanized_rail_harpoon"
+}

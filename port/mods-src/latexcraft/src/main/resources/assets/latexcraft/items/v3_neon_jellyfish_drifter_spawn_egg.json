@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/v3_neon_jellyfish_drifter_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -2604878
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -13574940
+      }
+    ]
+  }
+}

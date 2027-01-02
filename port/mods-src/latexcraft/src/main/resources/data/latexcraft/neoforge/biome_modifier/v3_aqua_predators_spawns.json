@@ -1,0 +1,29 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#latexcraft:is_abyssal_latex",
+  "spawners": [
+    {
+      "type": "latexcraft:v3_abyssal_angler_eel",
+      "weight": 16,
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 2
+      }
+    },
+    {
+      "type": "latexcraft:v3_biolum_latex_shark",
+      "weight": 12,
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 2
+      }
+    },
+    {
+      "type": "latexcraft:v3_radiant_sea_serpent",
+      "weight": 8,
+      "count": 1
+    }
+  ]
+}

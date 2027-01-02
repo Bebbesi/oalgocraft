@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/v3_ferro_juggernaut_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -12696240
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -1538524
+      }
+    ]
+  }
+}

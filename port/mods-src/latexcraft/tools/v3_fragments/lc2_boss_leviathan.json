@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-boss-leviathan",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.boss.leviathan.ModObsidianLeviathanV3",
+      "method": "register",
+      "game_events_method": "registerGameEvents",
+      "order": 60
+    }
+  ],
+  "client_modules": [
+    {
+      "class": "com.latexcraft.v3.boss.leviathan.client.ModObsidianLeviathanV3Client",
+      "method": "initClient",
+      "order": 60
+    }
+  ],
+  "creative_tab_items": {
+    "relics": [
+      "v3_obsidian_leviathan_heart",
+      "v3_leviathan_summon_altar"
+    ],
+    "spawn_eggs": [
+      "v3_obsidian_leviathan_spawn_egg"
+    ]
+  },
+  "lang_en": {
+    "block.latexcraft.v3_leviathan_summon_altar": "Caldera Leviathan Summon Altar",
+    "bossbar.latexcraft.v3_obsidian_leviathan.phase2": "Obsidian Latex Leviathan — Pressurized Breath",
+    "bossbar.latexcraft.v3_obsidian_leviathan.phase3": "Obsidian Latex Leviathan — Caldera Eruption Fury",
+    "entity.latexcraft.v3_obsidian_leviathan": "Obsidian Latex Leviathan",
+    "item.latexcraft.v3_leviathan_summon_altar": "Caldera Leviathan Summon Altar",
+    "item.latexcraft.v3_obsidian_leviathan_heart": "Obsidian Leviathan Heart",
+    "item.latexcraft.v3_obsidian_leviathan_spawn_egg": "Obsidian Latex Leviathan Spawn Egg",
+    "message.latexcraft.v3_leviathan_summon_altar.boss_active": "An Obsidian Latex Leviathan already dominates this Caldera!",
+    "message.latexcraft.v3_leviathan_summon_altar.cooldown": "The Caldera altar is cooling (%s s remaining).",
+    "message.latexcraft.v3_leviathan_summon_altar.peaceful": "The Obsidian Latex Leviathan cannot awaken on Peaceful difficulty.",
+    "message.latexcraft.v3_leviathan_summon_altar.summoned": "The Obsidian Latex Leviathan erupts from the Caldera Mega-Crucible!",
+    "message.latexcraft.v3_leviathan_summon_altar.wrong_dimension": "This volcanic altar only resonates inside the Latex Dimension.",
+    "message.latexcraft.v3_obsidian_leviathan.arena_unsealed": "The Caldera Mega-Crucible seals shatter upon the Leviathan's defeat!",
+    "subtitles.latexcraft.v3_leviathan_ambient": "Obsidian Leviathan slithers in magma",
+    "subtitles.latexcraft.v3_leviathan_breath_wave": "Obsidian Leviathan unleashes molten breath",
+    "subtitles.latexcraft.v3_leviathan_death": "Obsidian Leviathan collapses in volcanic ash",
+    "subtitles.latexcraft.v3_leviathan_eruption": "Caldera erupts violently",
+    "subtitles.latexcraft.v3_leviathan_geyser_slam": "Obsidian Leviathan slams molten geyser",
+    "subtitles.latexcraft.v3_leviathan_hurt": "Obsidian Leviathan armor cracks",
+    "subtitles.latexcraft.v3_leviathan_roar": "Obsidian Leviathan bellows across the caldera",
+    "tooltip.latexcraft.v3_obsidian_leviathan_heart.forge": "Catalyst Core: Forges the Leviathan Magma Cleaver",
+    "tooltip.latexcraft.v3_obsidian_leviathan_heart.lore": "Pulsing volcanic core torn from the Caldera Mega-Crucible sovereign"
+  },
+  "lang_it": {
+    "block.latexcraft.v3_leviathan_summon_altar": "Altare di Evocazione del Leviatano della Caldera",
+    "bossbar.latexcraft.v3_obsidian_leviathan.phase2": "Leviatano di Lattice d'Ossidiana — Soffio Pressurizzato",
+    "bossbar.latexcraft.v3_obsidian_leviathan.phase3": "Leviatano di Lattice d'Ossidiana — Furia Eruttiva della Caldera",
+    "entity.latexcraft.v3_obsidian_leviathan": "Leviatano di Lattice d'Ossidiana",
+    "item.latexcraft.v3_leviathan_summon_altar": "Altare di Evocazione del Leviatano della Caldera",
+    "item.latexcraft.v3_obsidian_leviathan_heart": "Cuore del Leviatano d'Ossidiana",
+    "item.latexcraft.v3_obsidian_leviathan_spawn_egg": "Uovo Generatore di Leviatano di Lattice d'Ossidiana",
+    "message.latexcraft.v3_leviathan_summon_altar.boss_active": "Un Leviatano di Lattice d'Ossidiana domina già questa Caldera!",
+    "message.latexcraft.v3_leviathan_summon_altar.cooldown": "L'altare della Caldera si sta raffreddando (%s s rimanenti).",
+    "message.latexcraft.v3_leviathan_summon_altar.peaceful": "Il Leviatano di Lattice d'Ossidiana non può risvegliarsi in modalità Pacifica.",
+    "message.latexcraft.v3_leviathan_summon_altar.summoned": "Il Leviatano di Lattice d'Ossidiana erutta dal Mega-Crogiolo della Caldera!",
+    "message.latexcraft.v3_leviathan_summon_altar.wrong_dimension": "Questo altare vulcanico risuona soltanto nella Dimensione del Lattice.",
+    "message.latexcraft.v3_obsidian_leviathan.arena_unsealed": "I sigilli del Mega-Crogiolo della Caldera si infrangono alla caduta del Leviatano!",
+    "subtitles.latexcraft.v3_leviathan_ambient": "Leviatano d'Ossidiana striscia nel magma",
+    "subtitles.latexcraft.v3_leviathan_breath_wave": "Leviatano d'Ossidiana sprigiona soffio fuso",
+    "subtitles.latexcraft.v3_leviathan_death": "Leviatano d'Ossidiana crolla in cenere vulcanica",
+    "subtitles.latexcraft.v3_leviathan_eruption": "La caldera erutta violentemente",
+    "subtitles.latexcraft.v3_leviathan_geyser_slam": "Leviatano d'Ossidiana scatena un geyser fuso",
+    "subtitles.latexcraft.v3_leviathan_hurt": "La corazza del Leviatano d'Ossidiana si incrina",
+    "subtitles.latexcraft.v3_leviathan_roar": "Leviatano d'Ossidiana ruggisce lungo la caldera",
+    "tooltip.latexcraft.v3_obsidian_leviathan_heart.forge": "Nucleo Catalitico: Forgia la Mannaia Magmatica del Leviatano",
+    "tooltip.latexcraft.v3_obsidian_leviathan_heart.lore": "Nucleo vulcanico pulsante strappato al sovrano del Mega-Crogiolo"
+  },
+  "sounds_extra": {
+    "v3_leviathan_ambient": {
+      "subtitle": "subtitles.latexcraft.v3_leviathan_ambient",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_leviathan_ambient",
+          "volume": 0.62,
+          "attenuation_distance": 28
+        }
+      ]
+    },
+    "v3_leviathan_hurt": {
+      "subtitle": "subtitles.latexcraft.v3_leviathan_hurt",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_leviathan_hurt",
+          "volume": 0.78,
+          "attenuation_distance": 28
+        }
+      ]
+    },
+    "v3_leviathan_roar": {
+      "subtitle": "subtitles.latexcraft.v3_leviathan_roar",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_leviathan_roar",
+          "volume": 0.85,
+          "attenuation_distance": 32
+        }
+      ]
+    },
+    "v3_leviathan_geyser_slam": {
+      "subtitle": "subtitles.latexcraft.v3_leviathan_geyser_slam",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_leviathan_geyser_slam",
+          "volume": 0.84,
+          "attenuation_distance": 32
+        }
+      ]
+    },
+    "v3_leviathan_breath_wave": {
+      "subtitle": "subtitles.latexcraft.v3_leviathan_breath_wave",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_leviathan_breath_wave",
+          "volume": 0.82,
+          "attenuation_distance": 30
+        }
+      ]
+    },
+    "v3_leviathan_eruption": {
+      "subtitle": "subtitles.latexcraft.v3_leviathan_eruption",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_leviathan_eruption",
+          "volume": 0.85,
+          "attenuation_distance": 32
+        }
+      ]
+    },
+    "v3_leviathan_death": {
+      "subtitle": "subtitles.latexcraft.v3_leviathan_death",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_leviathan_death",
+          "volume": 0.85,
+          "attenuation_distance": 32
+        }
+      ]
+    }
+  },
+  "tags": {
+    "c:entity_type/bosses": [
+      "latexcraft:v3_obsidian_leviathan"
+    ],
+    "latexcraft:entity_type/molten_latex_immune": [
+      "latexcraft:v3_obsidian_leviathan"
+    ],
+    "latexcraft:entity_type/v3_bosses": [
+      "latexcraft:v3_obsidian_leviathan"
+    ],
+    "minecraft:entity_type/fall_damage_immune": [
+      "latexcraft:v3_obsidian_leviathan"
+    ],
+    "minecraft:block/mineable/pickaxe": [
+      "latexcraft:v3_leviathan_summon_altar"
+    ],
+    "minecraft:block/needs_diamond_tool": [
+      "latexcraft:v3_leviathan_summon_altar"
+    ],
+    "latexcraft:item/v3_boss_cores": [
+      "latexcraft:v3_obsidian_leviathan_heart"
+    ]
+  }
+}

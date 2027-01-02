@@ -1,0 +1,26 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 8,
+      "other_set": "latexcraft:mega_boss_dungeons"
+    },
+    "salt": 1947382613,
+    "separation": 46,
+    "spacing": 92
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:v3_str_col_mega_obsidian_spire_citadel",
+      "weight": 1
+    },
+    {
+      "structure": "latexcraft:v3_str_col_mega_abyssal_temple",
+      "weight": 1
+    },
+    {
+      "structure": "latexcraft:v3_str_col_mega_containment_complex",
+      "weight": 1
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-str-colossal-2",
+  "tags": {
+    "latexcraft:worldgen/biome/has_structure/v3_str_col_mega_obsidian_spire_citadel": [
+      "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "latexcraft:v3_volc_cinder_rubber_crags",
+      "latexcraft:v3_volc_emissive_needle_badlands",
+      "latexcraft:v3_volc_magma_vein_pillars",
+      "latexcraft:v3_volc_molten_latex_caldera",
+      "latexcraft:v3_volc_obsidian_spire_wastes",
+      "latexcraft:v3_volc_shattered_gloss_monoliths"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_col_mega_abyssal_temple": [
+      "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_luminous_kelp_abyss",
+      "latexcraft:v3_aqua_midnight_jellyfish_sea",
+      "latexcraft:v3_aqua_neon_coral_goo_reef",
+      "latexcraft:v3_aqua_sunken_resin_atoll"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_col_mega_containment_complex": [
+      "latexcraft:v3_crys_chrome_monolith_plains",
+      "latexcraft:v3_crys_electro_polymer_marsh",
+      "latexcraft:v3_crys_mirror_gloss_salt_flats",
+      "latexcraft:v3_crys_prismatic_quartz_spirelands",
+      "latexcraft:v3_crys_shattered_containment_grounds",
+      "latexcraft:v3_crys_sovereign_crown_plateau"
+    ],
+    "latexcraft:worldgen/structure/v3_colossal_megas": [
+      "latexcraft:v3_str_col_mega_obsidian_spire_citadel",
+      "latexcraft:v3_str_col_mega_abyssal_temple",
+      "latexcraft:v3_str_col_mega_containment_complex"
+    ],
+    "latexcraft:worldgen/structure/v3_colossal_structures": [
+      "latexcraft:v3_str_col_mega_obsidian_spire_citadel",
+      "latexcraft:v3_str_col_mega_abyssal_temple",
+      "latexcraft:v3_str_col_mega_containment_complex"
+    ]
+  },
+  "structure_metadata": {
+    "tier": "colossal",
+    "structure_set": "latexcraft:v3_str_col_megas",
+    "spacing": 92,
+    "separation": 46,
+    "salt": 1947382613,
+    "structures": [
+      {
+        "id": "latexcraft:v3_str_col_mega_obsidian_spire_citadel",
+        "pieces": 10,
+        "assembled_footprint": [
+          79,
+          60,
+          81
+        ],
+        "heightmap": "WORLD_SURFACE_WG",
+        "start_height": -6,
+        "biomes_tag": "#latexcraft:has_structure/v3_str_col_mega_obsidian_spire_citadel",
+        "loot_tables": [
+          "latexcraft:chests/v3_str_col_mega_obsidian_spire_citadel_treasury",
+          "latexcraft:chests/v3_str_col_mega_obsidian_spire_citadel_armory"
+        ]
+      },
+      {
+        "id": "latexcraft:v3_str_col_mega_abyssal_temple",
+        "pieces": 9,
+        "assembled_footprint": [
+          81,
+          31,
+          81
+        ],
+        "heightmap": "OCEAN_FLOOR_WG",
+        "start_height": -6,
+        "fluid_logged": true,
+        "biomes_tag": "#latexcraft:has_structure/v3_str_col_mega_abyssal_temple",
+        "loot_tables": [
+          "latexcraft:chests/v3_str_col_mega_abyssal_temple_sanctum",
+          "latexcraft:chests/v3_str_col_mega_abyssal_temple_reliquary"
+        ]
+      },
+      {
+        "id": "latexcraft:v3_str_col_mega_containment_complex",
+        "pieces": 9,
+        "assembled_footprint": [
+          83,
+          32,
+          83
+        ],
+        "heightmap": "WORLD_SURFACE_WG",
+        "start_height": -6,
+        "biomes_tag": "#latexcraft:has_structure/v3_str_col_mega_containment_complex",
+        "loot_tables": [
+          "latexcraft:chests/v3_str_col_mega_containment_complex_vault",
+          "latexcraft:chests/v3_str_col_mega_containment_complex_lab"
+        ]
+      }
+    ]
+  }
+}

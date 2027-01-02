@@ -381,6 +381,12 @@
     "latexcraft:vulcanized_silicone_beryl_ore",
     "latexcraft:vulcanized_silver_ore",
     "latexcraft:vulcanized_vulcanite_ore",
-    "latexcraft:vulcanized_zinc_ore"
+    "latexcraft:vulcanized_zinc_ore",
+    "latexcraft:v3_goomother_summon_altar",
+    "latexcraft:v3_inquisitor_summon_altar",
+    "latexcraft:v3_juggernaut_summon_altar",
+    "latexcraft:v3_kraken_summon_altar",
+    "latexcraft:v3_leviathan_summon_altar",
+    "latexcraft:v3_seraph_summon_altar"
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 1384729511,
+    "separation": 20,
+    "spacing": 42
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:v3_str_md_abyssal_research_pod",
+      "weight": 4
+    },
+    {
+      "structure": "latexcraft:v3_str_md_sunken_reef_pavilion",
+      "weight": 4
+    },
+    {
+      "structure": "latexcraft:v3_str_md_canopy_treehouse_sanctuary",
+      "weight": 4
+    },
+    {
+      "structure": "latexcraft:v3_str_md_prismatic_crystal_observatory",
+      "weight": 4
+    }
+  ]
+}

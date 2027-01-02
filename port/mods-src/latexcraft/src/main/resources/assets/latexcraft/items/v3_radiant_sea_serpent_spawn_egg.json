@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/v3_radiant_sea_serpent_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -15723476
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -12656444
+      }
+    ]
+  }
+}

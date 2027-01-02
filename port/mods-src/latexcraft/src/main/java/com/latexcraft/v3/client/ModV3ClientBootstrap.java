@@ -24,7 +24,25 @@ public final class ModV3ClientBootstrap {
             "com.latexcraft.v3.machine.foundry.client.FoundryLaminatorClientSetup#initClient(IEventBus)",
             "com.latexcraft.v3.machine.synthesis.client.ModSynthesisMachinesClientV3#initClient(IEventBus)",
             "com.latexcraft.v3.machine.vulcanizer.client.VulcanizerExtruderClientSetup#initClient(IEventBus)",
-            "com.latexcraft.v3.machine.refinery.client.RefineryMachinesClientV3#initClient(IEventBus)"
+            "com.latexcraft.v3.machine.refinery.client.RefineryMachinesClientV3#initClient(IEventBus)",
+            "com.latexcraft.v3.boss.goomother.client.ModGooMotherBossV3Client#initClient(IEventBus)",
+            "com.latexcraft.v3.boss.inquisitor.client.ModArchInquisitorBossV3Client#initClient(IEventBus)",
+            "com.latexcraft.v3.boss.juggernaut.client.ModBossJuggernautV3Client#initClient(IEventBus)",
+            "com.latexcraft.v3.boss.kraken.client.ModKrakenBossV3Client#initClient(IEventBus)",
+            "com.latexcraft.v3.boss.leviathan.client.ModObsidianLeviathanV3Client#initClient(IEventBus)",
+            "com.latexcraft.v3.boss.seraph.client.ModPrismaticSeraphBossV3Client#initClient(IEventBus)",
+            "com.latexcraft.v3.mob.aqua.ambient.client.ModAquaAmbientMobsV3Client#initClient(IEventBus)",
+            "com.latexcraft.v3.mob.aqua.benthic.client.ModAquaBenthicMobsV3Client#initClient(IEventBus)",
+            "com.latexcraft.v3.mob.aqua.pelagic.client.ModAquaPelagicMobsV3Client#initClient(IEventBus)",
+            "com.latexcraft.v3.mob.aqua.predators.client.ModAquaPredatorsV3Client#initClient(IEventBus)",
+            "com.latexcraft.v3.mob.aqua.reef.client.ModAquaReefMobsV3Client#initClient(IEventBus)",
+            "com.latexcraft.v3.mob.cavern.client.ModCavernMobsV3Client#initClient(IEventBus)",
+            "com.latexcraft.v3.mob.crystal.client.ModCrystalMobsV3Client#initClient(IEventBus)",
+            "com.latexcraft.v3.mob.fanatic.client.ModMobFanaticsV3Client#initClient(IEventBus)",
+            "com.latexcraft.v3.mob.lush.client.ModLushMobsV3Client#initClient(IEventBus)",
+            "com.latexcraft.v3.mob.volcanic.client.ModVolcanicMobsV3Client#initClient(IEventBus)",
+            "com.latexcraft.v3.weapon.ranged.client.ModRangedWeaponsV3Client#initClient(IEventBus)",
+            "com.latexcraft.v3.weapon.tactical.client.ModTacticalGearClientV3#initClient(IEventBus)"
     );
 
     private ModV3ClientBootstrap() {}
@@ -43,6 +61,24 @@ public final class ModV3ClientBootstrap {
         com.latexcraft.v3.machine.synthesis.client.ModSynthesisMachinesClientV3.initClient(modEventBus);
         com.latexcraft.v3.machine.vulcanizer.client.VulcanizerExtruderClientSetup.initClient(modEventBus);
         com.latexcraft.v3.machine.refinery.client.RefineryMachinesClientV3.initClient(modEventBus);
+        com.latexcraft.v3.boss.goomother.client.ModGooMotherBossV3Client.initClient(modEventBus);
+        com.latexcraft.v3.boss.inquisitor.client.ModArchInquisitorBossV3Client.initClient(modEventBus);
+        com.latexcraft.v3.boss.juggernaut.client.ModBossJuggernautV3Client.initClient(modEventBus);
+        com.latexcraft.v3.boss.kraken.client.ModKrakenBossV3Client.initClient(modEventBus);
+        com.latexcraft.v3.boss.leviathan.client.ModObsidianLeviathanV3Client.initClient(modEventBus);
+        com.latexcraft.v3.boss.seraph.client.ModPrismaticSeraphBossV3Client.initClient(modEventBus);
+        com.latexcraft.v3.mob.aqua.ambient.client.ModAquaAmbientMobsV3Client.initClient(modEventBus);
+        com.latexcraft.v3.mob.aqua.benthic.client.ModAquaBenthicMobsV3Client.initClient(modEventBus);
+        com.latexcraft.v3.mob.aqua.pelagic.client.ModAquaPelagicMobsV3Client.initClient(modEventBus);
+        com.latexcraft.v3.mob.aqua.predators.client.ModAquaPredatorsV3Client.initClient(modEventBus);
+        com.latexcraft.v3.mob.aqua.reef.client.ModAquaReefMobsV3Client.initClient(modEventBus);
+        com.latexcraft.v3.mob.cavern.client.ModCavernMobsV3Client.initClient(modEventBus);
+        com.latexcraft.v3.mob.crystal.client.ModCrystalMobsV3Client.initClient(modEventBus);
+        com.latexcraft.v3.mob.fanatic.client.ModMobFanaticsV3Client.initClient(modEventBus);
+        com.latexcraft.v3.mob.lush.client.ModLushMobsV3Client.initClient(modEventBus);
+        com.latexcraft.v3.mob.volcanic.client.ModVolcanicMobsV3Client.initClient(modEventBus);
+        com.latexcraft.v3.weapon.ranged.client.ModRangedWeaponsV3Client.initClient(modEventBus);
+        com.latexcraft.v3.weapon.tactical.client.ModTacticalGearClientV3.initClient(modEventBus);
         LatexCraft.LOGGER.info("LatexCraft V3 client bootstrap initialized ({} modules)", REGISTERED_CLIENT_MODULES.size());
     }
 

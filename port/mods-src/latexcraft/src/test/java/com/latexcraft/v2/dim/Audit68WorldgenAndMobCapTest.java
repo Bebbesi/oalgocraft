@@ -89,10 +89,20 @@ class Audit68WorldgenAndMobCapTest {
                 undergroundCount++;
 
                 Set<String> resolvedBiomes = resolveStructureBiomes(obj.get("biomes"), tagDir);
-                assertTrue(resolvedBiomes.contains(GEODE_CAVERNS),
-                        sp.getFileName() + " (Y<=" + maxStartY + ") missing " + GEODE_CAVERNS);
-                assertTrue(resolvedBiomes.contains(MAGMA_ABYSS),
-                        sp.getFileName() + " (Y<=" + maxStartY + ") missing " + MAGMA_ABYSS);
+                String fileName = sp.getFileName().toString();
+                if (fileName.startsWith("v3_")) {
+                    boolean hasSubterraneanBiome = resolvedBiomes.stream().anyMatch(
+                            b -> b.startsWith("latexcraft:v3_cave_")
+                                    || GEODE_CAVERNS.equals(b)
+                                    || MAGMA_ABYSS.equals(b));
+                    assertTrue(hasSubterraneanBiome,
+                            fileName + " (Y<=" + maxStartY + ") must include at least one subterranean cavern biome, got " + resolvedBiomes);
+                } else {
+                    assertTrue(resolvedBiomes.contains(GEODE_CAVERNS),
+                            fileName + " (Y<=" + maxStartY + ") missing " + GEODE_CAVERNS);
+                    assertTrue(resolvedBiomes.contains(MAGMA_ABYSS),
+                            fileName + " (Y<=" + maxStartY + ") missing " + MAGMA_ABYSS);
+                }
             }
         }
         assertTrue(undergroundCount >= 34,
@@ -135,13 +145,15 @@ class Audit68WorldgenAndMobCapTest {
         }
         assertEquals(62, biomeCount, "Expected all 62 Latex Dimension biomes audited");
 
-        // 2. All 140 structures: ZERO non-MONSTER species under spawn_overrides.monster
+        // 2. All 206 structures: ZERO non-MONSTER species under spawn_overrides.monster
         Path structDir = dataRoot.resolve("worldgen/structure");
         int structCount = 0;
-        int relocatedFound = 0;
+        int legacyRelocatedFound = 0;
+        int totalRelocatedFound = 0;
         try (Stream<Path> walk = Files.list(structDir)) {
             for (Path sp : walk.filter(p -> p.getFileName().toString().endsWith(".json")).sorted().toList()) {
                 structCount++;
+                boolean isV3 = sp.getFileName().toString().startsWith("v3_");
                 JsonObject obj = parseNoBom(sp);
                 if (!obj.has("spawn_overrides")) {
                     continue;
@@ -161,14 +173,18 @@ class Audit68WorldgenAndMobCapTest {
                         if (NON_MONSTER_EXPECTED_CATEGORY.containsKey(t)) {
                             assertEquals(NON_MONSTER_EXPECTED_CATEGORY.get(t), cat,
                                     sp.getFileName() + ": wrong spawn_overrides category for " + t);
-                            relocatedFound++;
+                            totalRelocatedFound++;
+                            if (!isV3) {
+                                legacyRelocatedFound++;
+                            }
                         }
                     }
                 }
             }
         }
-        assertEquals(140, structCount);
-        assertEquals(16, relocatedFound, "Expected all 16 relocated non-MONSTER override entries intact");
+        assertEquals(206, structCount, "Expected all 206 structures audited (140 legacy + 66 Wave 2 V3)");
+        assertEquals(16, legacyRelocatedFound, "Expected all 16 legacy relocated non-MONSTER override entries intact");
+        assertTrue(totalRelocatedFound >= 16, "Expected >= 16 total non-MONSTER override entries, got " + totalRelocatedFound);
     }
 
     @Test

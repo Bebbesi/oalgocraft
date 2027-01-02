@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PAP",
+    "ERE",
+    "QQQ"
+  ],
+  "key": {
+    "P": "latexcraft:prismatic_amber_gem",
+    "A": "latexcraft:aether_elastomer_ingot",
+    "E": "latexcraft:obsidian_quartz_shard",
+    "R": "latexcraft:rubber_steel_block",
+    "Q": "latexcraft:obsidian_quartz_block"
+  },
+  "result": {
+    "id": "latexcraft:v3_seraph_summon_altar"
+  }
+}

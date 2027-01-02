@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_aqua_bioluminescent_trench",
+    "latexcraft:v3_aqua_glowing_estuary",
+    "latexcraft:v3_aqua_luminous_kelp_abyss",
+    "latexcraft:v3_aqua_opalescent_latex_lagoon",
+    "latexcraft:v3_aqua_phosphor_tidepools",
+    "latexcraft:v3_aqua_sunken_resin_atoll"
+  ]
+}

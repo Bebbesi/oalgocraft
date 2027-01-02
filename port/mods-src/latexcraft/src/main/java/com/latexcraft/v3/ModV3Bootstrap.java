@@ -31,7 +31,27 @@ public final class ModV3Bootstrap {
             "com.latexcraft.v3.machine.foundry.ModFoundryLaminatorV3#register(IEventBus)",
             "com.latexcraft.v3.machine.synthesis.ModSynthesisMachinesV3#register(IEventBus)",
             "com.latexcraft.v3.machine.vulcanizer.ModVulcanizerExtruderV3#register(IEventBus)",
-            "com.latexcraft.v3.machine.refinery.RefineryMachinesV3#register(IEventBus)"
+            "com.latexcraft.v3.machine.refinery.RefineryMachinesV3#register(IEventBus)",
+            "com.latexcraft.v3.boss.goomother.ModGooMotherBossV3#register(IEventBus)+game:registerGameEvents(IEventBus)",
+            "com.latexcraft.v3.boss.inquisitor.ModArchInquisitorBossV3#register(IEventBus)+game:registerGameEvents(IEventBus)",
+            "com.latexcraft.v3.boss.juggernaut.ModBossJuggernautV3#register(IEventBus)+game:registerGameEvents(IEventBus)",
+            "com.latexcraft.v3.boss.kraken.ModKrakenBossV3#register(IEventBus)+game:registerGameEvents(IEventBus)",
+            "com.latexcraft.v3.boss.leviathan.ModObsidianLeviathanV3#register(IEventBus)+game:registerGameEvents(IEventBus)",
+            "com.latexcraft.v3.boss.seraph.ModPrismaticSeraphBossV3#register(IEventBus)+game:registerGameEvents(IEventBus)",
+            "com.latexcraft.v3.mob.aqua.ambient.ModAquaAmbientMobsV3#register(IEventBus)",
+            "com.latexcraft.v3.mob.aqua.benthic.ModAquaBenthicMobsV3#register(IEventBus)",
+            "com.latexcraft.v3.mob.aqua.pelagic.ModAquaPelagicMobsV3#register(IEventBus)",
+            "com.latexcraft.v3.mob.aqua.predators.ModAquaPredatorsV3#register(IEventBus)",
+            "com.latexcraft.v3.mob.aqua.reef.ModAquaReefMobsV3#register(IEventBus)",
+            "com.latexcraft.v3.mob.cavern.ModCavernMobsV3#register(IEventBus)",
+            "com.latexcraft.v3.mob.crystal.ModCrystalMobsV3#register(IEventBus)",
+            "com.latexcraft.v3.mob.fanatic.ModMobFanaticsV3#register(IEventBus)+attr:registerAttributes+spawn:registerSpawnPlacements",
+            "com.latexcraft.v3.mob.lush.ModLushMobsV3#register(IEventBus)",
+            "com.latexcraft.v3.mob.volcanic.ModVolcanicMobsV3#register(IEventBus)",
+            "com.latexcraft.v3.weapon.boss.ModBossWeaponsV3#register(IEventBus)",
+            "com.latexcraft.v3.weapon.melee.ModMeleeWeaponsV3#register(IEventBus)+game:registerGameEvents(IEventBus)",
+            "com.latexcraft.v3.weapon.ranged.ModRangedWeaponsV3#register(IEventBus)+game:registerGameEvents(IEventBus)",
+            "com.latexcraft.v3.weapon.tactical.ModTacticalGearV3#register(IEventBus)+game:registerGameEvents(IEventBus)"
     );
 
     private ModV3Bootstrap() {}
@@ -55,6 +75,28 @@ public final class ModV3Bootstrap {
         com.latexcraft.v3.machine.synthesis.ModSynthesisMachinesV3.register(modEventBus);
         com.latexcraft.v3.machine.vulcanizer.ModVulcanizerExtruderV3.register(modEventBus);
         com.latexcraft.v3.machine.refinery.RefineryMachinesV3.register(modEventBus);
+        com.latexcraft.v3.boss.goomother.ModGooMotherBossV3.register(modEventBus);
+        com.latexcraft.v3.boss.inquisitor.ModArchInquisitorBossV3.register(modEventBus);
+        com.latexcraft.v3.boss.juggernaut.ModBossJuggernautV3.register(modEventBus);
+        com.latexcraft.v3.boss.kraken.ModKrakenBossV3.register(modEventBus);
+        com.latexcraft.v3.boss.leviathan.ModObsidianLeviathanV3.register(modEventBus);
+        com.latexcraft.v3.boss.seraph.ModPrismaticSeraphBossV3.register(modEventBus);
+        com.latexcraft.v3.mob.aqua.ambient.ModAquaAmbientMobsV3.register(modEventBus);
+        com.latexcraft.v3.mob.aqua.benthic.ModAquaBenthicMobsV3.register(modEventBus);
+        com.latexcraft.v3.mob.aqua.pelagic.ModAquaPelagicMobsV3.register(modEventBus);
+        com.latexcraft.v3.mob.aqua.predators.ModAquaPredatorsV3.register(modEventBus);
+        com.latexcraft.v3.mob.aqua.reef.ModAquaReefMobsV3.register(modEventBus);
+        com.latexcraft.v3.mob.cavern.ModCavernMobsV3.register(modEventBus);
+        com.latexcraft.v3.mob.crystal.ModCrystalMobsV3.register(modEventBus);
+        com.latexcraft.v3.mob.fanatic.ModMobFanaticsV3.register(modEventBus);
+        modEventBus.addListener(com.latexcraft.v3.mob.fanatic.ModMobFanaticsV3::registerAttributes);
+        modEventBus.addListener(com.latexcraft.v3.mob.fanatic.ModMobFanaticsV3::registerSpawnPlacements);
+        com.latexcraft.v3.mob.lush.ModLushMobsV3.register(modEventBus);
+        com.latexcraft.v3.mob.volcanic.ModVolcanicMobsV3.register(modEventBus);
+        com.latexcraft.v3.weapon.boss.ModBossWeaponsV3.register(modEventBus);
+        com.latexcraft.v3.weapon.melee.ModMeleeWeaponsV3.register(modEventBus);
+        com.latexcraft.v3.weapon.ranged.ModRangedWeaponsV3.register(modEventBus);
+        com.latexcraft.v3.weapon.tactical.ModTacticalGearV3.register(modEventBus);
         LatexCraft.LOGGER.info("LatexCraft V3 common bootstrap initialized ({} modules)", REGISTERED_MODULES.size());
     }
 
@@ -67,6 +109,15 @@ public final class ModV3Bootstrap {
         }
         com.latexcraft.v3.fluid.ModMoltenFluidV3.registerGameEvents(gameEventBus);
         com.latexcraft.v3.audio.LatexSoundThrottle.registerGameEvents(gameEventBus);
+        com.latexcraft.v3.boss.goomother.ModGooMotherBossV3.registerGameEvents(gameEventBus);
+        com.latexcraft.v3.boss.inquisitor.ModArchInquisitorBossV3.registerGameEvents(gameEventBus);
+        com.latexcraft.v3.boss.juggernaut.ModBossJuggernautV3.registerGameEvents(gameEventBus);
+        com.latexcraft.v3.boss.kraken.ModKrakenBossV3.registerGameEvents(gameEventBus);
+        com.latexcraft.v3.boss.leviathan.ModObsidianLeviathanV3.registerGameEvents(gameEventBus);
+        com.latexcraft.v3.boss.seraph.ModPrismaticSeraphBossV3.registerGameEvents(gameEventBus);
+        com.latexcraft.v3.weapon.melee.ModMeleeWeaponsV3.registerGameEvents(gameEventBus);
+        com.latexcraft.v3.weapon.ranged.ModRangedWeaponsV3.registerGameEvents(gameEventBus);
+        com.latexcraft.v3.weapon.tactical.ModTacticalGearV3.registerGameEvents(gameEventBus);
     }
 
     public static boolean isModBusRegistered() {

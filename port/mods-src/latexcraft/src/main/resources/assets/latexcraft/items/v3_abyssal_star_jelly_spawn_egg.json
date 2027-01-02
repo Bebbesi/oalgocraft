@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/v3_abyssal_star_jelly_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -14279076
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -10688779
+      }
+    ]
+  }
+}

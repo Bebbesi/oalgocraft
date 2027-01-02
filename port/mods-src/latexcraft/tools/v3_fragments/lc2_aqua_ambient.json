@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-aqua-ambient",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.mob.aqua.ambient.ModAquaAmbientMobsV3",
+      "method": "register",
+      "order": 60
+    }
+  ],
+  "client_modules": [
+    {
+      "class": "com.latexcraft.v3.mob.aqua.ambient.client.ModAquaAmbientMobsV3Client",
+      "method": "initClient",
+      "order": 60
+    }
+  ],
+  "creative_tab_items": {
+    "spawn_eggs": [
+      "v3_opalescent_koi_shoal_spawn_egg",
+      "v3_abyssal_star_jelly_spawn_egg",
+      "v3_cave_aquifer_newt_spawn_egg"
+    ]
+  },
+  "lang_en": {
+    "entity.latexcraft.v3_opalescent_koi_shoal": "Opalescent Koi Shoal",
+    "entity.latexcraft.v3_abyssal_star_jelly": "Abyssal Star Jelly",
+    "entity.latexcraft.v3_cave_aquifer_newt": "Cave Aquifer Newt",
+    "item.latexcraft.v3_opalescent_koi_shoal_spawn_egg": "Opalescent Koi Shoal Spawn Egg",
+    "item.latexcraft.v3_abyssal_star_jelly_spawn_egg": "Abyssal Star Jelly Spawn Egg",
+    "item.latexcraft.v3_cave_aquifer_newt_spawn_egg": "Cave Aquifer Newt Spawn Egg"
+  },
+  "lang_it": {
+    "entity.latexcraft.v3_opalescent_koi_shoal": "Carpa Koi Opalescente di Lattice",
+    "entity.latexcraft.v3_abyssal_star_jelly": "Medusa Stella Abissale",
+    "entity.latexcraft.v3_cave_aquifer_newt": "Tritone di Falda di Lattice",
+    "item.latexcraft.v3_opalescent_koi_shoal_spawn_egg": "Uovo Generatore di Carpa Koi Opalescente di Lattice",
+    "item.latexcraft.v3_abyssal_star_jelly_spawn_egg": "Uovo Generatore di Medusa Stella Abissale",
+    "item.latexcraft.v3_cave_aquifer_newt_spawn_egg": "Uovo Generatore di Tritone di Falda di Lattice"
+  },
+  "tags": {
+    "minecraft:entity_type/aquatic": [
+      "latexcraft:v3_opalescent_koi_shoal",
+      "latexcraft:v3_abyssal_star_jelly",
+      "latexcraft:v3_cave_aquifer_newt"
+    ],
+    "minecraft:entity_type/can_breathe_under_water": [
+      "latexcraft:v3_opalescent_koi_shoal",
+      "latexcraft:v3_abyssal_star_jelly",
+      "latexcraft:v3_cave_aquifer_newt"
+    ],
+    "minecraft:entity_type/fall_damage_immune": [
+      "latexcraft:v3_opalescent_koi_shoal",
+      "latexcraft:v3_abyssal_star_jelly",
+      "latexcraft:v3_cave_aquifer_newt"
+    ],
+    "latexcraft:entity_type/v3_aqua_ambient": [
+      "latexcraft:v3_opalescent_koi_shoal",
+      "latexcraft:v3_abyssal_star_jelly",
+      "latexcraft:v3_cave_aquifer_newt"
+    ]
+  }
+}

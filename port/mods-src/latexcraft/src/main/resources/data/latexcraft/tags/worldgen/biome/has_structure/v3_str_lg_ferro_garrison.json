@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:containment_citadel_grounds",
+    "latexcraft:rubber_wastes",
+    "latexcraft:v3_crys_chrome_monolith_plains",
+    "latexcraft:v3_crys_shattered_containment_grounds",
+    "latexcraft:v3_volc_charred_polymer_canyon",
+    "latexcraft:v3_volc_cinder_rubber_crags"
+  ]
+}

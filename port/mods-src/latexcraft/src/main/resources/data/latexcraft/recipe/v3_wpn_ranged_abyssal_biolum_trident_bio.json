@@ -1,0 +1,18 @@
+{
+  "type": "latexcraft:bio_synthesis",
+  "primary": "minecraft:trident",
+  "secondary": "latexcraft:bio_synthesizer_neon_core",
+  "fluid_amount": 1000,
+  "result": {
+    "id": "latexcraft:v3_abyssal_biolum_trident",
+    "count": 1
+  },
+  "byproduct": {
+    "id": "latexcraft:bio_synthesizer_gel",
+    "count": 2
+  },
+  "byproduct_chance": 0.4,
+  "processing_time": 280,
+  "experience": 1.8,
+  "group": "v3_abyssal_biolum_trident"
+}

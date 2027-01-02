@@ -24,6 +24,11 @@
     "latexcraft:vulcanized_abyssal_latexite_ore",
     "latexcraft:vulcanized_aether_elastomer_ore",
     "latexcraft:vulcanized_ferro_polymer_ore",
-    "latexcraft:vulcanized_prismatic_amber_ore"
+    "latexcraft:vulcanized_prismatic_amber_ore",
+    "latexcraft:v3_goomother_summon_altar",
+    "latexcraft:v3_inquisitor_summon_altar",
+    "latexcraft:v3_kraken_summon_altar",
+    "latexcraft:v3_leviathan_summon_altar",
+    "latexcraft:v3_seraph_summon_altar"
   ]
 }

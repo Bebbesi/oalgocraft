@@ -111,6 +111,8 @@ class ModuleSpec:
     order: int
     optional: bool
     source_file: str
+    attributes_method: str | None = None
+    spawn_placements_method: str | None = None
 
 
 @dataclass
@@ -213,6 +215,8 @@ def parse_module_entry(
             zero_arg = False
         game_method = None
         game_zero_arg = False
+        attributes_method = None
+        spawn_placements_method = None
         order = 100
         optional = False
     elif isinstance(entry, dict):
@@ -231,6 +235,10 @@ def parse_module_entry(
             None if raw_ge is None else str(raw_ge),
             bool(entry.get("game_events_zero_arg", False)),
         )
+        raw_attr = entry.get("attributes_method")
+        attributes_method, _ = parse_method_token(None if raw_attr is None else str(raw_attr))
+        raw_spawn = entry.get("spawn_placements_method")
+        spawn_placements_method, _ = parse_method_token(None if raw_spawn is None else str(raw_spawn))
         try:
             order = int(entry.get("order", 100))
         except (TypeError, ValueError):
@@ -250,8 +258,22 @@ def parse_module_entry(
     if game_method is not None and not JAVA_IDENT_RE.match(game_method):
         ctx.error(f"{source_file}: invalid game_events_method '{game_method}' on '{cls_name}'")
         return None
-    if method_name is None and game_method is None:
-        ctx.error(f"{source_file}: module '{cls_name}' has neither 'method' nor 'game_events_method'")
+    if attributes_method is not None and not JAVA_IDENT_RE.match(attributes_method):
+        ctx.error(f"{source_file}: invalid attributes_method '{attributes_method}' on '{cls_name}'")
+        return None
+    if spawn_placements_method is not None and not JAVA_IDENT_RE.match(spawn_placements_method):
+        ctx.error(f"{source_file}: invalid spawn_placements_method '{spawn_placements_method}' on '{cls_name}'")
+        return None
+    if (
+        method_name is None
+        and game_method is None
+        and attributes_method is None
+        and spawn_placements_method is None
+    ):
+        ctx.error(
+            f"{source_file}: module '{cls_name}' has none of 'method', 'game_events_method', "
+            f"'attributes_method', or 'spawn_placements_method'"
+        )
         return None
 
     pkg_segments = cls_name.split(".")[:-1]
@@ -263,12 +285,22 @@ def parse_module_entry(
                 f"(DedicatedServerSideSafetyTest forbids client refs in common classes; move to client_modules)"
             )
             return None
+        if optional and (attributes_method is not None or spawn_placements_method is not None):
+            ctx.error(
+                f"{source_file}: optional module '{cls_name}' cannot use attributes_method/spawn_placements_method"
+            )
+            return None
     else:
         if game_method is not None:
             ctx.warn(
                 f"{source_file}: client_modules entry '{cls_name}' sets 'game_events_method'; "
                 f"prefer registering client NeoForge.EVENT_BUS listeners inside initClient"
             )
+        if attributes_method is not None or spawn_placements_method is not None:
+            ctx.error(
+                f"{source_file}: client_modules entry '{cls_name}' cannot declare common entity attribute/spawn listeners"
+            )
+            return None
         if not has_client_segment:
             ctx.error(
                 f"{source_file}: client_modules entry '{cls_name}' MUST live inside a '.client.' subpackage "
@@ -285,6 +317,8 @@ def parse_module_entry(
         order=order,
         optional=optional,
         source_file=source_file,
+        attributes_method=attributes_method,
+        spawn_placements_method=spawn_placements_method,
     )
 
 
@@ -393,9 +427,22 @@ def validate_biome_entry(raw: Any, source_file: str, ctx: MergeContext) -> dict[
 
 
 def generate_mod_v3_bootstrap_java(modules: list[ModuleSpec]) -> str:
-    sorted_mods = sorted(modules, key=lambda m: (m.order, m.class_name, m.method or "", m.game_events_method or ""))
+    sorted_mods = sorted(
+        modules,
+        key=lambda m: (
+            m.order,
+            m.class_name,
+            m.method or "",
+            m.game_events_method or "",
+            m.attributes_method or "",
+            m.spawn_placements_method or "",
+        ),
+    )
     has_optional = any(m.optional for m in sorted_mods)
-    has_mod_bus_calls = any(m.method is not None for m in sorted_mods)
+    has_mod_bus_calls = any(
+        m.method is not None or m.attributes_method is not None or m.spawn_placements_method is not None
+        for m in sorted_mods
+    )
     has_game_bus_calls = any(m.game_events_method is not None for m in sorted_mods)
 
     lines: list[str] = [
@@ -435,6 +482,10 @@ def generate_mod_v3_bootstrap_java(modules: list[ModuleSpec]) -> str:
             descriptor = mod.class_name
             if mod.method:
                 descriptor += f"#{mod.method}" + ("()" if mod.zero_arg else "(IEventBus)")
+            if mod.attributes_method:
+                descriptor += f"+attr:{mod.attributes_method}"
+            if mod.spawn_placements_method:
+                descriptor += f"+spawn:{mod.spawn_placements_method}"
             if mod.game_events_method:
                 descriptor += f"+game:{mod.game_events_method}" + ("()" if mod.game_events_zero_arg else "(IEventBus)")
             lines.append(f'            "{descriptor}"{comma}')
@@ -457,18 +508,21 @@ def generate_mod_v3_bootstrap_java(modules: list[ModuleSpec]) -> str:
         lines.append("        // No V3 common mod-bus modules merged yet.")
     else:
         for mod in sorted_mods:
-            if mod.method is None:
-                continue
-            if mod.optional:
-                if mod.zero_arg:
-                    lines.append(f'        invokeOptionalZeroArg("{mod.class_name}", "{mod.method}");')
+            if mod.method is not None:
+                if mod.optional:
+                    if mod.zero_arg:
+                        lines.append(f'        invokeOptionalZeroArg("{mod.class_name}", "{mod.method}");')
+                    else:
+                        lines.append(f'        invokeOptionalBus("{mod.class_name}", "{mod.method}", modEventBus);')
                 else:
-                    lines.append(f'        invokeOptionalBus("{mod.class_name}", "{mod.method}", modEventBus);')
-            else:
-                if mod.zero_arg:
-                    lines.append(f"        {mod.class_name}.{mod.method}();")
-                else:
-                    lines.append(f"        {mod.class_name}.{mod.method}(modEventBus);")
+                    if mod.zero_arg:
+                        lines.append(f"        {mod.class_name}.{mod.method}();")
+                    else:
+                        lines.append(f"        {mod.class_name}.{mod.method}(modEventBus);")
+            if mod.attributes_method is not None:
+                lines.append(f"        modEventBus.addListener({mod.class_name}::{mod.attributes_method});")
+            if mod.spawn_placements_method is not None:
+                lines.append(f"        modEventBus.addListener({mod.class_name}::{mod.spawn_placements_method});")
 
     lines.extend([
         '        LatexCraft.LOGGER.info("LatexCraft V3 common bootstrap initialized ({} modules)", REGISTERED_MODULES.size());',
@@ -791,7 +845,7 @@ def run_merge(ctx: MergeContext) -> dict[str, Any]:
 
     bootstrap_modules: list[ModuleSpec] = []
     client_modules: list[ModuleSpec] = []
-    seen_bootstrap_keys: dict[tuple[str, str | None, str | None], str] = {}
+    seen_bootstrap_keys: dict[tuple[str, str | None, str | None, str | None, str | None], str] = {}
     seen_client_keys: dict[tuple[str, str | None], str] = {}
 
     creative_items: dict[str, list[str]] = {}
@@ -838,7 +892,13 @@ def run_merge(ctx: MergeContext) -> dict[str, Any]:
                     )
                     if spec is None:
                         continue
-                    dedup_key = (spec.class_name, spec.method, spec.game_events_method)
+                    dedup_key = (
+                        spec.class_name,
+                        spec.method,
+                        spec.game_events_method,
+                        spec.attributes_method,
+                        spec.spawn_placements_method,
+                    )
                     if dedup_key in seen_bootstrap_keys:
                         ctx.warn(
                             f"{src_name}: duplicate bootstrap module {spec.class_name} "
@@ -991,6 +1051,61 @@ def run_merge(ctx: MergeContext) -> dict[str, Any]:
                             seen_set.add(ident)
                             bucket.append(clean_val)
 
+        # 5b. Optional Wave 2 sugar: structure_biome_tags & structure_tags
+        for sugar_field, default_prefix in (
+            ("structure_biome_tags", "worldgen/biome/has_structure/"),
+            ("structure_tags", "worldgen/structure/"),
+        ):
+            raw_sugar = doc.get(sugar_field)
+            if raw_sugar is None:
+                continue
+            if not isinstance(raw_sugar, dict):
+                ctx.error(f"{src_name}: '{sugar_field}' must be an object mapping tag_name -> list")
+                continue
+            for raw_name, raw_vals in raw_sugar.items():
+                tname = str(raw_name).strip().lstrip("#")
+                if ":" in tname:
+                    full_key = tname
+                elif tname.startswith("worldgen/"):
+                    full_key = f"{MOD_ID}:{tname}"
+                elif sugar_field == "structure_biome_tags" and (
+                    tname.startswith("has_structure/") or tname.startswith("is_")
+                ):
+                    full_key = f"{MOD_ID}:worldgen/biome/{tname}"
+                else:
+                    full_key = f"{MOD_ID}:{default_prefix}{tname}"
+                parsed = parse_tag_key(full_key, src_name, ctx)
+                if parsed is None:
+                    continue
+                if not isinstance(raw_vals, list):
+                    ctx.error(f"{src_name}: {sugar_field}['{raw_name}'] must be a list")
+                    continue
+                bucket = frag_tags.setdefault(parsed, [])
+                seen_set = frag_tag_seen.setdefault(parsed, set())
+                for tv in raw_vals:
+                    if isinstance(tv, str):
+                        clean_val = tv.strip()
+                        if ":" not in clean_val and not clean_val.startswith("#"):
+                            clean_val = f"{MOD_ID}:{clean_val}"
+                        check_id = clean_val[1:] if clean_val.startswith("#") else clean_val
+                        if not RESOURCE_LOC_RE.match(check_id):
+                            ctx.error(f"{src_name}: invalid tag value '{tv}' in {sugar_field}['{raw_name}']")
+                            continue
+                    elif isinstance(tv, dict) and isinstance(tv.get("id"), str):
+                        clean_id = tv["id"].strip()
+                        check_id = clean_id[1:] if clean_id.startswith("#") else clean_id
+                        if not RESOURCE_LOC_RE.match(check_id):
+                            ctx.error(f"{src_name}: invalid tag object id '{clean_id}' in {sugar_field}['{raw_name}']")
+                            continue
+                        clean_val = {"id": clean_id, "required": bool(tv.get("required", True))}
+                    else:
+                        ctx.error(f"{src_name}: unsupported tag entry {tv!r} in {sugar_field}['{raw_name}']")
+                        continue
+                    ident = tag_value_identity(clean_val)
+                    if ident not in seen_set:
+                        seen_set.add(ident)
+                        bucket.append(clean_val)
+
         # 6. biome_entries
         raw_biomes = doc.get("biome_entries")
         if raw_biomes is not None:
@@ -1031,10 +1146,16 @@ def run_merge(ctx: MergeContext) -> dict[str, Any]:
                         )
                         continue
                     subtitle = s_spec.get("subtitle")
+                    expected_sub = f"subtitles.{MOD_ID}.{s_key}"
                     if not isinstance(subtitle, str) or not subtitle.strip():
                         ctx.error(
                             f"{src_name}: sounds_extra['{s_key}'] missing non-empty 'subtitle' "
                             f"(required by SoundscapeIntegrityTest)"
+                        )
+                    elif subtitle != expected_sub:
+                        ctx.warn(
+                            f"{src_name}: sounds_extra['{s_key}'] subtitle '{subtitle}' != '{expected_sub}' "
+                            f"(required by LatexAdvancementsAndAudioTest & SoundscapeIntegrityTest)"
                         )
                     sounds_list = s_spec.get("sounds")
                     if not isinstance(sounds_list, list) or not sounds_list:
@@ -1044,15 +1165,31 @@ def run_merge(ctx: MergeContext) -> dict[str, Any]:
                         if isinstance(s_item, str):
                             s_name = s_item
                             vol = 1.0
+                            atten = 16
+                            ctx.warn(
+                                f"{src_name}: sounds_extra['{s_key}'] uses bare string '{s_item}'; "
+                                f"SoundBalanceRegressionTest requires explicit object with volume & attenuation_distance"
+                            )
                         elif isinstance(s_item, dict) and isinstance(s_item.get("name"), str):
                             s_name = s_item["name"]
                             vol = float(s_item.get("volume", 1.0))
+                            atten = int(s_item.get("attenuation_distance", 16))
                         else:
                             ctx.error(f"{src_name}: invalid sound element in sounds_extra['{s_key}']: {s_item!r}")
                             continue
                         if vol > 1.0 or vol < 0.0:
                             ctx.error(
                                 f"{src_name}: sounds_extra['{s_key}'] volume {vol} out of range [0.0, 1.0]"
+                            )
+                        elif vol < 0.15 or vol > 0.90:
+                            ctx.warn(
+                                f"{src_name}: sounds_extra['{s_key}'] volume {vol} outside calibrated [0.15, 0.90] "
+                                f"(SoundBalanceRegressionTest)"
+                            )
+                        if atten < 8 or atten > 32:
+                            ctx.warn(
+                                f"{src_name}: sounds_extra['{s_key}'] attenuation_distance {atten} outside [8, 32] "
+                                f"(SoundBalanceRegressionTest)"
                             )
                         if s_name.startswith(f"{MOD_ID}:"):
                             rel_ogg = s_name[len(MOD_ID) + 1 :] + ".ogg"

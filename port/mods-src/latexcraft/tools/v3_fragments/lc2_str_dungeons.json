@@ -1,0 +1,253 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-str-dungeons",
+  "lang_en": {
+    "structure.latexcraft.v3_str_dung_fanatic_catacombs": "Fanatic Catacombs",
+    "structure.latexcraft.v3_str_dung_flooded_biolum_vault": "Flooded Bioluminescent Vault",
+    "structure.latexcraft.v3_str_dung_molten_crucible_mines": "Molten Crucible Mines",
+    "structure.latexcraft.v3_str_dung_abyssal_geode_prison": "Abyssal Geode Prison",
+    "structure.latexcraft.v3_str_dung_containment_sublevel9": "Containment Sublevel 9",
+    "structure.latexcraft.v3_str_dung_deep_elastomer_reliquary": "Deep Elastomer Reliquary"
+  },
+  "lang_it": {
+    "structure.latexcraft.v3_str_dung_fanatic_catacombs": "Catacombe dei Fanatici del Lattice",
+    "structure.latexcraft.v3_str_dung_flooded_biolum_vault": "Cripta Bioluminescente Sommersa",
+    "structure.latexcraft.v3_str_dung_molten_crucible_mines": "Miniere del Crogiolo di Lattice Fuso",
+    "structure.latexcraft.v3_str_dung_abyssal_geode_prison": "Prigione del Geode Abissale",
+    "structure.latexcraft.v3_str_dung_containment_sublevel9": "Sottolivello di Contenimento 9",
+    "structure.latexcraft.v3_str_dung_deep_elastomer_reliquary": "Reliquiario Profondo dell'Elastomero"
+  },
+  "structure_tags": {
+    "v3_underground_dungeons": [
+      "latexcraft:v3_str_dung_fanatic_catacombs",
+      "latexcraft:v3_str_dung_flooded_biolum_vault",
+      "latexcraft:v3_str_dung_molten_crucible_mines",
+      "latexcraft:v3_str_dung_abyssal_geode_prison",
+      "latexcraft:v3_str_dung_containment_sublevel9",
+      "latexcraft:v3_str_dung_deep_elastomer_reliquary"
+    ]
+  },
+  "structure_biome_tags": {
+    "v3_str_dung_fanatic_catacombs": [
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:bioluminescent_geode_caverns",
+      "latexcraft:obsidian_magma_abyss",
+      "latexcraft:v3_crys_fanatic_cathedral_wastes",
+      "latexcraft:crimson_resin_grottos"
+    ],
+    "v3_str_dung_flooded_biolum_vault": [
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:bioluminescent_geode_caverns",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+      "latexcraft:v3_aqua_luminous_kelp_abyss",
+      "latexcraft:v3_aqua_midnight_jellyfish_sea",
+      "latexcraft:v3_aqua_neon_coral_goo_reef",
+      "latexcraft:bioluminescent_abyss_canyon",
+      "latexcraft:pearlescent_latex_marsh"
+    ],
+    "v3_str_dung_molten_crucible_mines": [
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:obsidian_magma_abyss",
+      "latexcraft:v3_volc_molten_latex_caldera",
+      "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "latexcraft:v3_volc_magma_vein_pillars",
+      "latexcraft:v3_volc_obsidian_spire_wastes",
+      "latexcraft:v3_volc_sulfur_vent_basin",
+      "latexcraft:v3_volc_cinder_rubber_crags",
+      "latexcraft:obsidian_spire_highlands"
+    ],
+    "v3_str_dung_abyssal_geode_prison": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:bioluminescent_geode_caverns",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_crys_prismatic_quartz_spirelands",
+      "latexcraft:v3_crys_violet_resonant_dunes",
+      "latexcraft:v3_crys_alabaster_rubber_terraces",
+      "latexcraft:v3_crys_mirror_gloss_salt_flats",
+      "latexcraft:amethyst_crystal_savanna"
+    ],
+    "v3_str_dung_containment_sublevel9": [
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_crys_shattered_containment_grounds",
+      "latexcraft:v3_crys_chrome_monolith_plains",
+      "latexcraft:containment_citadel_grounds",
+      "latexcraft:rubber_wastes",
+      "latexcraft:metallic_canopy_glades",
+      "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "latexcraft:velvet_rubber_forest"
+    ],
+    "v3_str_dung_deep_elastomer_reliquary": [
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:obsidian_magma_abyss",
+      "latexcraft:bioluminescent_geode_caverns"
+    ]
+  },
+  "structures_meta": {
+    "structure_set": "latexcraft:v3_str_dungeons",
+    "spacing": 42,
+    "separation": 20,
+    "salt": 986412379,
+    "total_dungeons": 6,
+    "total_nbt_pieces": 42,
+    "dungeons": [
+      {
+        "id": "latexcraft:v3_str_dung_fanatic_catacombs",
+        "tier": "underground_dungeon",
+        "y_range": [
+          -28,
+          4
+        ],
+        "piece_count": 7,
+        "assembled_rooms": 17,
+        "assembled_span": [
+          85,
+          17,
+          85
+        ],
+        "chests_across_pieces": 11,
+        "spawners_across_pieces": 5,
+        "loot_tables": [
+          "latexcraft:chests/v3_str_dung_fanatic_catacombs_hall",
+          "latexcraft:chests/v3_str_dung_fanatic_catacombs_vault"
+        ]
+      },
+      {
+        "id": "latexcraft:v3_str_dung_flooded_biolum_vault",
+        "tier": "underground_dungeon",
+        "y_range": [
+          -22,
+          14
+        ],
+        "piece_count": 7,
+        "assembled_rooms": 17,
+        "assembled_span": [
+          85,
+          17,
+          85
+        ],
+        "chests_across_pieces": 11,
+        "spawners_across_pieces": 5,
+        "loot_tables": [
+          "latexcraft:chests/v3_str_dung_flooded_biolum_vault_hall",
+          "latexcraft:chests/v3_str_dung_flooded_biolum_vault_vault"
+        ]
+      },
+      {
+        "id": "latexcraft:v3_str_dung_molten_crucible_mines",
+        "tier": "underground_dungeon",
+        "y_range": [
+          -36,
+          -4
+        ],
+        "piece_count": 7,
+        "assembled_rooms": 17,
+        "assembled_span": [
+          85,
+          17,
+          85
+        ],
+        "chests_across_pieces": 11,
+        "spawners_across_pieces": 5,
+        "loot_tables": [
+          "latexcraft:chests/v3_str_dung_molten_crucible_mines_hall",
+          "latexcraft:chests/v3_str_dung_molten_crucible_mines_vault"
+        ]
+      },
+      {
+        "id": "latexcraft:v3_str_dung_abyssal_geode_prison",
+        "tier": "underground_dungeon",
+        "y_range": [
+          -30,
+          6
+        ],
+        "piece_count": 7,
+        "assembled_rooms": 17,
+        "assembled_span": [
+          85,
+          17,
+          85
+        ],
+        "chests_across_pieces": 11,
+        "spawners_across_pieces": 6,
+        "loot_tables": [
+          "latexcraft:chests/v3_str_dung_abyssal_geode_prison_hall",
+          "latexcraft:chests/v3_str_dung_abyssal_geode_prison_vault"
+        ]
+      },
+      {
+        "id": "latexcraft:v3_str_dung_containment_sublevel9",
+        "tier": "underground_dungeon",
+        "y_range": [
+          -20,
+          18
+        ],
+        "piece_count": 7,
+        "assembled_rooms": 17,
+        "assembled_span": [
+          85,
+          17,
+          85
+        ],
+        "chests_across_pieces": 11,
+        "spawners_across_pieces": 5,
+        "loot_tables": [
+          "latexcraft:chests/v3_str_dung_containment_sublevel9_hall",
+          "latexcraft:chests/v3_str_dung_containment_sublevel9_vault"
+        ]
+      },
+      {
+        "id": "latexcraft:v3_str_dung_deep_elastomer_reliquary",
+        "tier": "underground_dungeon",
+        "y_range": [
+          -44,
+          -16
+        ],
+        "piece_count": 7,
+        "assembled_rooms": 17,
+        "assembled_span": [
+          85,
+          17,
+          85
+        ],
+        "chests_across_pieces": 11,
+        "spawners_across_pieces": 6,
+        "loot_tables": [
+          "latexcraft:chests/v3_str_dung_deep_elastomer_reliquary_hall",
+          "latexcraft:chests/v3_str_dung_deep_elastomer_reliquary_vault"
+        ]
+      }
+    ]
+  }
+}

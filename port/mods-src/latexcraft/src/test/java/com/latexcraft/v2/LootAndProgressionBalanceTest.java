@@ -190,6 +190,7 @@ final class LootAndProgressionBalanceTest {
         validLatexItems = Set.copyOf(items);
 
         Set<String> entities = new HashSet<>(ModIdsV2.ENTITY_IDS);
+        entities.addAll(com.latexcraft.v3.V3TestRegistrySupport.allV3EntityIds());
         try (Stream<Path> s = Files.list(lootTableRoot.resolve("entities"))) {
             s.filter(p -> p.toString().endsWith(".json")).forEach(p -> {
                 String fn = p.getFileName().toString();
@@ -357,7 +358,8 @@ final class LootAndProgressionBalanceTest {
                         String shortId = spawnerEntity.substring(MOD_PREFIX.length());
                         assertTrue(validLatexEntities.contains(shortId),
                                 rel + ": spawner references unknown entity " + spawnerEntity);
-                        assertFalse(ALL_FIVE_BOSSES.contains(shortId),
+                        assertFalse(ALL_FIVE_BOSSES.contains(shortId)
+                                        || com.latexcraft.v3.V3TestRegistrySupport.allV3BossEntityIds().contains(shortId),
                                 rel + ": mob spawner must NEVER spawn boss " + spawnerEntity);
                     }
                 }
@@ -562,7 +564,8 @@ final class LootAndProgressionBalanceTest {
 
                     assertTrue(validLatexEntities.contains(shortId),
                             biomeId + "/" + cat + ": unregistered entity " + type);
-                    assertFalse(ALL_FIVE_BOSSES.contains(shortId),
+                    assertFalse(ALL_FIVE_BOSSES.contains(shortId)
+                                    || com.latexcraft.v3.V3TestRegistrySupport.allV3BossEntityIds().contains(shortId),
                             biomeId + "/" + cat + ": boss " + type + " forbidden in natural biome spawns");
                     assertTrue(seenInCategory.add(shortId),
                             biomeId + "/" + cat + ": duplicate mob spawn entry " + type);

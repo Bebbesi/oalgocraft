@@ -141,7 +141,8 @@ class SoundscapeIntegrityTest {
                 diskOggs.add(rel.substring(0, rel.length() - ".ogg".length()));
             });
         }
-        assertEquals(154, diskOggs.size(), "Expected 154 studio .ogg files on disk (152 v1..v9 + 2 v3 machines)");
+        assertEquals(213, diskOggs.size(),
+                "Expected 213 studio .ogg files on disk (152 v1..v9 + 2 Wave 1 V3 + 59 Wave 2 V3)");
         assertEquals(referencedOggs, diskOggs,
                 "Every .ogg file under assets/latexcraft/sounds/ must be referenced by sounds.json (zero orphans)");
     }
