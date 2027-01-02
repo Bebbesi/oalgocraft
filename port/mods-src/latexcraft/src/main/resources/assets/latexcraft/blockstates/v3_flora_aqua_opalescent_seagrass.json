@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_flora_aqua_opalescent_seagrass"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_opalescent_seagrass",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_opalescent_seagrass",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_opalescent_seagrass",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_opalescent_seagrass_alt"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_opalescent_seagrass_alt",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_opalescent_seagrass_alt",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_opalescent_seagrass_alt",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_opalescent_seagrass_var3"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_opalescent_seagrass_var3",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_opalescent_seagrass_var3",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_opalescent_seagrass_var3",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,5 +1,6 @@
 #version 430 compatibility
 
 #define GLOWING
+#define LATEX_DIMENSION_SHADER
 
-#include "/dimensions/all_vanilla_emissives.fsh"
+#include "/world0_Latex_Dimension/latex_vanilla_emissives.fsh"

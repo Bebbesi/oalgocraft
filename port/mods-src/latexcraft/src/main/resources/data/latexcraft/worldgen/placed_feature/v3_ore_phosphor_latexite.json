@@ -1,0 +1,28 @@
+{
+  "feature": "latexcraft:v3_ore_phosphor_latexite",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 7
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:trapezoid",
+        "min_inclusive": {
+          "absolute": -36
+        },
+        "max_inclusive": {
+          "absolute": 80
+        },
+        "plateau": 29
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

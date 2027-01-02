@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/leaves",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "all": "latexcraft:block/cinnabar_canopy_leaves_v2",
+    "particle": "latexcraft:block/cinnabar_canopy_leaves_v2"
+  }
+}

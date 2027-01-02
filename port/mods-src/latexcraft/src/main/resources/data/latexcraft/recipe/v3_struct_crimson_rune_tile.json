@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "FFF",
+    "FCF",
+    "FFF"
+  ],
+  "key": {
+    "F": "latexcraft:v3_struct_obsidian_latex_fortress_brick",
+    "C": "minecraft:crying_obsidian"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_crimson_rune_tile",
+    "count": 8
+  }
+}

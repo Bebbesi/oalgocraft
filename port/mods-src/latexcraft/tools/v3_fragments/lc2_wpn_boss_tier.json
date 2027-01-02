@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-wpn-boss-tier",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.weapon.boss.ModBossWeaponsV3",
+      "method": "register",
+      "order": 70
+    }
+  ],
+  "creative_tab_items": {
+    "weapons": [
+      "v3_leviathan_magma_cleaver",
+      "v3_inquisitor_judgment_halberd",
+      "v3_kraken_abyssal_scepter",
+      "v3_juggernaut_pilebunker_gauntlet",
+      "v3_seraph_prismatic_lance",
+      "v3_goomother_hive_blade"
+    ]
+  },
+  "lang_en": {
+    "item.latexcraft.v3_leviathan_magma_cleaver": "Leviathan's Magma Cleaver",
+    "item.latexcraft.v3_inquisitor_judgment_halberd": "Inquisitor's Judgment Halberd",
+    "item.latexcraft.v3_kraken_abyssal_scepter": "Kraken's Abyssal Scepter",
+    "item.latexcraft.v3_juggernaut_pilebunker_gauntlet": "Juggernaut's Pilebunker Gauntlet",
+    "item.latexcraft.v3_seraph_prismatic_lance": "Seraph's Prismatic Lance",
+    "item.latexcraft.v3_goomother_hive_blade": "Goo-Mother's Hive Blade",
+    "tooltip.latexcraft.v3_leviathan_magma_cleaver.lore": "Forged from the Obsidian Latex Leviathan's burning heart and Aether-Elastomer steel.",
+    "tooltip.latexcraft.v3_leviathan_magma_cleaver.ability": "Right-Click — Molten Caldera Fissure (5.5s CD): Tears a 14m volcanic molten-latex fissure line launching & scorching foes.",
+    "tooltip.latexcraft.v3_leviathan_magma_cleaver.passive": "Disables shields for 3s; melee strikes sear enemies in glowing molten black-latex coating.",
+    "tooltip.latexcraft.v3_inquisitor_judgment_halberd.lore": "Sanctified polearm forged from the Arch-Zealot High Inquisitor's crimson seal relic.",
+    "tooltip.latexcraft.v3_inquisitor_judgment_halberd.ability": "Right-Click — Binding Stakes & Crimson Halo (6s CD): Summons 6 steel-rubber stakes that tether foes & detonate a 7m crimson burst.",
+    "tooltip.latexcraft.v3_inquisitor_judgment_halberd.passive": "Extended 4.5-block polearm reach; sweeping strikes afflict foes with Weakness & snare.",
+    "tooltip.latexcraft.v3_kraken_abyssal_scepter.lore": "Crowned with the Bioluminescent Kraken-Empress's abyssal pearl and deep-trench elastomer.",
+    "tooltip.latexcraft.v3_kraken_abyssal_scepter.ability": "Right-Click — Abyssal Vortex (5s CD): Fires a swirling 15m bioluminescent vortex pulling foes inward & granting Conduit/Swim Surge.",
+    "tooltip.latexcraft.v3_kraken_abyssal_scepter.passive": "Strikes coat foes in bioluminescent goo and deal bonus hydro-magic damage in water or liquid latex.",
+    "tooltip.latexcraft.v3_juggernaut_pilebunker_gauntlet.lore": "Pressurized siege gauntlet built around the Ferro-Polymer Juggernaut's furnace reactor core.",
+    "tooltip.latexcraft.v3_juggernaut_pilebunker_gauntlet.ability": "Right-Click — Rocket-Punch Shockwave (5.5s CD): Hydraulic surge blasting a 6.5m cone with massive armor-shatter & knockback.",
+    "tooltip.latexcraft.v3_juggernaut_pilebunker_gauntlet.passive": "Grants +2 Armor, disables shields for 5s, and punches bonus armor-shatter through heavy plating.",
+    "tooltip.latexcraft.v3_seraph_prismatic_lance.lore": "Iridescent sky-lance crystallized from the Prismatic Resin Seraph's radiant crown.",
+    "tooltip.latexcraft.v3_seraph_prismatic_lance.ability": "Right-Click — Aerial Prismatic Lunge (4.5s CD): Soars forward with Slow Falling while fanning 5 piercing crystal shard rays.",
+    "tooltip.latexcraft.v3_seraph_prismatic_lance.passive": "Extended 4.75-block cavalry reach; airborne thrusts deal bonus radiant magic damage.",
+    "tooltip.latexcraft.v3_goomother_hive_blade.lore": "Living brood-blade grown from the Primordial Goo-Mother Hive's pulsing core.",
+    "tooltip.latexcraft.v3_goomother_hive_blade.ability": "Right-Click — Hive Tendril Eruption (5.5s CD): Erupts 8 ground tendrils applying max-tier Goo Coating V, Poison II & lifesteal.",
+    "tooltip.latexcraft.v3_goomother_hive_blade.passive": "Sweeping brood strikes drench foes in dense Black Goo and siphon vitality back to the wielder."
+  },
+  "lang_it": {
+    "item.latexcraft.v3_leviathan_magma_cleaver": "Mannaia Magmatica del Leviatano",
+    "item.latexcraft.v3_inquisitor_judgment_halberd": "Alabarda del Giudizio dell'Inquisitore",
+    "item.latexcraft.v3_kraken_abyssal_scepter": "Scettro Abissale della Kraken",
+    "item.latexcraft.v3_juggernaut_pilebunker_gauntlet": "Guanto Battipalo del Colosso",
+    "item.latexcraft.v3_seraph_prismatic_lance": "Lancia Prismatica del Serafino",
+    "item.latexcraft.v3_goomother_hive_blade": "Lama Alveare della Madre Melma",
+    "tooltip.latexcraft.v3_leviathan_magma_cleaver.lore": "Forgiata dal cuore ardente del Leviatano di Lattice d'Ossidiana e acciaio Etere-Elastomero.",
+    "tooltip.latexcraft.v3_leviathan_magma_cleaver.ability": "Tasto Destro — Fenditura di Caldera Fusa (Ricarica 5.5s): Apre una linea vulcanica di lattice fuso da 14m lanciando e ustionando i nemici.",
+    "tooltip.latexcraft.v3_leviathan_magma_cleaver.passive": "Disattiva gli scudi per 3s; i fendenti avvolgono i nemici in un rivestimento ardente di lattice nero fuso.",
+    "tooltip.latexcraft.v3_inquisitor_judgment_halberd.lore": "Arma ad asta consacrata forgiata dalla reliquia sigillo cremisi del Sommo Inquisitore del Lattice.",
+    "tooltip.latexcraft.v3_inquisitor_judgment_halberd.ability": "Tasto Destro — Paletti Vincolanti e Aureola Cremisi (Ricarica 6s): Evoca 6 paletti in acciaio-gomma che legano i nemici e rilasciano un'esplosione cremisi da 7m.",
+    "tooltip.latexcraft.v3_inquisitor_judgment_halberd.passive": "Portata estesa di 4.5 blocchi; gli ampi fendenti infliggono Debolezza e intrappolamento.",
+    "tooltip.latexcraft.v3_kraken_abyssal_scepter.lore": "Incoronato dalla perla abissale dell'Imperatrice Kraken Bioluminescente ed elastomero delle fosse.",
+    "tooltip.latexcraft.v3_kraken_abyssal_scepter.ability": "Tasto Destro — Vortice Abissale (Ricarica 5s): Scaglia un vortice bioluminescente da 15m che attira i nemici e conferisce Condotto e Slancio Acquatico.",
+    "tooltip.latexcraft.v3_kraken_abyssal_scepter.passive": "I colpi rivestono i nemici di melma bioluminescente e infliggono danni idro-magici extra in acqua o lattice liquido.",
+    "tooltip.latexcraft.v3_juggernaut_pilebunker_gauntlet.lore": "Guanto d'assedio pressurizzato costruito attorno al nucleo reattore del Colosso Ferro-Polimero.",
+    "tooltip.latexcraft.v3_juggernaut_pilebunker_gauntlet.ability": "Tasto Destro — Onda d'Urto Razzo-Pugno (Ricarica 5.5s): Scatto idraulico che investe un cono da 6.5m frantumando l'armatura nemica con forte contraccolpo.",
+    "tooltip.latexcraft.v3_juggernaut_pilebunker_gauntlet.passive": "Conferisce +2 Armatura, disattiva gli scudi per 5s e perfora le corazze pesanti con danni frantuma-armatura.",
+    "tooltip.latexcraft.v3_seraph_prismatic_lance.lore": "Lancia celeste iridescente cristallizzata dalla corona radiosa del Serafino di Resina Prismatica.",
+    "tooltip.latexcraft.v3_seraph_prismatic_lance.ability": "Tasto Destro — Affondo Aereo Prismatico (Ricarica 4.5s): Slancio in volo con Caduta Lenta scagliando un ventaglio di 5 raggi cristallini perforanti.",
+    "tooltip.latexcraft.v3_seraph_prismatic_lance.passive": "Portata da cavalleria estesa di 4.75 blocchi; gli affondi in aria infliggono danni magici radiosi aggiuntivi.",
+    "tooltip.latexcraft.v3_goomother_hive_blade.lore": "Spada vivente dell'alveare cresciuta dal nucleo pulsante della Madre Melma Primordiale del Lattice.",
+    "tooltip.latexcraft.v3_goomother_hive_blade.ability": "Tasto Destro — Eruzione di Tentacoli dell'Alveare (Ricarica 5.5s): Fa eruttare 8 tentacoli dal terreno applicando Rivestimento di Melma V, Veleno II e furto vitale.",
+    "tooltip.latexcraft.v3_goomother_hive_blade.passive": "I fendenti dell'alveare inzuppano i nemici di melma nera densa e drenano energia vitale verso il portatore."
+  },
+  "tags": {
+    "minecraft:item/swords": [
+      "latexcraft:v3_leviathan_magma_cleaver",
+      "latexcraft:v3_inquisitor_judgment_halberd",
+      "latexcraft:v3_kraken_abyssal_scepter",
+      "latexcraft:v3_juggernaut_pilebunker_gauntlet",
+      "latexcraft:v3_seraph_prismatic_lance",
+      "latexcraft:v3_goomother_hive_blade"
+    ],
+    "minecraft:item/enchantable/durability": [
+      "latexcraft:v3_leviathan_magma_cleaver",
+      "latexcraft:v3_inquisitor_judgment_halberd",
+      "latexcraft:v3_kraken_abyssal_scepter",
+      "latexcraft:v3_juggernaut_pilebunker_gauntlet",
+      "latexcraft:v3_seraph_prismatic_lance",
+      "latexcraft:v3_goomother_hive_blade"
+    ],
+    "c:item/tools/melee_weapon": [
+      "latexcraft:v3_leviathan_magma_cleaver",
+      "latexcraft:v3_inquisitor_judgment_halberd",
+      "latexcraft:v3_kraken_abyssal_scepter",
+      "latexcraft:v3_juggernaut_pilebunker_gauntlet",
+      "latexcraft:v3_seraph_prismatic_lance",
+      "latexcraft:v3_goomother_hive_blade"
+    ],
+    "latexcraft:item/v3_boss_weapons": [
+      "latexcraft:v3_leviathan_magma_cleaver",
+      "latexcraft:v3_inquisitor_judgment_halberd",
+      "latexcraft:v3_kraken_abyssal_scepter",
+      "latexcraft:v3_juggernaut_pilebunker_gauntlet",
+      "latexcraft:v3_seraph_prismatic_lance",
+      "latexcraft:v3_goomother_hive_blade"
+    ]
+  }
+}

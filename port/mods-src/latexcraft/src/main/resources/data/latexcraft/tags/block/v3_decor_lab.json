@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_decor_bulkhead_door",
+    "latexcraft:v3_decor_control_console",
+    "latexcraft:v3_decor_emergency_shutoff_lever",
+    "latexcraft:v3_decor_fluid_manifold_hub",
+    "latexcraft:v3_decor_hanging_hook_rack",
+    "latexcraft:v3_decor_hazard_beacon",
+    "latexcraft:v3_decor_industrial_floor_grate",
+    "latexcraft:v3_decor_pressure_gauge_panel",
+    "latexcraft:v3_decor_pressurized_pipe",
+    "latexcraft:v3_decor_pressurized_pipe_elbow",
+    "latexcraft:v3_decor_pressurized_pipe_straight",
+    "latexcraft:v3_decor_pressurized_pipe_valve",
+    "latexcraft:v3_decor_specimen_tube",
+    "latexcraft:v3_decor_steel_strut",
+    "latexcraft:v3_decor_vent_fan_louver"
+  ]
+}

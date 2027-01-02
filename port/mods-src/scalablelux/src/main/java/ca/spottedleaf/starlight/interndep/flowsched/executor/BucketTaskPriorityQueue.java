@@ -130,6 +130,23 @@ public class BucketTaskPriorityQueue {
         }
     }
 
+    /**
+     * Requeues a reset task at a previously captured pending priority without clobbering
+     * a concurrent {@link Task#pendingPriority} update from {@code changePriority}.
+     */
+    boolean requeueAtPending(Task task, int priority) {
+        if (priority < 0 || priority >= priorities.length) {
+            throw new IllegalArgumentException("Priority out of range");
+        }
+
+        if (task.changePriority(priority)) {
+            this.enqueue0(task, priority);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     public int size() {
         int estimate = 0;
         for (int i = 0; i < this.priorities.length; i++) {

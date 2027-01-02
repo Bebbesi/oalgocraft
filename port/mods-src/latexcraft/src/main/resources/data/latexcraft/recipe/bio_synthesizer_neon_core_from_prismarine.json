@@ -1,0 +1,18 @@
+{
+  "type": "latexcraft:bio_synthesis",
+  "primary": "latexcraft:bio_synthesizer_gel",
+  "fluid_amount": 1000,
+  "result": {
+    "id": "latexcraft:bio_synthesizer_neon_core",
+    "count": 3
+  },
+  "processing_time": 260,
+  "experience": 1.2,
+  "group": "bio_synthesizer_neon_core",
+  "secondary": "minecraft:heart_of_the_sea",
+  "byproduct": {
+    "id": "latexcraft:bio_synthesizer_light_module",
+    "count": 1
+  },
+  "byproduct_chance": 0.4
+}

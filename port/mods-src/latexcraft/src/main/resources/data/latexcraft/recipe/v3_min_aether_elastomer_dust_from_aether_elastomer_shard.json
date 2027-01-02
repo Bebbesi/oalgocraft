@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:aether_elastomer_shard"
+  ],
+  "result": {
+    "id": "latexcraft:aether_elastomer_dust",
+    "count": 2
+  }
+}

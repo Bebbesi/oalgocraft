@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "latexcraft:block/v3_struct_scorched_chrome_grating",
+    "particle": "latexcraft:block/v3_struct_scorched_chrome_grating"
+  },
+  "render_type": "minecraft:cutout"
+}

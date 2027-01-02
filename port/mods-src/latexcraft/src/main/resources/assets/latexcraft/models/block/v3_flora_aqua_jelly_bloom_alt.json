@@ -1,0 +1,446 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "all": "latexcraft:block/v3_flora_aqua_jelly_bloom",
+    "particle": "latexcraft:block/v3_flora_aqua_jelly_bloom"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0.5,
+        0
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        68,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.2,
+        0.5
+      ],
+      "scale": [
+        0.44,
+        0.44,
+        0.44
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        68,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.2,
+        0.5
+      ],
+      "scale": [
+        0.44,
+        0.44,
+        0.44
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    }
+  },
+  "elements": [
+    {
+      "name": "polyp_foot",
+      "from": [
+        5.35,
+        0.0,
+        4.35
+      ],
+      "to": [
+        11.75,
+        5.38,
+        10.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.25,
+            12.5,
+            9.25,
+            13.5
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            8.25,
+            12.5,
+            9.25,
+            13.5
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            8.25,
+            12.5,
+            9.25,
+            13.5
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            12.5,
+            9.25,
+            13.5
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            8.25,
+            12.5,
+            9.25,
+            13.5
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            8.25,
+            12.5,
+            9.25,
+            13.5
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "polyp_body",
+      "from": [
+        6.35,
+        5.38,
+        5.35
+      ],
+      "to": [
+        10.75,
+        8.78,
+        9.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.5,
+            6.25,
+            7.5,
+            8.25
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            5.5,
+            6.25,
+            7.5,
+            8.25
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            5.5,
+            6.25,
+            7.5,
+            8.25
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            5.5,
+            6.25,
+            7.5,
+            8.25
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            5.5,
+            6.25,
+            7.5,
+            8.25
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            5.5,
+            6.25,
+            7.5,
+            8.25
+          ],
+          "texture": "#all"
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "tentacles_a_0",
+      "from": [
+        1.35,
+        0.5,
+        7.55
+      ],
+      "to": [
+        15.75,
+        12.99,
+        7.55
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.55,
+          6.75,
+          7.55
+        ],
+        "axis": "y",
+        "angle": 45.0,
+        "rescale": true
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "tentacles_a_1",
+      "from": [
+        1.35,
+        0.5,
+        7.55
+      ],
+      "to": [
+        15.75,
+        12.99,
+        7.55
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.55,
+          6.75,
+          7.55
+        ],
+        "axis": "y",
+        "angle": -45.0,
+        "rescale": true
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "tentacles_b_0",
+      "from": [
+        2.25,
+        1.0,
+        7.55
+      ],
+      "to": [
+        14.85,
+        11.95,
+        7.55
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.55,
+          6.47,
+          7.55
+        ],
+        "axis": "y",
+        "angle": 22.5,
+        "rescale": true
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "tentacles_b_1",
+      "from": [
+        2.25,
+        1.0,
+        7.55
+      ],
+      "to": [
+        14.85,
+        11.95,
+        7.55
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.55,
+          6.47,
+          7.55
+        ],
+        "axis": "y",
+        "angle": -22.5,
+        "rescale": true
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

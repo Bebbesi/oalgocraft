@@ -428,13 +428,13 @@ class V63MarshCaveLandmarksTest {
             for (JsonElement el : tag.getAsJsonArray("values")) {
                 biomes.add(el.isJsonPrimitive() ? el.getAsString() : el.getAsJsonObject().get("id").getAsString());
             }
-            if (isCave) {
-                assertEquals(ALL_10_BIOMES, biomes, id + ": underground cave landmark must span all 10 biomes");
-            } else if ("pearlescent_lotus_monastery".equals(id)) {
-                assertEquals(Set.of("latexcraft:pearlescent_latex_marsh", "latexcraft:latex_basin"), biomes);
-            } else {
-                assertEquals(Set.of("latexcraft:bioluminescent_abyss_canyon"), biomes);
-            }
+            Set<String> expectedLegacy = isCave
+                    ? ALL_10_BIOMES
+                    : ("pearlescent_lotus_monastery".equals(id)
+                            ? Set.of("latexcraft:pearlescent_latex_marsh", "latexcraft:latex_basin")
+                            : Set.of("latexcraft:bioluminescent_abyss_canyon"));
+            com.latexcraft.v3.V3TestRegistrySupport.assertValidExpandedBiomeTag(
+                    expectedLegacy, biomes, dataRoot, id);
 
             // Loot Table under loot_table/chests/v63/<id>.json
             Path ltPath = dataRoot.resolve("loot_table/chests/v63/" + id + ".json");

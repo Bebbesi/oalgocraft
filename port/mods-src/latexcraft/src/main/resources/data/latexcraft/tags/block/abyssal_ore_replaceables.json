@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:vulcanized_basalt",
+    "latexcraft:crimson_resin_stone",
+    "latexcraft:metallic_rubber_shale",
+    "latexcraft:goo_infused_basalt",
+    "latexcraft:velvet_mossy_obsidian",
+    {
+      "id": "latexcraft:v3_geo_rock_abyssal_stone",
+      "required": false
+    },
+    {
+      "id": "latexcraft:v3_geo_rock_fractured_basalt",
+      "required": false
+    },
+    {
+      "id": "latexcraft:v3_geo_rock_basalt_rubber",
+      "required": false
+    },
+    {
+      "id": "latexcraft:v3_geo_rock_obsidian_cobble",
+      "required": false
+    }
+  ]
+}

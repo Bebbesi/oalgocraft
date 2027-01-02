@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "AM",
+    "MA"
+  ],
+  "key": {
+    "A": "latexcraft:v3_struct_vulcanized_ashlar_bricks",
+    "M": "minecraft:moss_block"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_weathered_temple_bricks",
+    "count": 4
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "latexcraft:v3_aqua_bioluminescent_trench",
+    "latexcraft:v3_aqua_luminous_kelp_abyss",
+    "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+    "latexcraft:v3_aqua_midnight_jellyfish_sea",
+    "latexcraft:v3_aqua_neon_coral_goo_reef",
+    "latexcraft:v3_aqua_sunken_resin_atoll"
+  ],
+  "spawners": [
+    {
+      "type": "latexcraft:v3_abyssal_star_jelly",
+      "weight": 26,
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 4
+      }
+    }
+  ]
+}

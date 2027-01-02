@@ -1,0 +1,636 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "all": "latexcraft:block/v3_flora_aqua_thermal_tube_worm",
+    "particle": "latexcraft:block/v3_flora_aqua_thermal_tube_worm"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0.5,
+        0
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        68,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.2,
+        0.5
+      ],
+      "scale": [
+        0.44,
+        0.44,
+        0.44
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        68,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.2,
+        0.5
+      ],
+      "scale": [
+        0.44,
+        0.44,
+        0.44
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    }
+  },
+  "elements": [
+    {
+      "name": "tube_a",
+      "from": [
+        6.2,
+        0.0,
+        6.2
+      ],
+      "to": [
+        9.4,
+        12.1,
+        9.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "plume_a",
+      "from": [
+        5.6,
+        12.1,
+        5.6
+      ],
+      "to": [
+        10.0,
+        14.1,
+        10.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "tube_b",
+      "from": [
+        2.8,
+        0.0,
+        7.2
+      ],
+      "to": [
+        5.4,
+        9.63,
+        9.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "plume_b",
+      "from": [
+        2.4,
+        9.63,
+        6.8
+      ],
+      "to": [
+        5.8,
+        11.43,
+        10.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "tube_c",
+      "from": [
+        10.2,
+        0.0,
+        4.4
+      ],
+      "to": [
+        12.6,
+        8.06,
+        6.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "plume_c",
+      "from": [
+        9.8,
+        8.06,
+        4.0
+      ],
+      "to": [
+        13.0,
+        9.66,
+        7.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "gill_feathers_0",
+      "from": [
+        1.55,
+        2.0,
+        7.55
+      ],
+      "to": [
+        15.55,
+        15.3,
+        7.55
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.55,
+          8.65,
+          7.55
+        ],
+        "axis": "y",
+        "angle": 45.0,
+        "rescale": true
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "gill_feathers_1",
+      "from": [
+        1.55,
+        2.0,
+        7.55
+      ],
+      "to": [
+        15.55,
+        15.3,
+        7.55
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.55,
+          8.65,
+          7.55
+        ],
+        "axis": "y",
+        "angle": -45.0,
+        "rescale": true
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:abyssal_aether_elastomer_ore",
+    "latexcraft:abyssal_aluminum_ore",
+    "latexcraft:abyssal_carbon_shale_ore",
+    "latexcraft:abyssal_chrome_ferrite_ore",
+    "latexcraft:abyssal_cinnabar_resin_ore",
+    "latexcraft:abyssal_coal_ore",
+    "latexcraft:abyssal_copper_ore",
+    "latexcraft:abyssal_diamond_ore",
+    "latexcraft:abyssal_elastium_ore",
+    "latexcraft:abyssal_emerald_ore",
+    "latexcraft:abyssal_ferro_polymer_ore",
+    "latexcraft:abyssal_gold_ore",
+    "latexcraft:abyssal_iron_ore",
+    "latexcraft:abyssal_lapis_ore",
+    "latexcraft:abyssal_latexite_ore",
+    "latexcraft:abyssal_nickel_ore",
+    "latexcraft:abyssal_obsidian_quartz_ore",
+    "latexcraft:abyssal_phosphor_latexite_ore",
+    "latexcraft:abyssal_platinum_ore",
+    "latexcraft:abyssal_prismatic_amber_ore",
+    "latexcraft:abyssal_redstone_ore",
+    "latexcraft:abyssal_silicone_beryl_ore",
+    "latexcraft:abyssal_silver_ore",
+    "latexcraft:abyssal_vulcanite_ore",
+    "latexcraft:abyssal_zinc_ore"
+  ]
+}

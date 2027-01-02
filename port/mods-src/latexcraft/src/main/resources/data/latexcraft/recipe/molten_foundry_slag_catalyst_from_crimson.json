@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:molten_alloying",
+  "primary": "latexcraft:crimson_crystal_cluster",
+  "secondary": "minecraft:blaze_powder",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:molten_foundry_slag_catalyst",
+    "count": 2
+  },
+  "cooking_time": 180,
+  "experience": 0.9,
+  "group": "molten_foundry_slag_catalyst"
+}

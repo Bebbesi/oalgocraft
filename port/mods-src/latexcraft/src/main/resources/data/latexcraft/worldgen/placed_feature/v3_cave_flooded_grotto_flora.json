@@ -1,0 +1,132 @@
+{
+  "feature": "latexcraft:v3_cave_flooded_grotto_flora",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 14
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": {
+          "absolute": -48
+        },
+        "max_inclusive": {
+          "absolute": 42
+        }
+      }
+    },
+    {
+      "type": "minecraft:environment_scan",
+      "direction_of_search": "down",
+      "max_steps": 14,
+      "allowed_search_condition": {
+        "type": "minecraft:matching_blocks",
+        "blocks": [
+          "latexcraft:black_liquid_latex_block",
+          "latexcraft:white_liquid_latex_block",
+          "latexcraft:liquid_goo_block",
+          "minecraft:water"
+        ]
+      },
+      "target_condition": {
+        "type": "minecraft:matching_blocks",
+        "blocks": [
+          "latexcraft:vulcanized_basalt",
+          "latexcraft:goo_infused_basalt",
+          "latexcraft:crimson_resin_stone",
+          "latexcraft:resin_veined_slate",
+          "latexcraft:striated_rubber_strata",
+          "latexcraft:metallic_rubber_shale",
+          "latexcraft:pearlescent_latex_shale",
+          "latexcraft:rubber_waste_rock",
+          "latexcraft:vulcanized_cobble",
+          "latexcraft:mossy_vulcanized_cobble",
+          "latexcraft:citadel_slate_block",
+          "latexcraft:glossy_obsidian_turf",
+          "latexcraft:velvet_mossy_obsidian",
+          "latexcraft:cracked_amethyst_basalt",
+          "latexcraft:cracked_rose_quartz_basalt",
+          "latexcraft:rose_quartz_veined_slate",
+          "latexcraft:mossy_rubber_slate",
+          "latexcraft:glowing_mycelium_turf",
+          "latexcraft:amethyst_geode_bricks",
+          "latexcraft:iridescent_obsidian_pillar_rock",
+          "latexcraft:latex_basin_mud",
+          "latexcraft:citadel_slate_tiles",
+          "latexcraft:vulcanized_basalt_bricks",
+          "latexcraft:cracked_vulcanized_basalt_bricks"
+        ]
+      }
+    },
+    {
+      "type": "minecraft:offset",
+      "x": 0,
+      "y": 1,
+      "z": 0
+    },
+    {
+      "type": "minecraft:surface_relative_threshold_filter",
+      "heightmap": "OCEAN_FLOOR_WG",
+      "max_inclusive": -5
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:all_of",
+        "predicates": [
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": [
+              "latexcraft:black_liquid_latex_block",
+              "latexcraft:white_liquid_latex_block",
+              "latexcraft:liquid_goo_block",
+              "minecraft:water"
+            ]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": [
+              "latexcraft:vulcanized_basalt",
+              "latexcraft:goo_infused_basalt",
+              "latexcraft:crimson_resin_stone",
+              "latexcraft:resin_veined_slate",
+              "latexcraft:striated_rubber_strata",
+              "latexcraft:metallic_rubber_shale",
+              "latexcraft:pearlescent_latex_shale",
+              "latexcraft:rubber_waste_rock",
+              "latexcraft:vulcanized_cobble",
+              "latexcraft:mossy_vulcanized_cobble",
+              "latexcraft:citadel_slate_block",
+              "latexcraft:glossy_obsidian_turf",
+              "latexcraft:velvet_mossy_obsidian",
+              "latexcraft:cracked_amethyst_basalt",
+              "latexcraft:cracked_rose_quartz_basalt",
+              "latexcraft:rose_quartz_veined_slate",
+              "latexcraft:mossy_rubber_slate",
+              "latexcraft:glowing_mycelium_turf",
+              "latexcraft:amethyst_geode_bricks",
+              "latexcraft:iridescent_obsidian_pillar_rock",
+              "latexcraft:latex_basin_mud",
+              "latexcraft:citadel_slate_tiles",
+              "latexcraft:vulcanized_basalt_bricks",
+              "latexcraft:cracked_vulcanized_basalt_bricks"
+            ],
+            "offset": [
+              0,
+              -1,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

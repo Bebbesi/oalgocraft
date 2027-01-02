@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/fence_post",
+  "textures": {
+    "texture": "latexcraft:block/crystal_blossom_planks"
+  }
+}

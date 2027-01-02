@@ -1,0 +1,18 @@
+{
+  "type": "latexcraft:bio_synthesis",
+  "primary": "latexcraft:bio_synthesizer_gel",
+  "fluid_amount": 500,
+  "result": {
+    "id": "latexcraft:bio_synthesizer_light_module",
+    "count": 2
+  },
+  "processing_time": 200,
+  "experience": 0.75,
+  "group": "bio_synthesizer_light_module",
+  "secondary": "minecraft:sea_lantern",
+  "byproduct": {
+    "id": "minecraft:prismarine_crystals",
+    "count": 1
+  },
+  "byproduct_chance": 0.25
+}

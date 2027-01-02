@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:chrome_ferrite_plate",
+    "latexcraft:elastium_sheet",
+    "latexcraft:ferro_polymer_plate"
+  ]
+}

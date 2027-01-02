@@ -1,0 +1,15 @@
+{
+  "type": "latexcraft:industrial_vulcanizing",
+  "primary": "latexcraft:vulcanizer_rubber_sheet",
+  "fluid_kind": "any_latex",
+  "fluid_amount": 500,
+  "min_heat": 180,
+  "result": {
+    "id": "latexcraft:rubber_block",
+    "count": 2
+  },
+  "cooking_time": 150,
+  "fe_per_tick": 32,
+  "experience": 0.5,
+  "group": "rubber_block"
+}

@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_str_sm_abyssal_sonar_marker",
+    "latexcraft:v3_str_sm_amber_sap_collecting_post",
+    "latexcraft:v3_str_sm_catacomb_bone_reliquary",
+    "latexcraft:v3_str_sm_cavern_drill_cache",
+    "latexcraft:v3_str_sm_chrome_relay_pylon",
+    "latexcraft:v3_str_sm_cinder_explorer_camp",
+    "latexcraft:v3_str_sm_emissive_spire_waystone",
+    "latexcraft:v3_str_sm_fanatic_roadside_totem",
+    "latexcraft:v3_str_sm_mirror_flat_altar",
+    "latexcraft:v3_str_sm_molten_vent_shrine",
+    "latexcraft:v3_str_sm_mossy_vine_gazebo",
+    "latexcraft:v3_str_sm_obsidian_lava_obelisk",
+    "latexcraft:v3_str_sm_prismatic_crystal_cairn",
+    "latexcraft:v3_str_sm_reef_lantern_shrine",
+    "latexcraft:v3_str_sm_rubber_tapper_shack",
+    "latexcraft:v3_str_sm_spore_lantern_shrine",
+    "latexcraft:v3_str_sm_subterranean_goo_trap_alcove",
+    "latexcraft:v3_str_sm_sunken_phosphor_buoy",
+    "latexcraft:v3_str_sm_tidal_coral_cairn",
+    "latexcraft:v3_str_sm_weeping_canopy_shrine"
+  ]
+}

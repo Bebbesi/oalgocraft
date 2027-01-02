@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PMP",
+    "RSR",
+    "POP"
+  ],
+  "key": {
+    "P": "latexcraft:ferro_polymer_plate",
+    "M": "latexcraft:steel_laminator_ballistic_mesh",
+    "R": "latexcraft:rubber_steel_ingot",
+    "S": "minecraft:shield",
+    "O": "latexcraft:processed_latex_orb"
+  },
+  "result": {
+    "id": "latexcraft:v3_ferro_polymer_riot_shield",
+    "count": 1
+  }
+}

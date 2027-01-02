@@ -1,0 +1,43 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "latexcraft:v3_crys_fanatic_cathedral_wastes",
+    "latexcraft:v3_cave_sunken_fanatic_catacombs",
+    "latexcraft:v3_crys_alabaster_rubber_terraces",
+    "latexcraft:v3_crys_cinnabar_crystal_steppe",
+    "latexcraft:v3_crys_sovereign_crown_plateau",
+    "latexcraft:containment_citadel_grounds",
+    "latexcraft:obsidian_spire_highlands",
+    "latexcraft:v3_crys_shattered_containment_grounds"
+  ],
+  "spawners": [
+    {
+      "type": "latexcraft:v3_fanatic_acolyte",
+      "weight": 40,
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 3
+      }
+    },
+    {
+      "type": "latexcraft:v3_fanatic_flagellant",
+      "weight": 30,
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 2
+      }
+    },
+    {
+      "type": "latexcraft:v3_fanatic_chorister",
+      "weight": 22,
+      "count": 1
+    },
+    {
+      "type": "latexcraft:v3_fanatic_cenobite_warden",
+      "weight": 14,
+      "count": 1
+    }
+  ]
+}

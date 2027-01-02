@@ -1,0 +1,30 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 1304450579,
+    "separation": 11,
+    "spacing": 24
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:v3_str_sm_fanatic_roadside_totem",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_sm_prismatic_crystal_cairn",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_sm_chrome_relay_pylon",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_sm_mirror_flat_altar",
+      "weight": 3
+    }
+  ]
+}

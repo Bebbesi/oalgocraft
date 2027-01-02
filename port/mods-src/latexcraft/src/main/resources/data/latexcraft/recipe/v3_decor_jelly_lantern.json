@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " C ",
+    "GLG",
+    " T "
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "G": "latexcraft:glowing_latex_coral_fan",
+    "L": "latexcraft:cyan_latex_block",
+    "T": "latexcraft:latex_strap"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_jelly_lantern",
+    "count": 2
+  }
+}

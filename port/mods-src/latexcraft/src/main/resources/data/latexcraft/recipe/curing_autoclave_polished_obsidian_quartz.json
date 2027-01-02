@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:autoclaving",
+  "primary": "latexcraft:obsidian_quartz_shard",
+  "fluid_type": "molten_latex",
+  "fluid_amount": 500,
+  "required_pressure": 650,
+  "result": {
+    "id": "latexcraft:polished_obsidian_quartz",
+    "count": 2
+  },
+  "curing_time": 200,
+  "fe_per_tick": 32,
+  "experience": 0.85,
+  "preserve_components": false,
+  "group": "curing_autoclave",
+  "reagent": "latexcraft:cinnabar_dust"
+}

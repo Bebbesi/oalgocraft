@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:carbon_black_block"
+  ],
+  "result": {
+    "id": "latexcraft:carbon_black_dust",
+    "count": 9
+  }
+}

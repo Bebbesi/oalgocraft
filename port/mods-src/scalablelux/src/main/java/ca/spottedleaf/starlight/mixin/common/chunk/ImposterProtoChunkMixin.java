@@ -10,7 +10,7 @@ import net.minecraft.world.level.chunk.PalettedContainerFactory;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.levelgen.blending.BlendingData;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -64,5 +64,20 @@ public abstract class ImposterProtoChunkMixin extends ProtoChunk implements Exte
     @Override
     public void scalablelux$setBlockEmptinessMap(final boolean[] emptinessMap) {
         ((ExtendedChunk)this.wrapped).scalablelux$setBlockEmptinessMap(emptinessMap);
+    }
+
+    @Override
+    public int scalablelux$getHighestNonEmptySkySection() {
+        return ((ExtendedChunk)this.wrapped).scalablelux$getHighestNonEmptySkySection();
+    }
+
+    @Override
+    public void scalablelux$setHighestNonEmptySkySection(final int sectionY) {
+        ((ExtendedChunk)this.wrapped).scalablelux$setHighestNonEmptySkySection(sectionY);
+    }
+
+    @Override
+    public boolean scalablelux$usingStarlight() {
+        return ((ExtendedChunk)this.wrapped).scalablelux$usingStarlight();
     }
 }

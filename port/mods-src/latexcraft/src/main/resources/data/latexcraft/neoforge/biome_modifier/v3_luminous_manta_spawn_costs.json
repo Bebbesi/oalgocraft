@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_spawn_costs",
+  "biomes": "#latexcraft:is_aquatic_latex",
+  "entity_types": [
+    "latexcraft:v3_luminous_manta_ray"
+  ],
+  "spawn_cost": {
+    "energy_budget": 0.45,
+    "charge": 0.55
+  }
+}

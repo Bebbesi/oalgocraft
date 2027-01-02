@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "latexcraft:vulcanized_silicone_beryl_ore",
+  "result": {
+    "id": "latexcraft:refined_silicone"
+  },
+  "experience": 0.85,
+  "cookingtime": 200
+}

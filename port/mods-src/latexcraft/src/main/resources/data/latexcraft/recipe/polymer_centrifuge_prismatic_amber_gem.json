@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:centrifuging",
+  "input": "latexcraft:prismatic_amber_gem",
+  "primary_output": {
+    "id": "latexcraft:prismatic_amber_dust",
+    "count": 2
+  },
+  "byproduct_output": {
+    "id": "latexcraft:phosphor_dust",
+    "count": 1
+  },
+  "byproduct_chance": 0.6,
+  "process_time": 180,
+  "fe_per_tick": 28,
+  "experience": 0.8,
+  "group": "polymer_centrifuge"
+}

@@ -102,7 +102,8 @@ public final class LatexCavernAmbienceFx {
     private static final double DRIP_GRAVITY = 0.014;
     private static final double DRIP_TERMINAL_VY = -0.34;
 
-    private static final int MIN_AUDIO_SEPARATION_TICKS = 35;
+    private static final int MIN_AUDIO_SEPARATION_TICKS = 110;
+    private static final int CAVERN_AUDIO_PACING_MULTIPLIER = 2;
 
     // Pre-allocated immutable DustParticleOptions (zero per-tick heap allocations)
     private static final DustParticleOptions SPORE_ROSE_MAGENTA =
@@ -668,33 +669,33 @@ public final class LatexCavernAmbienceFx {
             long gameTime,
             float intensity
     ) {
-        if (nextDripAudioTick == Long.MIN_VALUE || gameTime + 600L < nextDripAudioTick) {
-            nextDripAudioTick = gameTime + computeDripAudioCooldownTicks(intensity, rand.nextFloat()) / 2;
+        if (nextDripAudioTick == Long.MIN_VALUE || gameTime + 1200L < nextDripAudioTick) {
+            nextDripAudioTick = gameTime + computeDripAudioCooldownTicks(intensity, rand.nextFloat());
         }
-        if (nextChimeAudioTick == Long.MIN_VALUE || gameTime + 800L < nextChimeAudioTick) {
-            nextChimeAudioTick = gameTime + computeChimeAudioCooldownTicks(intensity, rand.nextFloat()) / 2;
+        if (nextChimeAudioTick == Long.MIN_VALUE || gameTime + 1600L < nextChimeAudioTick) {
+            nextChimeAudioTick = gameTime + computeChimeAudioCooldownTicks(intensity, rand.nextFloat());
         }
 
         if (gameTime >= nextDripAudioTick) {
-            nextDripAudioTick = gameTime + computeDripAudioCooldownTicks(intensity, rand.nextFloat());
+            nextDripAudioTick = gameTime + (long) computeDripAudioCooldownTicks(intensity, rand.nextFloat()) * CAVERN_AUDIO_PACING_MULTIPLIER;
             if (nextChimeAudioTick < gameTime + MIN_AUDIO_SEPARATION_TICKS) {
                 nextChimeAudioTick = gameTime + MIN_AUDIO_SEPARATION_TICKS;
             }
             SoundEvent dripSound = resolveAmbientDripSound();
             if (dripSound != null) {
-                playDistantCavernSound(level, rand, px, py, pz, dripSound, intensity, 4.5, 9.0, 0.86f, 0.28f);
+                playDistantCavernSound(level, rand, px, py, pz, dripSound, intensity, 5.5, 10.5, 0.86f, 0.24f);
             }
             return;
         }
 
         if (gameTime >= nextChimeAudioTick) {
-            nextChimeAudioTick = gameTime + computeChimeAudioCooldownTicks(intensity, rand.nextFloat());
+            nextChimeAudioTick = gameTime + (long) computeChimeAudioCooldownTicks(intensity, rand.nextFloat()) * CAVERN_AUDIO_PACING_MULTIPLIER;
             if (nextDripAudioTick < gameTime + MIN_AUDIO_SEPARATION_TICKS) {
                 nextDripAudioTick = gameTime + MIN_AUDIO_SEPARATION_TICKS;
             }
             SoundEvent chimeSound = resolveCrystalChimeSound();
             if (chimeSound != null) {
-                playDistantCavernSound(level, rand, px, py, pz, chimeSound, intensity, 6.0, 11.5, 0.92f, 0.24f);
+                playDistantCavernSound(level, rand, px, py, pz, chimeSound, intensity, 7.0, 12.5, 0.92f, 0.20f);
             }
         }
     }

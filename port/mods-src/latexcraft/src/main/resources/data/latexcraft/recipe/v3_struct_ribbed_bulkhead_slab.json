@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "latexcraft:v3_struct_ribbed_bulkhead"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_ribbed_bulkhead_slab",
+    "count": 6
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:delta_feature",
+  "contents": {
+    "id": "latexcraft:molten_latex_block",
+    "properties": {
+      "level": "0"
+    }
+  },
+  "rim": "latexcraft:v3_geo_rock_molten_veined",
+  "size": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 4,
+    "max_inclusive": 8
+  },
+  "rim_size": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 1,
+    "max_inclusive": 3
+  }
+}

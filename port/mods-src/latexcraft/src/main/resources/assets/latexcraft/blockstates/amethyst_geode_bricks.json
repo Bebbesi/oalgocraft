@@ -1,7 +1,33 @@
 {
   "variants": {
-    "": {
-      "model": "latexcraft:block/amethyst_geode_bricks"
-    }
+    "": [
+      {
+        "model": "latexcraft:block/amethyst_geode_bricks",
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/amethyst_geode_bricks",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/amethyst_geode_bricks_v2",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/amethyst_geode_bricks_v2",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/amethyst_geode_bricks_v3",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/amethyst_geode_bricks_v3",
+        "y": 180,
+        "weight": 3
+      }
+    ]
   }
 }

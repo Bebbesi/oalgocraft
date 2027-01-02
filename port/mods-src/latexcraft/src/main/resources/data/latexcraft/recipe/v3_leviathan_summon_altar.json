@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "VQV",
+    "CMC",
+    "BBB"
+  ],
+  "key": {
+    "V": "latexcraft:vulcanite_ingot",
+    "Q": "latexcraft:polished_obsidian_quartz",
+    "C": "latexcraft:cinnabar_crystal",
+    "M": "latexcraft:molten_latex_bucket",
+    "B": "latexcraft:v3_struct_obsidian_latex_fortress_brick"
+  },
+  "result": {
+    "id": "latexcraft:v3_leviathan_summon_altar",
+    "count": 1
+  }
+}

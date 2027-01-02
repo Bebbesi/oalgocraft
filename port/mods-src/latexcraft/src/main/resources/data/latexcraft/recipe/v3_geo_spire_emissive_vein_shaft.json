@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "E",
+    "O",
+    "E"
+  ],
+  "key": {
+    "E": "latexcraft:v3_geo_rock_emissive_cracked",
+    "O": "latexcraft:v3_geo_spire_vulcanized_shaft"
+  },
+  "result": {
+    "id": "latexcraft:v3_geo_spire_emissive_vein_shaft",
+    "count": 2
+  }
+}

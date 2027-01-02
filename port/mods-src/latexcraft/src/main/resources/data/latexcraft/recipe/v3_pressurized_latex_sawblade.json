@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " CP",
+    "CSP",
+    "HM "
+  ],
+  "key": {
+    "C": "latexcraft:chrome_ferrite_plate",
+    "P": "latexcraft:chrome_ferrite_ingot",
+    "S": "latexcraft:steel_laminator_hydraulic_seal",
+    "H": "latexcraft:polymer_extruder_weapon_chassis",
+    "M": "latexcraft:vacuum_condenser_mist_canister"
+  },
+  "result": {
+    "id": "latexcraft:v3_pressurized_latex_sawblade",
+    "count": 1
+  }
+}

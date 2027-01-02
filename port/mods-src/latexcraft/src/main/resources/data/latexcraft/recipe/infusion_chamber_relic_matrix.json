@@ -1,0 +1,15 @@
+{
+  "type": "latexcraft:latex_infusion",
+  "base": "latexcraft:obsidian_latex_crystal",
+  "core": "latexcraft:bio_synthesizer_neon_core",
+  "fluid_amount": 1000,
+  "min_pressure": 400,
+  "result": {
+    "id": "latexcraft:infusion_chamber_relic_matrix",
+    "count": 1
+  },
+  "processing_time": 280,
+  "experience": 1.25,
+  "group": "infusion_chamber_relic_matrix",
+  "catalyst": "latexcraft:infusion_chamber_coil_cell"
+}

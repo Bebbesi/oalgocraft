@@ -1,0 +1,15 @@
+{
+  "type": "latexcraft:latex_infusion",
+  "base": "latexcraft:ferro_polymer_plate",
+  "core": "latexcraft:chrome_ferrite_plate",
+  "fluid_amount": 500,
+  "min_pressure": 150,
+  "result": {
+    "id": "latexcraft:infusion_chamber_weapon_blank",
+    "count": 3
+  },
+  "processing_time": 180,
+  "experience": 0.9,
+  "group": "infusion_chamber_weapon_blank",
+  "catalyst": "latexcraft:elastium_sheet"
+}

@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_boss_arena_abyssal_maw",
+    "latexcraft:v3_boss_arena_brood_nexus",
+    "latexcraft:v3_boss_arena_caldera_crucible",
+    "latexcraft:v3_boss_arena_fanatic_basilica",
+    "latexcraft:v3_boss_arena_prismatic_sanctum",
+    "latexcraft:v3_boss_arena_titan_foundry"
+  ]
+}

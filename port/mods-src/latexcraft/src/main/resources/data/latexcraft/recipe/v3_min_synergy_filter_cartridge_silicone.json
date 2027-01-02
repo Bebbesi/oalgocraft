@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " N ",
+    "SCS",
+    " N "
+  ],
+  "key": {
+    "N": "latexcraft:elastium_nugget",
+    "S": "latexcraft:refined_silicone",
+    "C": "latexcraft:carbon_black_dust"
+  },
+  "result": {
+    "id": "latexcraft:filter_cartridge",
+    "count": 2
+  }
+}

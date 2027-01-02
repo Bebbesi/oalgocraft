@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_goomother_summon_altar",
+    "latexcraft:v3_inquisitor_summon_altar",
+    "latexcraft:v3_juggernaut_summon_altar",
+    "latexcraft:v3_kraken_summon_altar",
+    "latexcraft:v3_seraph_summon_altar"
+  ]
+}

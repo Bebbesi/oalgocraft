@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BPB",
+    "PSP",
+    "BPB"
+  ],
+  "key": {
+    "B": "latexcraft:black_latex_block",
+    "P": "latexcraft:phosphor_dust",
+    "S": "latexcraft:refined_silicone"
+  },
+  "result": {
+    "id": "latexcraft:cyan_latex_block",
+    "count": 4
+  }
+}

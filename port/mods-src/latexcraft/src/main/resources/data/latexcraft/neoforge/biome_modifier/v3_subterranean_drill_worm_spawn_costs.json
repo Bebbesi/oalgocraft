@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_spawn_costs",
+  "biomes": "#latexcraft:is_cavern_latex",
+  "entity_types": "latexcraft:v3_subterranean_drill_worm",
+  "spawn_cost": {
+    "energy_budget": 0.45,
+    "charge": 0.85
+  }
+}

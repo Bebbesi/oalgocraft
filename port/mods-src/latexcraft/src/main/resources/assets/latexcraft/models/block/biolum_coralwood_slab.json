@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "latexcraft:block/biolum_coralwood_planks",
+    "side": "latexcraft:block/biolum_coralwood_planks",
+    "top": "latexcraft:block/biolum_coralwood_planks"
+  }
+}

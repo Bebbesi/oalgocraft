@@ -6,6 +6,7 @@ import com.latexcraft.entity.LatexGooProjectileEntity;
 import com.latexcraft.v2.LatexV2Contracts;
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -380,6 +381,18 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
     }
 
     @Override
+    public int getAmbientSoundInterval() {
+        return 260;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
         return ModSoundsV2.GRATE_CLANK.get();
     }
@@ -396,7 +409,7 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
 
     @Override
     protected float getSoundVolume() {
-        return 0.68f;
+        return 0.62f;
     }
 
     @Override

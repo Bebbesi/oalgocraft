@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:molten_alloying",
+  "primary": "latexcraft:raw_vulcanite",
+  "secondary": "latexcraft:cinnabar_crystal",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:molten_foundry_slag_catalyst",
+    "count": 3
+  },
+  "cooking_time": 160,
+  "experience": 1.15,
+  "group": "molten_foundry_slag_catalyst"
+}

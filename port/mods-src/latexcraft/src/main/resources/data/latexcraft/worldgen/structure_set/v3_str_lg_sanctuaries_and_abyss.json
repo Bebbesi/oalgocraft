@@ -1,0 +1,30 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "other_set": "latexcraft:leviathan_citadel",
+      "chunk_count": 4
+    },
+    "salt": 1344198433,
+    "separation": 25,
+    "spacing": 54
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:v3_str_lg_sunken_aqueduct_ruins",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_lg_abyssal_dome_station",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_lg_hollow_tree_sanctuary",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_lg_alchemical_conservatory",
+      "weight": 3
+    }
+  ]
+}

@@ -6,7 +6,23 @@
       "xz_scale": 1.0,
       "y_scale": 0.5
     },
-    "exclusion": 1.0,
+    "exclusion": {
+      "type": "minecraft:min",
+      "left": {
+        "type": "minecraft:sub",
+        "left": -0.225,
+        "right": "latexcraft:v3/erosion"
+      },
+      "right": {
+        "type": "minecraft:max",
+        "left": {
+          "type": "minecraft:sub",
+          "left": "latexcraft:v3/depth",
+          "right": 0.85
+        },
+        "right": 0.0
+      }
+    },
     "fluid_level_floodedness": {
       "type": "minecraft:noise",
       "noise": "minecraft:aquifer_fluid_level_floodedness",
@@ -19,43 +35,37 @@
       "xz_scale": 1.0,
       "y_scale": 0.7142857142857143
     },
-    "lava": {
-      "type": "minecraft:noise",
-      "noise": "minecraft:aquifer_lava",
-      "xz_scale": 1.0,
-      "y_scale": 1.0
-    },
-    "surface_level": {
-      "type": "minecraft:cache",
-      "input": {
-        "type": "minecraft:find_top_surface",
-        "cell_height": 8,
-        "density": {
-          "type": "minecraft:add",
-          "left": "latexcraft:latex_base_terrain",
-          "right": -0.35
-        },
-        "lower_bound": 0,
-        "upper_bound": 192.0
-      }
-    }
+    "lava": 0.0,
+    "surface_level": "latexcraft:v3/preliminary_surface_level"
   },
   "debug_functions": [
     {
-      "function": "latexcraft:latex_final_density",
-      "label": "Latex Final Density"
+      "function": "latexcraft:v3/final_density",
+      "label": "Latex V3 Final Density"
     },
     {
-      "function": "latexcraft:latex_continents",
-      "label": "Latex Continents"
+      "function": "latexcraft:v3/continents",
+      "label": "Latex V3 Continents"
     },
     {
-      "function": "latexcraft:latex_peaks_valleys",
-      "label": "Latex Peaks/Valleys"
+      "function": "latexcraft:v3/erosion",
+      "label": "Latex V3 Erosion"
     },
     {
-      "function": "latexcraft:latex_caves",
-      "label": "Latex Caves"
+      "function": "latexcraft:v3/peaks_valleys",
+      "label": "Latex V3 Peaks/Valleys"
+    },
+    {
+      "function": "latexcraft:v3/depth",
+      "label": "Latex V3 Depth"
+    },
+    {
+      "function": "latexcraft:v3/caves",
+      "label": "Latex V3 Caves"
+    },
+    {
+      "function": "latexcraft:v3/preliminary_surface_level",
+      "label": "Latex V3 Prelim Surface"
     }
   ],
   "default_fluid": "latexcraft:black_liquid_latex_block",
@@ -63,56 +73,49 @@
   "legacy_random_source": false,
   "material_rule": "latexcraft:latex_dimension",
   "noise": {
-    "height": 256,
-    "min_y": 0
+    "height": 384,
+    "min_y": -64
   },
   "noise_router": {
     "chunk_surface_level": {
       "type": "minecraft:add",
-      "left": 74.0,
+      "left": 76.0,
       "right": {
         "type": "minecraft:mul",
-        "left": "latexcraft:latex_continents",
-        "right": 26.0
+        "left": "latexcraft:v3/continents",
+        "right": 34.0
       }
     },
-    "continents": "latexcraft:latex_continents",
-    "depth": {
-      "type": "minecraft:gradient",
-      "axis": "y",
-      "from_coordinate": 8,
-      "from_value": 1.0,
-      "to_coordinate": 48,
-      "to_value": 0.0
-    },
-    "erosion": "latexcraft:latex_erosion",
-    "final_density": "latexcraft:latex_final_density",
-    "ridges": "latexcraft:latex_ridges",
-    "temperature": "latexcraft:latex_temperature",
-    "vegetation": "latexcraft:latex_vegetation"
+    "continents": "latexcraft:v3/continents",
+    "depth": "latexcraft:v3/depth",
+    "erosion": "latexcraft:v3/erosion",
+    "final_density": "latexcraft:v3/final_density",
+    "ridges": "latexcraft:v3/ridges",
+    "temperature": "latexcraft:v3/temperature",
+    "vegetation": "latexcraft:v3/vegetation"
   },
   "sea_level": 64,
   "spawn_target": [
     {
-      "latexcraft:latex_continents": [
-        -0.14,
+      "latexcraft:v3/continents": [
+        -0.18,
         0.85
       ],
-      "latexcraft:latex_erosion": [
-        -0.8,
-        1.0
+      "latexcraft:v3/erosion": [
+        -0.22,
+        0.95
       ],
-      "latexcraft:latex_ridges": [
-        -1.0,
-        1.0
+      "latexcraft:v3/ridges": [
+        -0.85,
+        0.85
       ],
-      "latexcraft:latex_temperature": [
-        -1.0,
-        1.0
+      "latexcraft:v3/temperature": [
+        -0.55,
+        0.55
       ],
-      "latexcraft:latex_vegetation": [
-        -1.0,
-        1.0
+      "latexcraft:v3/vegetation": [
+        -0.25,
+        0.95
       ]
     }
   ]

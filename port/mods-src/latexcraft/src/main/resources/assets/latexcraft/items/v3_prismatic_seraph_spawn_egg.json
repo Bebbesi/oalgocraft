@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/v3_prismatic_seraph_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -13885872
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -11738900
+      }
+    ]
+  }
+}

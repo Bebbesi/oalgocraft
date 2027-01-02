@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "latexcraft:latex_basin"
+    "latexcraft:latex_basin",
+    "latexcraft:v3_aqua_neon_coral_goo_reef",
+    "latexcraft:v3_aqua_sunken_resin_atoll"
   ]
 }

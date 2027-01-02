@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#latexcraft:is_latex_dimension",
+  "features": [
+    "latexcraft:v3_ore_chrome_ferrite",
+    "latexcraft:v3_ore_cinnabar_resin",
+    "latexcraft:v3_ore_elastium",
+    "latexcraft:v3_ore_phosphor_latexite",
+    "latexcraft:v3_ore_prismatic_amber",
+    "latexcraft:v3_ore_silicone_beryl"
+  ],
+  "step": "underground_ores"
+}

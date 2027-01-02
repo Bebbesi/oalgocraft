@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/fence_post",
+  "textures": {
+    "texture": "latexcraft:block/obsidian_spirewood_planks"
+  }
+}

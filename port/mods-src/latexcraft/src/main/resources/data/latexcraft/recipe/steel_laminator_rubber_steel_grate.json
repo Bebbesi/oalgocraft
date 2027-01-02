@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:laminating",
+  "base": "latexcraft:molten_foundry_alloy_rod",
+  "layer": "latexcraft:vulcanized_rubber",
+  "fluid_amount": 0,
+  "result": {
+    "id": "latexcraft:rubber_steel_grate",
+    "count": 4
+  },
+  "pressing_time": 140,
+  "experience": 0.6,
+  "group": "rubber_steel_grate"
+}

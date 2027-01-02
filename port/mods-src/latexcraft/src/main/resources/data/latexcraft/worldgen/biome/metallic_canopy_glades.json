@@ -3,14 +3,14 @@
     "minecraft:audio/ambient_sounds": {
       "additions": {
         "sound": "latexcraft:dim_crystal_chime",
-        "tick_chance": 0.0032
+        "tick_chance": 0.001
       },
       "loop": "latexcraft:dim_ambient_wind",
       "mood": {
         "block_search_extent": 8,
         "offset": 2.0,
         "sound": "latexcraft:dim_ambient_drip",
-        "tick_delay": 4000
+        "tick_delay": 6400
       }
     },
     "minecraft:gameplay/natural_mob_spawns": {
@@ -297,8 +297,8 @@
     "minecraft:audio/background_music": {
       "default": {
         "sound": "latexcraft:music_velvet_twilight",
-        "min_delay": 2400,
-        "max_delay": 7200
+        "min_delay": 6000,
+        "max_delay": 14400
       }
     }
   },

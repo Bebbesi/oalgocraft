@@ -508,7 +508,8 @@ class V66DeepCavernAbyssMonumentsTest {
             for (JsonElement el : tag.getAsJsonArray("values")) {
                 biomes.add(el.isJsonPrimitive() ? el.getAsString() : el.getAsJsonObject().get("id").getAsString());
             }
-            assertEquals(EXPECTED_BIOMES.get(id), biomes, id + ": biome tag mismatch");
+            com.latexcraft.v3.V3TestRegistrySupport.assertValidExpandedBiomeTag(
+                    EXPECTED_BIOMES.get(id), biomes, dataRoot, id);
 
             // Loot Table under loot_table/chests/v66/<id>.json
             Path ltPath = dataRoot.resolve("loot_table/chests/v66/" + id + ".json");

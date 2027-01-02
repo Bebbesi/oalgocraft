@@ -190,6 +190,7 @@ final class LootAndProgressionBalanceTest {
         validLatexItems = Set.copyOf(items);
 
         Set<String> entities = new HashSet<>(ModIdsV2.ENTITY_IDS);
+        entities.addAll(com.latexcraft.v3.V3TestRegistrySupport.allV3EntityIds());
         try (Stream<Path> s = Files.list(lootTableRoot.resolve("entities"))) {
             s.filter(p -> p.toString().endsWith(".json")).forEach(p -> {
                 String fn = p.getFileName().toString();
@@ -357,7 +358,8 @@ final class LootAndProgressionBalanceTest {
                         String shortId = spawnerEntity.substring(MOD_PREFIX.length());
                         assertTrue(validLatexEntities.contains(shortId),
                                 rel + ": spawner references unknown entity " + spawnerEntity);
-                        assertFalse(ALL_FIVE_BOSSES.contains(shortId),
+                        assertFalse(ALL_FIVE_BOSSES.contains(shortId)
+                                        || com.latexcraft.v3.V3TestRegistrySupport.allV3BossEntityIds().contains(shortId),
                                 rel + ": mob spawner must NEVER spawn boss " + spawnerEntity);
                     }
                 }
@@ -527,7 +529,7 @@ final class LootAndProgressionBalanceTest {
                     .sorted()
                     .toList();
         }
-        assertEquals(12, biomeFiles.size(), "Expected all 12 Latex Dimension biome JSONs (10 surface + 2 deep cavern)");
+        assertEquals(62, biomeFiles.size(), "Expected all 62 Latex Dimension biome JSONs (50 surface + 12 deep cavern)");
 
         Map<String, Set<String>> mobToBiomes = new LinkedHashMap<>();
 
@@ -562,7 +564,8 @@ final class LootAndProgressionBalanceTest {
 
                     assertTrue(validLatexEntities.contains(shortId),
                             biomeId + "/" + cat + ": unregistered entity " + type);
-                    assertFalse(ALL_FIVE_BOSSES.contains(shortId),
+                    assertFalse(ALL_FIVE_BOSSES.contains(shortId)
+                                    || com.latexcraft.v3.V3TestRegistrySupport.allV3BossEntityIds().contains(shortId),
                             biomeId + "/" + cat + ": boss " + type + " forbidden in natural biome spawns");
                     assertTrue(seenInCategory.add(shortId),
                             biomeId + "/" + cat + ": duplicate mob spawn entry " + type);
@@ -594,10 +597,12 @@ final class LootAndProgressionBalanceTest {
                 }
             }
 
-            // Every biome must have all 4 subterranean cave monsters (Y < 56)
-            for (String caveMob : FOUR_CAVE_MOBS) {
-                assertTrue(presentMonsters.contains(caveMob),
-                        biomeId + ": missing subterranean cave monster " + caveMob);
+            // Every legacy v2 biome must retain all 4 subterranean cave monsters (V3 introduces dedicated deep cavern biomes)
+            if (ModIdsV2.BIOME_IDS.contains(biomeId)) {
+                for (String caveMob : FOUR_CAVE_MOBS) {
+                    assertTrue(presentMonsters.contains(caveMob),
+                            biomeId + ": missing subterranean cave monster " + caveMob);
+                }
             }
 
             // All 3 aquatic biomes must have all 4 aquatic species

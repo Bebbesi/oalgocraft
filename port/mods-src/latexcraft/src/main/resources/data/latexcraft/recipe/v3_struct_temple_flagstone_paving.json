@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "AA",
+    "MM"
+  ],
+  "key": {
+    "A": "latexcraft:v3_struct_vulcanized_ashlar_bricks",
+    "M": "latexcraft:v3_struct_temple_monolith_block"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_temple_flagstone_paving",
+    "count": 4
+  }
+}

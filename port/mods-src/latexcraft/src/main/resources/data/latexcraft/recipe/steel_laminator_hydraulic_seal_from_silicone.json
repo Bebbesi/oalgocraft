@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:laminating",
+  "base": "latexcraft:chrome_ferrite_plate",
+  "layer": "latexcraft:refined_silicone",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:steel_laminator_hydraulic_seal",
+    "count": 4
+  },
+  "pressing_time": 140,
+  "experience": 0.95,
+  "group": "steel_laminator_hydraulic_seal"
+}

@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:autoclaving",
+  "primary": "latexcraft:rubber_steel_helmet",
+  "fluid_type": "molten_latex",
+  "fluid_amount": 1000,
+  "required_pressure": 900,
+  "result": {
+    "id": "latexcraft:sovereign_abyssal_helmet",
+    "count": 1
+  },
+  "curing_time": 300,
+  "fe_per_tick": 48,
+  "experience": 2.0,
+  "preserve_components": true,
+  "group": "curing_autoclave",
+  "reagent": "latexcraft:aether_elastomer_ingot"
+}

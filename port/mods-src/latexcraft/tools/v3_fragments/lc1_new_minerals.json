@@ -1,0 +1,1003 @@
+{
+  "schema_version": 1,
+  "worker": "lc1-new-minerals",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.ore.minerals.ModNewMineralsV3",
+      "method": "register",
+      "order": 20
+    }
+  ],
+  "creative_tab_items": {
+    "ores": [
+      "vulcanized_vulcanite_ore",
+      "abyssal_vulcanite_ore",
+      "vulcanized_carbon_shale_ore",
+      "abyssal_carbon_shale_ore",
+      "vulcanized_elastium_ore",
+      "abyssal_elastium_ore",
+      "vulcanized_chrome_ferrite_ore",
+      "abyssal_chrome_ferrite_ore",
+      "vulcanized_cinnabar_resin_ore",
+      "abyssal_cinnabar_resin_ore",
+      "vulcanized_phosphor_latexite_ore",
+      "abyssal_phosphor_latexite_ore",
+      "vulcanized_abyssal_latexite_ore",
+      "abyssal_latexite_ore",
+      "vulcanized_obsidian_quartz_ore",
+      "abyssal_obsidian_quartz_ore",
+      "vulcanized_silicone_beryl_ore",
+      "abyssal_silicone_beryl_ore",
+      "vulcanized_ferro_polymer_ore",
+      "abyssal_ferro_polymer_ore",
+      "vulcanized_prismatic_amber_ore",
+      "abyssal_prismatic_amber_ore",
+      "vulcanized_aether_elastomer_ore",
+      "abyssal_aether_elastomer_ore"
+    ],
+    "minerals": [
+      "vulcanite_block",
+      "raw_vulcanite_block",
+      "raw_vulcanite",
+      "vulcanite_crystal",
+      "vulcanite_ingot",
+      "vulcanite_dust",
+      "carbon_black_block",
+      "carbon_shale_chunk",
+      "carbon_black_dust",
+      "elastium_block",
+      "raw_elastium_block",
+      "raw_elastium",
+      "elastium_ingot",
+      "elastium_nugget",
+      "elastium_sheet",
+      "elastium_dust",
+      "chrome_ferrite_block",
+      "raw_chrome_ferrite_block",
+      "raw_chrome_ferrite",
+      "chrome_ferrite_ingot",
+      "chrome_ferrite_plate",
+      "chrome_ferrite_dust",
+      "cinnabar_resin_block",
+      "cinnabar_crystal",
+      "cinnabar_dust",
+      "phosphor_latexite_block",
+      "phosphor_crystal",
+      "phosphor_dust",
+      "abyssal_latexite_block",
+      "raw_abyssal_latexite_block",
+      "raw_abyssal_latexite",
+      "abyssal_latexite_ingot",
+      "abyssal_latexite_dust",
+      "obsidian_quartz_block",
+      "obsidian_quartz_shard",
+      "polished_obsidian_quartz",
+      "obsidian_quartz_dust",
+      "silicone_beryl_block",
+      "silicone_beryl_crystal",
+      "refined_silicone",
+      "silicone_beryl_dust",
+      "ferro_polymer_block",
+      "raw_ferro_polymer_block",
+      "raw_ferro_polymer",
+      "ferro_polymer_ingot",
+      "ferro_polymer_plate",
+      "ferro_polymer_dust",
+      "prismatic_amber_block",
+      "prismatic_amber_gem",
+      "prismatic_amber_dust",
+      "aether_elastomer_block",
+      "aether_elastomer_shard",
+      "aether_elastomer_ingot",
+      "aether_elastomer_dust"
+    ]
+  },
+  "lang_en": {
+    "block.latexcraft.abyssal_aether_elastomer_ore": "Abyssal Aether-Elastomer Core Ore",
+    "block.latexcraft.abyssal_carbon_shale_ore": "Abyssal Carbon-Black Shale Ore",
+    "block.latexcraft.abyssal_chrome_ferrite_ore": "Abyssal Chrome-Ferrite Ore",
+    "block.latexcraft.abyssal_cinnabar_resin_ore": "Abyssal Cinnabar Catalyst Ore",
+    "block.latexcraft.abyssal_elastium_ore": "Abyssal Elastium Ore",
+    "block.latexcraft.abyssal_ferro_polymer_ore": "Abyssal Ferro-Polymer Ore",
+    "block.latexcraft.abyssal_latexite_block": "Block of Abyssal Latexite",
+    "block.latexcraft.abyssal_latexite_ore": "Abyssal Deep-Core Latexite Ore",
+    "block.latexcraft.abyssal_obsidian_quartz_ore": "Abyssal Obsidian-Rubber Quartz Ore",
+    "block.latexcraft.abyssal_phosphor_latexite_ore": "Abyssal Bioluminescent Phosphorite Ore",
+    "block.latexcraft.abyssal_prismatic_amber_ore": "Abyssal Prismatic Resin Amber Ore",
+    "block.latexcraft.abyssal_silicone_beryl_ore": "Abyssal Silicone-Crystal Beryl Ore",
+    "block.latexcraft.abyssal_vulcanite_ore": "Abyssal Vulcanite Ore",
+    "block.latexcraft.aether_elastomer_block": "Block of Aether-Elastomer",
+    "block.latexcraft.carbon_black_block": "Compacted Carbon-Black Block",
+    "block.latexcraft.chrome_ferrite_block": "Block of Chrome-Ferrite",
+    "block.latexcraft.cinnabar_resin_block": "Block of Cinnabar Resin",
+    "block.latexcraft.elastium_block": "Block of Elastium",
+    "block.latexcraft.ferro_polymer_block": "Block of Ferro-Polymer",
+    "block.latexcraft.obsidian_quartz_block": "Polished Obsidian-Quartz Block",
+    "block.latexcraft.phosphor_latexite_block": "Block of Phosphor Latexite",
+    "block.latexcraft.prismatic_amber_block": "Polished Prismatic Amber Block",
+    "block.latexcraft.raw_abyssal_latexite_block": "Block of Raw Abyssal Latexite",
+    "block.latexcraft.raw_chrome_ferrite_block": "Block of Raw Chrome-Ferrite",
+    "block.latexcraft.raw_elastium_block": "Block of Raw Elastium",
+    "block.latexcraft.raw_ferro_polymer_block": "Block of Raw Ferro-Polymer",
+    "block.latexcraft.raw_vulcanite_block": "Block of Raw Vulcanite",
+    "block.latexcraft.silicone_beryl_block": "Block of Silicone Beryl",
+    "block.latexcraft.vulcanite_block": "Block of Vulcanite",
+    "block.latexcraft.vulcanized_abyssal_latexite_ore": "Vulcanized Abyssal Deep-Core Ore",
+    "block.latexcraft.vulcanized_aether_elastomer_ore": "Vulcanized Aether-Elastomer Core Ore",
+    "block.latexcraft.vulcanized_carbon_shale_ore": "Vulcanized Carbon-Black Shale Ore",
+    "block.latexcraft.vulcanized_chrome_ferrite_ore": "Vulcanized Chrome-Ferrite Ore",
+    "block.latexcraft.vulcanized_cinnabar_resin_ore": "Vulcanized Cinnabar Catalyst Ore",
+    "block.latexcraft.vulcanized_elastium_ore": "Vulcanized Elastium Ore",
+    "block.latexcraft.vulcanized_ferro_polymer_ore": "Vulcanized Ferro-Polymer Ore",
+    "block.latexcraft.vulcanized_obsidian_quartz_ore": "Vulcanized Obsidian-Rubber Quartz Ore",
+    "block.latexcraft.vulcanized_phosphor_latexite_ore": "Vulcanized Bioluminescent Phosphorite Ore",
+    "block.latexcraft.vulcanized_prismatic_amber_ore": "Vulcanized Prismatic Resin Amber Ore",
+    "block.latexcraft.vulcanized_silicone_beryl_ore": "Vulcanized Silicone-Crystal Beryl Ore",
+    "block.latexcraft.vulcanized_vulcanite_ore": "Vulcanized Vulcanite Ore",
+    "item.latexcraft.abyssal_latexite_dust": "Abyssal Latexite Dust",
+    "item.latexcraft.abyssal_latexite_ingot": "Abyssal Latexite Ingot",
+    "item.latexcraft.aether_elastomer_dust": "Aether-Elastomer Dust",
+    "item.latexcraft.aether_elastomer_ingot": "Aether-Elastomer Core Ingot",
+    "item.latexcraft.aether_elastomer_shard": "Aether-Elastomer Shard",
+    "item.latexcraft.carbon_black_dust": "Carbon-Black Dust",
+    "item.latexcraft.carbon_shale_chunk": "Carbon-Shale Chunk",
+    "item.latexcraft.chrome_ferrite_dust": "Chrome-Ferrite Dust",
+    "item.latexcraft.chrome_ferrite_ingot": "Chrome-Ferrite Ingot",
+    "item.latexcraft.chrome_ferrite_plate": "Chrome-Ferrite Plate",
+    "item.latexcraft.cinnabar_crystal": "Cinnabar Crystal",
+    "item.latexcraft.cinnabar_dust": "Cinnabar Catalyst Dust",
+    "item.latexcraft.elastium_dust": "Elastium Dust",
+    "item.latexcraft.elastium_ingot": "Elastium Ingot",
+    "item.latexcraft.elastium_nugget": "Elastium Nugget",
+    "item.latexcraft.elastium_sheet": "Elastium Sheet",
+    "item.latexcraft.ferro_polymer_dust": "Ferro-Polymer Dust",
+    "item.latexcraft.ferro_polymer_ingot": "Ferro-Polymer Ingot",
+    "item.latexcraft.ferro_polymer_plate": "Reinforced Ferro-Polymer Plate",
+    "item.latexcraft.obsidian_quartz_dust": "Obsidian-Quartz Dust",
+    "item.latexcraft.obsidian_quartz_shard": "Obsidian-Quartz Shard",
+    "item.latexcraft.phosphor_crystal": "Glowing Phosphor Crystal",
+    "item.latexcraft.phosphor_dust": "Bioluminescent Phosphor Dust",
+    "item.latexcraft.polished_obsidian_quartz": "Polished Obsidian Quartz",
+    "item.latexcraft.prismatic_amber_dust": "Prismatic Amber Dust",
+    "item.latexcraft.prismatic_amber_gem": "Prismatic Amber Gem",
+    "item.latexcraft.raw_abyssal_latexite": "Raw Abyssal Latexite",
+    "item.latexcraft.raw_chrome_ferrite": "Raw Chrome-Ferrite",
+    "item.latexcraft.raw_elastium": "Raw Elastium",
+    "item.latexcraft.raw_ferro_polymer": "Raw Ferro-Polymer",
+    "item.latexcraft.raw_vulcanite": "Raw Vulcanite",
+    "item.latexcraft.refined_silicone": "Refined Silicone",
+    "item.latexcraft.silicone_beryl_crystal": "Silicone-Beryl Crystal",
+    "item.latexcraft.silicone_beryl_dust": "Silicone-Beryl Dust",
+    "item.latexcraft.vulcanite_crystal": "Vulcanite Crystal",
+    "item.latexcraft.vulcanite_dust": "Vulcanite Dust",
+    "item.latexcraft.vulcanite_ingot": "Vulcanite Ingot"
+  },
+  "lang_it": {
+    "block.latexcraft.abyssal_aether_elastomer_ore": "Minerale di Nucleo di Etere-Elastomero Abissale",
+    "block.latexcraft.abyssal_carbon_shale_ore": "Minerale di Scisto Nero-Carbonio Abissale",
+    "block.latexcraft.abyssal_chrome_ferrite_ore": "Minerale di Cromo-Ferrite Abissale",
+    "block.latexcraft.abyssal_cinnabar_resin_ore": "Minerale di Cinabro Catalitico Abissale",
+    "block.latexcraft.abyssal_elastium_ore": "Minerale di Elastio Abissale",
+    "block.latexcraft.abyssal_ferro_polymer_ore": "Minerale di Ferro-Polimero Abissale",
+    "block.latexcraft.abyssal_latexite_block": "Blocco di Latexite Abissale",
+    "block.latexcraft.abyssal_latexite_ore": "Minerale di Latexite Abissale Profonda",
+    "block.latexcraft.abyssal_obsidian_quartz_ore": "Minerale di Quarzo di Ossidiana-Gomma Abissale",
+    "block.latexcraft.abyssal_phosphor_latexite_ore": "Minerale di Fosforite Bioluminescente Abissale",
+    "block.latexcraft.abyssal_prismatic_amber_ore": "Minerale di Ambra Resinosa Prismatica Abissale",
+    "block.latexcraft.abyssal_silicone_beryl_ore": "Minerale di Berillo di Silicone-Cristallo Abissale",
+    "block.latexcraft.abyssal_vulcanite_ore": "Minerale di Vulcanite Abissale",
+    "block.latexcraft.aether_elastomer_block": "Blocco di Etere-Elastomero",
+    "block.latexcraft.carbon_black_block": "Blocco Compatto di Nero-Carbonio",
+    "block.latexcraft.chrome_ferrite_block": "Blocco di Cromo-Ferrite",
+    "block.latexcraft.cinnabar_resin_block": "Blocco di Resina di Cinabro",
+    "block.latexcraft.elastium_block": "Blocco di Elastio",
+    "block.latexcraft.ferro_polymer_block": "Blocco di Ferro-Polimero",
+    "block.latexcraft.obsidian_quartz_block": "Blocco di Quarzo di Ossidiana Levigato",
+    "block.latexcraft.phosphor_latexite_block": "Blocco di Fosforo-Latexite",
+    "block.latexcraft.prismatic_amber_block": "Blocco di Ambra Prismatica Levigata",
+    "block.latexcraft.raw_abyssal_latexite_block": "Blocco di Latexite Abissale Grezza",
+    "block.latexcraft.raw_chrome_ferrite_block": "Blocco di Cromo-Ferrite Grezza",
+    "block.latexcraft.raw_elastium_block": "Blocco di Elastio Grezzo",
+    "block.latexcraft.raw_ferro_polymer_block": "Blocco di Ferro-Polimero Grezzo",
+    "block.latexcraft.raw_vulcanite_block": "Blocco di Vulcanite Grezza",
+    "block.latexcraft.silicone_beryl_block": "Blocco di Berillo di Silicone",
+    "block.latexcraft.vulcanite_block": "Blocco di Vulcanite",
+    "block.latexcraft.vulcanized_abyssal_latexite_ore": "Minerale di Latexite Abissale Vulcanizzato",
+    "block.latexcraft.vulcanized_aether_elastomer_ore": "Minerale di Nucleo di Etere-Elastomero Vulcanizzato",
+    "block.latexcraft.vulcanized_carbon_shale_ore": "Minerale di Scisto Nero-Carbonio Vulcanizzato",
+    "block.latexcraft.vulcanized_chrome_ferrite_ore": "Minerale di Cromo-Ferrite Vulcanizzato",
+    "block.latexcraft.vulcanized_cinnabar_resin_ore": "Minerale di Cinabro Catalitico Vulcanizzato",
+    "block.latexcraft.vulcanized_elastium_ore": "Minerale di Elastio Vulcanizzato",
+    "block.latexcraft.vulcanized_ferro_polymer_ore": "Minerale di Ferro-Polimero Vulcanizzato",
+    "block.latexcraft.vulcanized_obsidian_quartz_ore": "Minerale di Quarzo di Ossidiana-Gomma Vulcanizzato",
+    "block.latexcraft.vulcanized_phosphor_latexite_ore": "Minerale di Fosforite Bioluminescente Vulcanizzato",
+    "block.latexcraft.vulcanized_prismatic_amber_ore": "Minerale di Ambra Resinosa Prismatica Vulcanizzato",
+    "block.latexcraft.vulcanized_silicone_beryl_ore": "Minerale di Berillo di Silicone-Cristallo Vulcanizzato",
+    "block.latexcraft.vulcanized_vulcanite_ore": "Minerale di Vulcanite Vulcanizzato",
+    "item.latexcraft.abyssal_latexite_dust": "Polvere di Latexite Abissale",
+    "item.latexcraft.abyssal_latexite_ingot": "Lingotto di Latexite Abissale",
+    "item.latexcraft.aether_elastomer_dust": "Polvere di Etere-Elastomero",
+    "item.latexcraft.aether_elastomer_ingot": "Lingotto Nucleo di Etere-Elastomero",
+    "item.latexcraft.aether_elastomer_shard": "Scheggia di Etere-Elastomero",
+    "item.latexcraft.carbon_black_dust": "Polvere di Nero-Carbonio",
+    "item.latexcraft.carbon_shale_chunk": "Frammento di Scisto Carbonioso",
+    "item.latexcraft.chrome_ferrite_dust": "Polvere di Cromo-Ferrite",
+    "item.latexcraft.chrome_ferrite_ingot": "Lingotto di Cromo-Ferrite",
+    "item.latexcraft.chrome_ferrite_plate": "Piastra di Cromo-Ferrite",
+    "item.latexcraft.cinnabar_crystal": "Cristallo di Cinabro",
+    "item.latexcraft.cinnabar_dust": "Polvere Catalitica di Cinabro",
+    "item.latexcraft.elastium_dust": "Polvere di Elastio",
+    "item.latexcraft.elastium_ingot": "Lingotto di Elastio",
+    "item.latexcraft.elastium_nugget": "Pepita di Elastio",
+    "item.latexcraft.elastium_sheet": "Lastra Flessibile di Elastio",
+    "item.latexcraft.ferro_polymer_dust": "Polvere di Ferro-Polimero",
+    "item.latexcraft.ferro_polymer_ingot": "Lingotto di Ferro-Polimero",
+    "item.latexcraft.ferro_polymer_plate": "Piastra Rinforzata in Ferro-Polimero",
+    "item.latexcraft.obsidian_quartz_dust": "Polvere di Quarzo d'Ossidiana",
+    "item.latexcraft.obsidian_quartz_shard": "Scheggia di Quarzo d'Ossidiana",
+    "item.latexcraft.phosphor_crystal": "Cristallo Fosforescente",
+    "item.latexcraft.phosphor_dust": "Polvere di Fosforo Bioluminescente",
+    "item.latexcraft.polished_obsidian_quartz": "Quarzo d'Ossidiana Levigato",
+    "item.latexcraft.prismatic_amber_dust": "Polvere di Ambra Prismatica",
+    "item.latexcraft.prismatic_amber_gem": "Gemma di Ambra Prismatica",
+    "item.latexcraft.raw_abyssal_latexite": "Latexite Abissale Grezza",
+    "item.latexcraft.raw_chrome_ferrite": "Cromo-Ferrite Grezza",
+    "item.latexcraft.raw_elastium": "Elastio Grezzo",
+    "item.latexcraft.raw_ferro_polymer": "Ferro-Polimero Grezzo",
+    "item.latexcraft.raw_vulcanite": "Vulcanite Grezza",
+    "item.latexcraft.refined_silicone": "Silicone Raffinato",
+    "item.latexcraft.silicone_beryl_crystal": "Cristallo di Berillo di Silicone",
+    "item.latexcraft.silicone_beryl_dust": "Polvere di Berillo di Silicone",
+    "item.latexcraft.vulcanite_crystal": "Cristallo di Vulcanite",
+    "item.latexcraft.vulcanite_dust": "Polvere di Vulcanite",
+    "item.latexcraft.vulcanite_ingot": "Lingotto di Vulcanite"
+  },
+  "tags": {
+    "c:block/ore_rates/dense": [
+      "latexcraft:abyssal_aether_elastomer_ore",
+      "latexcraft:abyssal_carbon_shale_ore",
+      "latexcraft:abyssal_cinnabar_resin_ore",
+      "latexcraft:abyssal_obsidian_quartz_ore",
+      "latexcraft:abyssal_phosphor_latexite_ore",
+      "latexcraft:abyssal_prismatic_amber_ore",
+      "latexcraft:abyssal_silicone_beryl_ore",
+      "latexcraft:abyssal_vulcanite_ore",
+      "latexcraft:vulcanized_aether_elastomer_ore",
+      "latexcraft:vulcanized_carbon_shale_ore",
+      "latexcraft:vulcanized_cinnabar_resin_ore",
+      "latexcraft:vulcanized_obsidian_quartz_ore",
+      "latexcraft:vulcanized_phosphor_latexite_ore",
+      "latexcraft:vulcanized_prismatic_amber_ore",
+      "latexcraft:vulcanized_silicone_beryl_ore",
+      "latexcraft:vulcanized_vulcanite_ore"
+    ],
+    "c:block/ore_rates/singular": [
+      "latexcraft:abyssal_chrome_ferrite_ore",
+      "latexcraft:abyssal_elastium_ore",
+      "latexcraft:abyssal_ferro_polymer_ore",
+      "latexcraft:abyssal_latexite_ore",
+      "latexcraft:vulcanized_abyssal_latexite_ore",
+      "latexcraft:vulcanized_chrome_ferrite_ore",
+      "latexcraft:vulcanized_elastium_ore",
+      "latexcraft:vulcanized_ferro_polymer_ore"
+    ],
+    "c:block/ores": [
+      "latexcraft:abyssal_aether_elastomer_ore",
+      "latexcraft:abyssal_carbon_shale_ore",
+      "latexcraft:abyssal_chrome_ferrite_ore",
+      "latexcraft:abyssal_cinnabar_resin_ore",
+      "latexcraft:abyssal_elastium_ore",
+      "latexcraft:abyssal_ferro_polymer_ore",
+      "latexcraft:abyssal_latexite_ore",
+      "latexcraft:abyssal_obsidian_quartz_ore",
+      "latexcraft:abyssal_phosphor_latexite_ore",
+      "latexcraft:abyssal_prismatic_amber_ore",
+      "latexcraft:abyssal_silicone_beryl_ore",
+      "latexcraft:abyssal_vulcanite_ore",
+      "latexcraft:vulcanized_abyssal_latexite_ore",
+      "latexcraft:vulcanized_aether_elastomer_ore",
+      "latexcraft:vulcanized_carbon_shale_ore",
+      "latexcraft:vulcanized_chrome_ferrite_ore",
+      "latexcraft:vulcanized_cinnabar_resin_ore",
+      "latexcraft:vulcanized_elastium_ore",
+      "latexcraft:vulcanized_ferro_polymer_ore",
+      "latexcraft:vulcanized_obsidian_quartz_ore",
+      "latexcraft:vulcanized_phosphor_latexite_ore",
+      "latexcraft:vulcanized_prismatic_amber_ore",
+      "latexcraft:vulcanized_silicone_beryl_ore",
+      "latexcraft:vulcanized_vulcanite_ore"
+    ],
+    "c:block/ores/abyssal_latexite": [
+      "latexcraft:abyssal_latexite_ore",
+      "latexcraft:vulcanized_abyssal_latexite_ore"
+    ],
+    "c:block/ores/aether_elastomer": [
+      "latexcraft:abyssal_aether_elastomer_ore",
+      "latexcraft:vulcanized_aether_elastomer_ore"
+    ],
+    "c:block/ores/carbon_shale": [
+      "latexcraft:abyssal_carbon_shale_ore",
+      "latexcraft:vulcanized_carbon_shale_ore"
+    ],
+    "c:block/ores/chrome_ferrite": [
+      "latexcraft:abyssal_chrome_ferrite_ore",
+      "latexcraft:vulcanized_chrome_ferrite_ore"
+    ],
+    "c:block/ores/cinnabar_resin": [
+      "latexcraft:abyssal_cinnabar_resin_ore",
+      "latexcraft:vulcanized_cinnabar_resin_ore"
+    ],
+    "c:block/ores/elastium": [
+      "latexcraft:abyssal_elastium_ore",
+      "latexcraft:vulcanized_elastium_ore"
+    ],
+    "c:block/ores/ferro_polymer": [
+      "latexcraft:abyssal_ferro_polymer_ore",
+      "latexcraft:vulcanized_ferro_polymer_ore"
+    ],
+    "c:block/ores/obsidian_quartz": [
+      "latexcraft:abyssal_obsidian_quartz_ore",
+      "latexcraft:vulcanized_obsidian_quartz_ore"
+    ],
+    "c:block/ores/phosphor_latexite": [
+      "latexcraft:abyssal_phosphor_latexite_ore",
+      "latexcraft:vulcanized_phosphor_latexite_ore"
+    ],
+    "c:block/ores/prismatic_amber": [
+      "latexcraft:abyssal_prismatic_amber_ore",
+      "latexcraft:vulcanized_prismatic_amber_ore"
+    ],
+    "c:block/ores/silicone_beryl": [
+      "latexcraft:abyssal_silicone_beryl_ore",
+      "latexcraft:vulcanized_silicone_beryl_ore"
+    ],
+    "c:block/ores/vulcanite": [
+      "latexcraft:abyssal_vulcanite_ore",
+      "latexcraft:vulcanized_vulcanite_ore"
+    ],
+    "c:block/ores_in_ground/abyssal_rubberstone": [
+      "latexcraft:abyssal_aether_elastomer_ore",
+      "latexcraft:abyssal_carbon_shale_ore",
+      "latexcraft:abyssal_chrome_ferrite_ore",
+      "latexcraft:abyssal_cinnabar_resin_ore",
+      "latexcraft:abyssal_elastium_ore",
+      "latexcraft:abyssal_ferro_polymer_ore",
+      "latexcraft:abyssal_latexite_ore",
+      "latexcraft:abyssal_obsidian_quartz_ore",
+      "latexcraft:abyssal_phosphor_latexite_ore",
+      "latexcraft:abyssal_prismatic_amber_ore",
+      "latexcraft:abyssal_silicone_beryl_ore",
+      "latexcraft:abyssal_vulcanite_ore"
+    ],
+    "c:block/ores_in_ground/vulcanized_rock": [
+      "latexcraft:vulcanized_abyssal_latexite_ore",
+      "latexcraft:vulcanized_aether_elastomer_ore",
+      "latexcraft:vulcanized_carbon_shale_ore",
+      "latexcraft:vulcanized_chrome_ferrite_ore",
+      "latexcraft:vulcanized_cinnabar_resin_ore",
+      "latexcraft:vulcanized_elastium_ore",
+      "latexcraft:vulcanized_ferro_polymer_ore",
+      "latexcraft:vulcanized_obsidian_quartz_ore",
+      "latexcraft:vulcanized_phosphor_latexite_ore",
+      "latexcraft:vulcanized_prismatic_amber_ore",
+      "latexcraft:vulcanized_silicone_beryl_ore",
+      "latexcraft:vulcanized_vulcanite_ore"
+    ],
+    "c:block/storage_blocks": [
+      "latexcraft:abyssal_latexite_block",
+      "latexcraft:aether_elastomer_block",
+      "latexcraft:carbon_black_block",
+      "latexcraft:chrome_ferrite_block",
+      "latexcraft:cinnabar_resin_block",
+      "latexcraft:elastium_block",
+      "latexcraft:ferro_polymer_block",
+      "latexcraft:obsidian_quartz_block",
+      "latexcraft:phosphor_latexite_block",
+      "latexcraft:prismatic_amber_block",
+      "latexcraft:raw_abyssal_latexite_block",
+      "latexcraft:raw_chrome_ferrite_block",
+      "latexcraft:raw_elastium_block",
+      "latexcraft:raw_ferro_polymer_block",
+      "latexcraft:raw_vulcanite_block",
+      "latexcraft:silicone_beryl_block",
+      "latexcraft:vulcanite_block"
+    ],
+    "c:block/storage_blocks/abyssal_latexite": [
+      "latexcraft:abyssal_latexite_block"
+    ],
+    "c:block/storage_blocks/aether_elastomer": [
+      "latexcraft:aether_elastomer_block"
+    ],
+    "c:block/storage_blocks/carbon_shale": [
+      "latexcraft:carbon_black_block"
+    ],
+    "c:block/storage_blocks/chrome_ferrite": [
+      "latexcraft:chrome_ferrite_block"
+    ],
+    "c:block/storage_blocks/cinnabar_resin": [
+      "latexcraft:cinnabar_resin_block"
+    ],
+    "c:block/storage_blocks/elastium": [
+      "latexcraft:elastium_block"
+    ],
+    "c:block/storage_blocks/ferro_polymer": [
+      "latexcraft:ferro_polymer_block"
+    ],
+    "c:block/storage_blocks/obsidian_quartz": [
+      "latexcraft:obsidian_quartz_block"
+    ],
+    "c:block/storage_blocks/phosphor_latexite": [
+      "latexcraft:phosphor_latexite_block"
+    ],
+    "c:block/storage_blocks/prismatic_amber": [
+      "latexcraft:prismatic_amber_block"
+    ],
+    "c:block/storage_blocks/raw_abyssal_latexite": [
+      "latexcraft:raw_abyssal_latexite_block"
+    ],
+    "c:block/storage_blocks/raw_chrome_ferrite": [
+      "latexcraft:raw_chrome_ferrite_block"
+    ],
+    "c:block/storage_blocks/raw_elastium": [
+      "latexcraft:raw_elastium_block"
+    ],
+    "c:block/storage_blocks/raw_ferro_polymer": [
+      "latexcraft:raw_ferro_polymer_block"
+    ],
+    "c:block/storage_blocks/raw_vulcanite": [
+      "latexcraft:raw_vulcanite_block"
+    ],
+    "c:block/storage_blocks/silicone_beryl": [
+      "latexcraft:silicone_beryl_block"
+    ],
+    "c:block/storage_blocks/vulcanite": [
+      "latexcraft:vulcanite_block"
+    ],
+    "c:item/dusts": [
+      "latexcraft:abyssal_latexite_dust",
+      "latexcraft:aether_elastomer_dust",
+      "latexcraft:carbon_black_dust",
+      "latexcraft:chrome_ferrite_dust",
+      "latexcraft:cinnabar_dust",
+      "latexcraft:elastium_dust",
+      "latexcraft:ferro_polymer_dust",
+      "latexcraft:obsidian_quartz_dust",
+      "latexcraft:phosphor_dust",
+      "latexcraft:prismatic_amber_dust",
+      "latexcraft:silicone_beryl_dust",
+      "latexcraft:vulcanite_dust"
+    ],
+    "c:item/dusts/abyssal_latexite": [
+      "latexcraft:abyssal_latexite_dust"
+    ],
+    "c:item/dusts/aether_elastomer": [
+      "latexcraft:aether_elastomer_dust"
+    ],
+    "c:item/dusts/carbon_shale": [
+      "latexcraft:carbon_black_dust"
+    ],
+    "c:item/dusts/chrome_ferrite": [
+      "latexcraft:chrome_ferrite_dust"
+    ],
+    "c:item/dusts/cinnabar_resin": [
+      "latexcraft:cinnabar_dust"
+    ],
+    "c:item/dusts/elastium": [
+      "latexcraft:elastium_dust"
+    ],
+    "c:item/dusts/ferro_polymer": [
+      "latexcraft:ferro_polymer_dust"
+    ],
+    "c:item/dusts/obsidian_quartz": [
+      "latexcraft:obsidian_quartz_dust"
+    ],
+    "c:item/dusts/phosphor_latexite": [
+      "latexcraft:phosphor_dust"
+    ],
+    "c:item/dusts/prismatic_amber": [
+      "latexcraft:prismatic_amber_dust"
+    ],
+    "c:item/dusts/silicone_beryl": [
+      "latexcraft:silicone_beryl_dust"
+    ],
+    "c:item/dusts/vulcanite": [
+      "latexcraft:vulcanite_dust"
+    ],
+    "c:item/gems": [
+      "latexcraft:aether_elastomer_shard",
+      "latexcraft:cinnabar_crystal",
+      "latexcraft:obsidian_quartz_shard",
+      "latexcraft:phosphor_crystal",
+      "latexcraft:polished_obsidian_quartz",
+      "latexcraft:prismatic_amber_gem",
+      "latexcraft:refined_silicone",
+      "latexcraft:silicone_beryl_crystal",
+      "latexcraft:vulcanite_crystal"
+    ],
+    "c:item/gems/aether_elastomer": [
+      "latexcraft:aether_elastomer_shard"
+    ],
+    "c:item/gems/cinnabar_resin": [
+      "latexcraft:cinnabar_crystal"
+    ],
+    "c:item/gems/obsidian_quartz": [
+      "latexcraft:obsidian_quartz_shard",
+      "latexcraft:polished_obsidian_quartz"
+    ],
+    "c:item/gems/phosphor_latexite": [
+      "latexcraft:phosphor_crystal"
+    ],
+    "c:item/gems/prismatic_amber": [
+      "latexcraft:prismatic_amber_gem"
+    ],
+    "c:item/gems/silicone_beryl": [
+      "latexcraft:refined_silicone",
+      "latexcraft:silicone_beryl_crystal"
+    ],
+    "c:item/gems/vulcanite": [
+      "latexcraft:vulcanite_crystal"
+    ],
+    "c:item/ingots": [
+      "latexcraft:abyssal_latexite_ingot",
+      "latexcraft:aether_elastomer_ingot",
+      "latexcraft:chrome_ferrite_ingot",
+      "latexcraft:elastium_ingot",
+      "latexcraft:ferro_polymer_ingot",
+      "latexcraft:vulcanite_ingot"
+    ],
+    "c:item/ingots/abyssal_latexite": [
+      "latexcraft:abyssal_latexite_ingot"
+    ],
+    "c:item/ingots/aether_elastomer": [
+      "latexcraft:aether_elastomer_ingot"
+    ],
+    "c:item/ingots/chrome_ferrite": [
+      "latexcraft:chrome_ferrite_ingot"
+    ],
+    "c:item/ingots/elastium": [
+      "latexcraft:elastium_ingot"
+    ],
+    "c:item/ingots/ferro_polymer": [
+      "latexcraft:ferro_polymer_ingot"
+    ],
+    "c:item/ingots/vulcanite": [
+      "latexcraft:vulcanite_ingot"
+    ],
+    "c:item/nuggets": [
+      "latexcraft:elastium_nugget"
+    ],
+    "c:item/nuggets/elastium": [
+      "latexcraft:elastium_nugget"
+    ],
+    "c:item/ores": [
+      "latexcraft:abyssal_aether_elastomer_ore",
+      "latexcraft:abyssal_carbon_shale_ore",
+      "latexcraft:abyssal_chrome_ferrite_ore",
+      "latexcraft:abyssal_cinnabar_resin_ore",
+      "latexcraft:abyssal_elastium_ore",
+      "latexcraft:abyssal_ferro_polymer_ore",
+      "latexcraft:abyssal_latexite_ore",
+      "latexcraft:abyssal_obsidian_quartz_ore",
+      "latexcraft:abyssal_phosphor_latexite_ore",
+      "latexcraft:abyssal_prismatic_amber_ore",
+      "latexcraft:abyssal_silicone_beryl_ore",
+      "latexcraft:abyssal_vulcanite_ore",
+      "latexcraft:vulcanized_abyssal_latexite_ore",
+      "latexcraft:vulcanized_aether_elastomer_ore",
+      "latexcraft:vulcanized_carbon_shale_ore",
+      "latexcraft:vulcanized_chrome_ferrite_ore",
+      "latexcraft:vulcanized_cinnabar_resin_ore",
+      "latexcraft:vulcanized_elastium_ore",
+      "latexcraft:vulcanized_ferro_polymer_ore",
+      "latexcraft:vulcanized_obsidian_quartz_ore",
+      "latexcraft:vulcanized_phosphor_latexite_ore",
+      "latexcraft:vulcanized_prismatic_amber_ore",
+      "latexcraft:vulcanized_silicone_beryl_ore",
+      "latexcraft:vulcanized_vulcanite_ore"
+    ],
+    "c:item/ores/abyssal_latexite": [
+      "latexcraft:abyssal_latexite_ore",
+      "latexcraft:vulcanized_abyssal_latexite_ore"
+    ],
+    "c:item/ores/aether_elastomer": [
+      "latexcraft:abyssal_aether_elastomer_ore",
+      "latexcraft:vulcanized_aether_elastomer_ore"
+    ],
+    "c:item/ores/carbon_shale": [
+      "latexcraft:abyssal_carbon_shale_ore",
+      "latexcraft:vulcanized_carbon_shale_ore"
+    ],
+    "c:item/ores/chrome_ferrite": [
+      "latexcraft:abyssal_chrome_ferrite_ore",
+      "latexcraft:vulcanized_chrome_ferrite_ore"
+    ],
+    "c:item/ores/cinnabar_resin": [
+      "latexcraft:abyssal_cinnabar_resin_ore",
+      "latexcraft:vulcanized_cinnabar_resin_ore"
+    ],
+    "c:item/ores/elastium": [
+      "latexcraft:abyssal_elastium_ore",
+      "latexcraft:vulcanized_elastium_ore"
+    ],
+    "c:item/ores/ferro_polymer": [
+      "latexcraft:abyssal_ferro_polymer_ore",
+      "latexcraft:vulcanized_ferro_polymer_ore"
+    ],
+    "c:item/ores/obsidian_quartz": [
+      "latexcraft:abyssal_obsidian_quartz_ore",
+      "latexcraft:vulcanized_obsidian_quartz_ore"
+    ],
+    "c:item/ores/phosphor_latexite": [
+      "latexcraft:abyssal_phosphor_latexite_ore",
+      "latexcraft:vulcanized_phosphor_latexite_ore"
+    ],
+    "c:item/ores/prismatic_amber": [
+      "latexcraft:abyssal_prismatic_amber_ore",
+      "latexcraft:vulcanized_prismatic_amber_ore"
+    ],
+    "c:item/ores/silicone_beryl": [
+      "latexcraft:abyssal_silicone_beryl_ore",
+      "latexcraft:vulcanized_silicone_beryl_ore"
+    ],
+    "c:item/ores/vulcanite": [
+      "latexcraft:abyssal_vulcanite_ore",
+      "latexcraft:vulcanized_vulcanite_ore"
+    ],
+    "c:item/plates": [
+      "latexcraft:chrome_ferrite_plate",
+      "latexcraft:elastium_sheet",
+      "latexcraft:ferro_polymer_plate"
+    ],
+    "c:item/plates/chrome_ferrite": [
+      "latexcraft:chrome_ferrite_plate"
+    ],
+    "c:item/plates/elastium": [
+      "latexcraft:elastium_sheet"
+    ],
+    "c:item/plates/ferro_polymer": [
+      "latexcraft:ferro_polymer_plate"
+    ],
+    "c:item/raw_materials": [
+      "latexcraft:carbon_shale_chunk",
+      "latexcraft:raw_abyssal_latexite",
+      "latexcraft:raw_chrome_ferrite",
+      "latexcraft:raw_elastium",
+      "latexcraft:raw_ferro_polymer",
+      "latexcraft:raw_vulcanite"
+    ],
+    "c:item/raw_materials/abyssal_latexite": [
+      "latexcraft:raw_abyssal_latexite"
+    ],
+    "c:item/raw_materials/carbon_shale": [
+      "latexcraft:carbon_shale_chunk"
+    ],
+    "c:item/raw_materials/chrome_ferrite": [
+      "latexcraft:raw_chrome_ferrite"
+    ],
+    "c:item/raw_materials/elastium": [
+      "latexcraft:raw_elastium"
+    ],
+    "c:item/raw_materials/ferro_polymer": [
+      "latexcraft:raw_ferro_polymer"
+    ],
+    "c:item/raw_materials/vulcanite": [
+      "latexcraft:raw_vulcanite"
+    ],
+    "c:item/storage_blocks": [
+      "latexcraft:abyssal_latexite_block",
+      "latexcraft:aether_elastomer_block",
+      "latexcraft:carbon_black_block",
+      "latexcraft:chrome_ferrite_block",
+      "latexcraft:cinnabar_resin_block",
+      "latexcraft:elastium_block",
+      "latexcraft:ferro_polymer_block",
+      "latexcraft:obsidian_quartz_block",
+      "latexcraft:phosphor_latexite_block",
+      "latexcraft:prismatic_amber_block",
+      "latexcraft:raw_abyssal_latexite_block",
+      "latexcraft:raw_chrome_ferrite_block",
+      "latexcraft:raw_elastium_block",
+      "latexcraft:raw_ferro_polymer_block",
+      "latexcraft:raw_vulcanite_block",
+      "latexcraft:silicone_beryl_block",
+      "latexcraft:vulcanite_block"
+    ],
+    "c:item/storage_blocks/abyssal_latexite": [
+      "latexcraft:abyssal_latexite_block"
+    ],
+    "c:item/storage_blocks/aether_elastomer": [
+      "latexcraft:aether_elastomer_block"
+    ],
+    "c:item/storage_blocks/carbon_shale": [
+      "latexcraft:carbon_black_block"
+    ],
+    "c:item/storage_blocks/chrome_ferrite": [
+      "latexcraft:chrome_ferrite_block"
+    ],
+    "c:item/storage_blocks/cinnabar_resin": [
+      "latexcraft:cinnabar_resin_block"
+    ],
+    "c:item/storage_blocks/elastium": [
+      "latexcraft:elastium_block"
+    ],
+    "c:item/storage_blocks/ferro_polymer": [
+      "latexcraft:ferro_polymer_block"
+    ],
+    "c:item/storage_blocks/obsidian_quartz": [
+      "latexcraft:obsidian_quartz_block"
+    ],
+    "c:item/storage_blocks/phosphor_latexite": [
+      "latexcraft:phosphor_latexite_block"
+    ],
+    "c:item/storage_blocks/prismatic_amber": [
+      "latexcraft:prismatic_amber_block"
+    ],
+    "c:item/storage_blocks/raw_abyssal_latexite": [
+      "latexcraft:raw_abyssal_latexite_block"
+    ],
+    "c:item/storage_blocks/raw_chrome_ferrite": [
+      "latexcraft:raw_chrome_ferrite_block"
+    ],
+    "c:item/storage_blocks/raw_elastium": [
+      "latexcraft:raw_elastium_block"
+    ],
+    "c:item/storage_blocks/raw_ferro_polymer": [
+      "latexcraft:raw_ferro_polymer_block"
+    ],
+    "c:item/storage_blocks/raw_vulcanite": [
+      "latexcraft:raw_vulcanite_block"
+    ],
+    "c:item/storage_blocks/silicone_beryl": [
+      "latexcraft:silicone_beryl_block"
+    ],
+    "c:item/storage_blocks/vulcanite": [
+      "latexcraft:vulcanite_block"
+    ],
+    "latexcraft:block/v3_abyssal_ore_replaceables": [
+      "latexcraft:citadel_slate_block",
+      "latexcraft:goo_infused_basalt",
+      "latexcraft:resin_veined_slate",
+      "latexcraft:rose_quartz_veined_slate",
+      "latexcraft:velvet_mossy_obsidian",
+      "latexcraft:vulcanized_basalt"
+    ],
+    "latexcraft:block/v3_mineral_ores": [
+      "latexcraft:abyssal_aether_elastomer_ore",
+      "latexcraft:abyssal_carbon_shale_ore",
+      "latexcraft:abyssal_chrome_ferrite_ore",
+      "latexcraft:abyssal_cinnabar_resin_ore",
+      "latexcraft:abyssal_elastium_ore",
+      "latexcraft:abyssal_ferro_polymer_ore",
+      "latexcraft:abyssal_latexite_ore",
+      "latexcraft:abyssal_obsidian_quartz_ore",
+      "latexcraft:abyssal_phosphor_latexite_ore",
+      "latexcraft:abyssal_prismatic_amber_ore",
+      "latexcraft:abyssal_silicone_beryl_ore",
+      "latexcraft:abyssal_vulcanite_ore",
+      "latexcraft:vulcanized_abyssal_latexite_ore",
+      "latexcraft:vulcanized_aether_elastomer_ore",
+      "latexcraft:vulcanized_carbon_shale_ore",
+      "latexcraft:vulcanized_chrome_ferrite_ore",
+      "latexcraft:vulcanized_cinnabar_resin_ore",
+      "latexcraft:vulcanized_elastium_ore",
+      "latexcraft:vulcanized_ferro_polymer_ore",
+      "latexcraft:vulcanized_obsidian_quartz_ore",
+      "latexcraft:vulcanized_phosphor_latexite_ore",
+      "latexcraft:vulcanized_prismatic_amber_ore",
+      "latexcraft:vulcanized_silicone_beryl_ore",
+      "latexcraft:vulcanized_vulcanite_ore"
+    ],
+    "latexcraft:block/v3_mineral_storage_blocks": [
+      "latexcraft:abyssal_latexite_block",
+      "latexcraft:aether_elastomer_block",
+      "latexcraft:carbon_black_block",
+      "latexcraft:chrome_ferrite_block",
+      "latexcraft:cinnabar_resin_block",
+      "latexcraft:elastium_block",
+      "latexcraft:ferro_polymer_block",
+      "latexcraft:obsidian_quartz_block",
+      "latexcraft:phosphor_latexite_block",
+      "latexcraft:prismatic_amber_block",
+      "latexcraft:raw_abyssal_latexite_block",
+      "latexcraft:raw_chrome_ferrite_block",
+      "latexcraft:raw_elastium_block",
+      "latexcraft:raw_ferro_polymer_block",
+      "latexcraft:raw_vulcanite_block",
+      "latexcraft:silicone_beryl_block",
+      "latexcraft:vulcanite_block"
+    ],
+    "latexcraft:block/v3_vulcanized_ore_replaceables": [
+      "latexcraft:crimson_resin_stone",
+      "latexcraft:latex_basin_mud",
+      "latexcraft:metallic_rubber_shale",
+      "latexcraft:mossy_vulcanized_cobble",
+      "latexcraft:pearlescent_latex_shale",
+      "latexcraft:rubber_waste_rock",
+      "latexcraft:striated_rubber_strata",
+      "latexcraft:vulcanized_cobble"
+    ],
+    "latexcraft:item/v3_mineral_catalysts": [
+      "latexcraft:carbon_black_dust",
+      "latexcraft:cinnabar_crystal",
+      "latexcraft:cinnabar_dust",
+      "latexcraft:phosphor_crystal",
+      "latexcraft:phosphor_dust",
+      "latexcraft:prismatic_amber_gem",
+      "latexcraft:vulcanite_crystal",
+      "latexcraft:vulcanite_dust"
+    ],
+    "latexcraft:item/v3_mineral_dusts": [
+      "latexcraft:abyssal_latexite_dust",
+      "latexcraft:aether_elastomer_dust",
+      "latexcraft:carbon_black_dust",
+      "latexcraft:chrome_ferrite_dust",
+      "latexcraft:cinnabar_dust",
+      "latexcraft:elastium_dust",
+      "latexcraft:ferro_polymer_dust",
+      "latexcraft:obsidian_quartz_dust",
+      "latexcraft:phosphor_dust",
+      "latexcraft:prismatic_amber_dust",
+      "latexcraft:silicone_beryl_dust",
+      "latexcraft:vulcanite_dust"
+    ],
+    "latexcraft:item/v3_mineral_gems": [
+      "latexcraft:aether_elastomer_shard",
+      "latexcraft:cinnabar_crystal",
+      "latexcraft:obsidian_quartz_shard",
+      "latexcraft:phosphor_crystal",
+      "latexcraft:polished_obsidian_quartz",
+      "latexcraft:prismatic_amber_gem",
+      "latexcraft:refined_silicone",
+      "latexcraft:silicone_beryl_crystal",
+      "latexcraft:vulcanite_crystal"
+    ],
+    "latexcraft:item/v3_mineral_ingots": [
+      "latexcraft:abyssal_latexite_ingot",
+      "latexcraft:aether_elastomer_ingot",
+      "latexcraft:chrome_ferrite_ingot",
+      "latexcraft:elastium_ingot",
+      "latexcraft:ferro_polymer_ingot",
+      "latexcraft:vulcanite_ingot"
+    ],
+    "latexcraft:item/v3_mineral_ores": [
+      "latexcraft:abyssal_aether_elastomer_ore",
+      "latexcraft:abyssal_carbon_shale_ore",
+      "latexcraft:abyssal_chrome_ferrite_ore",
+      "latexcraft:abyssal_cinnabar_resin_ore",
+      "latexcraft:abyssal_elastium_ore",
+      "latexcraft:abyssal_ferro_polymer_ore",
+      "latexcraft:abyssal_latexite_ore",
+      "latexcraft:abyssal_obsidian_quartz_ore",
+      "latexcraft:abyssal_phosphor_latexite_ore",
+      "latexcraft:abyssal_prismatic_amber_ore",
+      "latexcraft:abyssal_silicone_beryl_ore",
+      "latexcraft:abyssal_vulcanite_ore",
+      "latexcraft:vulcanized_abyssal_latexite_ore",
+      "latexcraft:vulcanized_aether_elastomer_ore",
+      "latexcraft:vulcanized_carbon_shale_ore",
+      "latexcraft:vulcanized_chrome_ferrite_ore",
+      "latexcraft:vulcanized_cinnabar_resin_ore",
+      "latexcraft:vulcanized_elastium_ore",
+      "latexcraft:vulcanized_ferro_polymer_ore",
+      "latexcraft:vulcanized_obsidian_quartz_ore",
+      "latexcraft:vulcanized_phosphor_latexite_ore",
+      "latexcraft:vulcanized_prismatic_amber_ore",
+      "latexcraft:vulcanized_silicone_beryl_ore",
+      "latexcraft:vulcanized_vulcanite_ore"
+    ],
+    "minecraft:block/beacon_base_blocks": [
+      "latexcraft:abyssal_latexite_block",
+      "latexcraft:aether_elastomer_block",
+      "latexcraft:chrome_ferrite_block",
+      "latexcraft:cinnabar_resin_block",
+      "latexcraft:elastium_block",
+      "latexcraft:ferro_polymer_block",
+      "latexcraft:obsidian_quartz_block",
+      "latexcraft:phosphor_latexite_block",
+      "latexcraft:prismatic_amber_block",
+      "latexcraft:vulcanite_block"
+    ],
+    "minecraft:block/mineable/pickaxe": [
+      "latexcraft:abyssal_aether_elastomer_ore",
+      "latexcraft:abyssal_carbon_shale_ore",
+      "latexcraft:abyssal_chrome_ferrite_ore",
+      "latexcraft:abyssal_cinnabar_resin_ore",
+      "latexcraft:abyssal_elastium_ore",
+      "latexcraft:abyssal_ferro_polymer_ore",
+      "latexcraft:abyssal_latexite_block",
+      "latexcraft:abyssal_latexite_ore",
+      "latexcraft:abyssal_obsidian_quartz_ore",
+      "latexcraft:abyssal_phosphor_latexite_ore",
+      "latexcraft:abyssal_prismatic_amber_ore",
+      "latexcraft:abyssal_silicone_beryl_ore",
+      "latexcraft:abyssal_vulcanite_ore",
+      "latexcraft:aether_elastomer_block",
+      "latexcraft:carbon_black_block",
+      "latexcraft:chrome_ferrite_block",
+      "latexcraft:cinnabar_resin_block",
+      "latexcraft:elastium_block",
+      "latexcraft:ferro_polymer_block",
+      "latexcraft:obsidian_quartz_block",
+      "latexcraft:phosphor_latexite_block",
+      "latexcraft:prismatic_amber_block",
+      "latexcraft:raw_abyssal_latexite_block",
+      "latexcraft:raw_chrome_ferrite_block",
+      "latexcraft:raw_elastium_block",
+      "latexcraft:raw_ferro_polymer_block",
+      "latexcraft:raw_vulcanite_block",
+      "latexcraft:silicone_beryl_block",
+      "latexcraft:vulcanite_block",
+      "latexcraft:vulcanized_abyssal_latexite_ore",
+      "latexcraft:vulcanized_aether_elastomer_ore",
+      "latexcraft:vulcanized_carbon_shale_ore",
+      "latexcraft:vulcanized_chrome_ferrite_ore",
+      "latexcraft:vulcanized_cinnabar_resin_ore",
+      "latexcraft:vulcanized_elastium_ore",
+      "latexcraft:vulcanized_ferro_polymer_ore",
+      "latexcraft:vulcanized_obsidian_quartz_ore",
+      "latexcraft:vulcanized_phosphor_latexite_ore",
+      "latexcraft:vulcanized_prismatic_amber_ore",
+      "latexcraft:vulcanized_silicone_beryl_ore",
+      "latexcraft:vulcanized_vulcanite_ore"
+    ],
+    "minecraft:block/needs_diamond_tool": [
+      "latexcraft:abyssal_aether_elastomer_ore",
+      "latexcraft:abyssal_ferro_polymer_ore",
+      "latexcraft:abyssal_latexite_block",
+      "latexcraft:abyssal_latexite_ore",
+      "latexcraft:abyssal_prismatic_amber_ore",
+      "latexcraft:aether_elastomer_block",
+      "latexcraft:ferro_polymer_block",
+      "latexcraft:prismatic_amber_block",
+      "latexcraft:raw_abyssal_latexite_block",
+      "latexcraft:raw_ferro_polymer_block",
+      "latexcraft:vulcanized_abyssal_latexite_ore",
+      "latexcraft:vulcanized_aether_elastomer_ore",
+      "latexcraft:vulcanized_ferro_polymer_ore",
+      "latexcraft:vulcanized_prismatic_amber_ore"
+    ],
+    "minecraft:block/needs_iron_tool": [
+      "latexcraft:abyssal_chrome_ferrite_ore",
+      "latexcraft:abyssal_cinnabar_resin_ore",
+      "latexcraft:abyssal_elastium_ore",
+      "latexcraft:abyssal_obsidian_quartz_ore",
+      "latexcraft:abyssal_phosphor_latexite_ore",
+      "latexcraft:abyssal_silicone_beryl_ore",
+      "latexcraft:chrome_ferrite_block",
+      "latexcraft:cinnabar_resin_block",
+      "latexcraft:elastium_block",
+      "latexcraft:obsidian_quartz_block",
+      "latexcraft:phosphor_latexite_block",
+      "latexcraft:raw_chrome_ferrite_block",
+      "latexcraft:raw_elastium_block",
+      "latexcraft:silicone_beryl_block",
+      "latexcraft:vulcanized_chrome_ferrite_ore",
+      "latexcraft:vulcanized_cinnabar_resin_ore",
+      "latexcraft:vulcanized_elastium_ore",
+      "latexcraft:vulcanized_obsidian_quartz_ore",
+      "latexcraft:vulcanized_phosphor_latexite_ore",
+      "latexcraft:vulcanized_silicone_beryl_ore"
+    ],
+    "minecraft:block/needs_stone_tool": [
+      "latexcraft:abyssal_carbon_shale_ore",
+      "latexcraft:abyssal_vulcanite_ore",
+      "latexcraft:carbon_black_block",
+      "latexcraft:raw_vulcanite_block",
+      "latexcraft:vulcanite_block",
+      "latexcraft:vulcanized_carbon_shale_ore",
+      "latexcraft:vulcanized_vulcanite_ore"
+    ],
+    "minecraft:item/beacon_payment_items": [
+      "latexcraft:abyssal_latexite_ingot",
+      "latexcraft:aether_elastomer_ingot",
+      "latexcraft:chrome_ferrite_ingot",
+      "latexcraft:cinnabar_crystal",
+      "latexcraft:elastium_ingot",
+      "latexcraft:ferro_polymer_ingot",
+      "latexcraft:phosphor_crystal",
+      "latexcraft:polished_obsidian_quartz",
+      "latexcraft:prismatic_amber_gem",
+      "latexcraft:vulcanite_ingot"
+    ]
+  }
+}

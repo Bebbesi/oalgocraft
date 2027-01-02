@@ -1,0 +1,15 @@
+{
+  "type": "latexcraft:latex_infusion",
+  "base": "latexcraft:infusion_chamber_weapon_blank",
+  "core": "latexcraft:empress_obsidian_diadem",
+  "fluid_amount": 2500,
+  "min_pressure": 700,
+  "result": {
+    "id": "latexcraft:empress_obsidian_scepter",
+    "count": 1
+  },
+  "processing_time": 400,
+  "experience": 2.5,
+  "group": "empress_obsidian_scepter",
+  "catalyst": "latexcraft:infusion_chamber_relic_matrix"
+}

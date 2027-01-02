@@ -1,0 +1,30 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:vulcanized_abyssal_latexite_ore",
+    "latexcraft:vulcanized_aether_elastomer_ore",
+    "latexcraft:vulcanized_aluminum_ore",
+    "latexcraft:vulcanized_carbon_shale_ore",
+    "latexcraft:vulcanized_chrome_ferrite_ore",
+    "latexcraft:vulcanized_cinnabar_resin_ore",
+    "latexcraft:vulcanized_coal_ore",
+    "latexcraft:vulcanized_copper_ore",
+    "latexcraft:vulcanized_diamond_ore",
+    "latexcraft:vulcanized_elastium_ore",
+    "latexcraft:vulcanized_emerald_ore",
+    "latexcraft:vulcanized_ferro_polymer_ore",
+    "latexcraft:vulcanized_gold_ore",
+    "latexcraft:vulcanized_iron_ore",
+    "latexcraft:vulcanized_lapis_ore",
+    "latexcraft:vulcanized_nickel_ore",
+    "latexcraft:vulcanized_obsidian_quartz_ore",
+    "latexcraft:vulcanized_phosphor_latexite_ore",
+    "latexcraft:vulcanized_platinum_ore",
+    "latexcraft:vulcanized_prismatic_amber_ore",
+    "latexcraft:vulcanized_redstone_ore",
+    "latexcraft:vulcanized_silicone_beryl_ore",
+    "latexcraft:vulcanized_silver_ore",
+    "latexcraft:vulcanized_vulcanite_ore",
+    "latexcraft:vulcanized_zinc_ore"
+  ]
+}

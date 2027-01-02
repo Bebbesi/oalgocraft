@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ERE"
+  ],
+  "key": {
+    "E": "latexcraft:elastium_sheet",
+    "R": "latexcraft:vulcanized_rubber"
+  },
+  "result": {
+    "id": "latexcraft:latex_strap",
+    "count": 4
+  }
+}

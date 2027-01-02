@@ -1,0 +1,18 @@
+{
+  "type": "latexcraft:bio_synthesis",
+  "primary": "latexcraft:phosphor_crystal",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:bio_synthesizer_gel",
+    "count": 4
+  },
+  "processing_time": 150,
+  "experience": 0.65,
+  "group": "bio_synthesizer_gel",
+  "secondary": "latexcraft:abyssal_kelp_frond",
+  "byproduct": {
+    "id": "latexcraft:phosphor_dust",
+    "count": 1
+  },
+  "byproduct_chance": 0.35
+}

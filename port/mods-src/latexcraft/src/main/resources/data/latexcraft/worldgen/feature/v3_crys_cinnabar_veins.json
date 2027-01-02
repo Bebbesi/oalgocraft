@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:ore",
+  "size": 14,
+  "discard_chance_on_air_exposure": 0.0,
+  "targets": [
+    {
+      "state": "latexcraft:crimson_resin_stone",
+      "target": {
+        "predicate_type": "minecraft:tag_match",
+        "tag": "latexcraft:latex_ore_replaceables"
+      }
+    }
+  ]
+}

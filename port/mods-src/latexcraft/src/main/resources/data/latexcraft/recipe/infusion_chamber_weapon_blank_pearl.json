@@ -1,0 +1,14 @@
+{
+  "type": "latexcraft:latex_infusion",
+  "base": "latexcraft:rubber_steel_ingot",
+  "core": "latexcraft:vacuum_condenser_rubber_pearl",
+  "fluid_amount": 500,
+  "min_pressure": 200,
+  "result": {
+    "id": "latexcraft:infusion_chamber_weapon_blank",
+    "count": 2
+  },
+  "processing_time": 180,
+  "experience": 0.8,
+  "group": "infusion_chamber_weapon_blank"
+}

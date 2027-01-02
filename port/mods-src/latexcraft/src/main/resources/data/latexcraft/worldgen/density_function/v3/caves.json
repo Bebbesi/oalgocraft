@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:add",
+  "left": {
+    "type": "minecraft:gradient",
+    "axis": "y",
+    "from_coordinate": 124,
+    "from_value": 0.0,
+    "to_coordinate": 168,
+    "to_value": 1.55
+  },
+  "right": {
+    "type": "minecraft:min",
+    "left": {
+      "type": "minecraft:min",
+      "left": "latexcraft:v3/caves_cheese",
+      "right": "latexcraft:v3/caves_spaghetti"
+    },
+    "right": "latexcraft:v3/caves_entrances"
+  }
+}

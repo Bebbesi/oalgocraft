@@ -205,7 +205,8 @@ class Audit68TagsLootAndObtainabilityTest {
         JsonObject swords = readJsonNoBom(dataMcRoot.resolve("tags/item/swords.json"));
         assertFalse(swords.get("replace").getAsBoolean());
         Set<String> swordSet = toStringSet(swords.getAsJsonArray("values"));
-        assertEquals(Set.copyOf(ALL_15_MELEE_WEAPONS), swordSet);
+        assertTrue(swordSet.containsAll(ALL_15_MELEE_WEAPONS),
+                "minecraft:item/swords.json must retain all 15 v1/v2 melee weapons");
         for (String id : swordSet) {
             assertValidItemDef(id);
         }

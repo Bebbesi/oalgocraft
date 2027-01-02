@@ -1,0 +1,90 @@
+{
+  "type": "minecraft:tree",
+  "trunk_provider": {
+    "id": "latexcraft:amethyst_bark_log",
+    "properties": {
+      "axis": "y"
+    }
+  },
+  "trunk_placer": {
+    "type": "minecraft:straight_trunk_placer",
+    "base_height": 1,
+    "height_rand_a": 0,
+    "height_rand_b": 0
+  },
+  "foliage_provider": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "latexcraft:amethyst_crystal_leaves",
+          "properties": {
+            "distance": "7",
+            "persistent": "false",
+            "waterlogged": "false"
+          }
+        },
+        "weight": 4
+      },
+      {
+        "data": {
+          "id": "latexcraft:chrome_latex_leaves",
+          "properties": {
+            "distance": "7",
+            "persistent": "false",
+            "waterlogged": "false"
+          }
+        },
+        "weight": 2
+      }
+    ]
+  },
+  "foliage_placer": {
+    "type": "minecraft:bush_foliage_placer",
+    "radius": 2,
+    "offset": 1,
+    "height": 2
+  },
+  "minimum_size": {
+    "type": "minecraft:two_layers_feature_size",
+    "limit": 0,
+    "upper_size": 0
+  },
+  "below_trunk_provider": {
+    "type": "minecraft:rule_based",
+    "rules": [
+      {
+        "if_true": {
+          "type": "minecraft:matching_blocks",
+          "blocks": [
+            "latexcraft:dim_rubber_grass",
+            "latexcraft:glossy_obsidian_turf",
+            "latexcraft:latex_basin_mud",
+            "latexcraft:vulcanized_cobble",
+            "latexcraft:rubber_waste_rock",
+            "latexcraft:citadel_slate_block",
+            "latexcraft:crimson_resin_stone",
+            "latexcraft:vulcanized_basalt",
+            "latexcraft:metallic_rubber_shale",
+            "latexcraft:striated_rubber_strata",
+            "latexcraft:mossy_vulcanized_cobble",
+            "latexcraft:resin_veined_slate",
+            "latexcraft:pearlescent_latex_shale",
+            "latexcraft:goo_infused_basalt",
+            "latexcraft:rose_quartz_veined_slate",
+            "latexcraft:velvet_mossy_obsidian",
+            "latexcraft:glowing_mycelium_turf",
+            "latexcraft:mossy_rubber_slate",
+            "latexcraft:cured_resin_amber_block",
+            "latexcraft:cracked_amethyst_basalt"
+          ]
+        },
+        "then": {
+          "id": "latexcraft:velvet_mossy_obsidian"
+        }
+      }
+    ]
+  },
+  "ignore_vines": true,
+  "decorators": []
+}

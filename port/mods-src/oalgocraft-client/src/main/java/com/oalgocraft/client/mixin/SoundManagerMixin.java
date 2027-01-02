@@ -79,7 +79,7 @@ public abstract class SoundManagerMixin {
             Path cacheDir = null;
             List<SoundDefinitionsDiskCache.CachedRegistration> cached = null;
             if (cacheEnabled) {
-                fp = PackFingerprint.forResourceManager(manager);
+                fp = PackFingerprint.forSounds(manager);
                 cacheDir = PackFingerprint.resolveCacheDir();
                 cached = SoundDefinitionsDiskCache.load(cacheDir, fp);
             }

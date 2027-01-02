@@ -116,15 +116,12 @@ public abstract class AtlasStitchCacheMixin {
                     atlasLocationStr, mipLevel, rawAnisotropyBit, atlasPaddingOpt);
 
             int spriteCount = sprites.size();
-            String[] spriteIds = new String[spriteCount];
             List<AtlasStitchCache.SpriteDim> dims = new ArrayList<>(spriteCount);
             for (int i = 0; i < spriteCount; i++) {
                 SpriteContents sc = sprites.get(i);
-                String id = sc.name().toString();
-                spriteIds[i] = id;
-                dims.add(new AtlasStitchCache.SpriteDim(id, sc.width(), sc.height()));
+                dims.add(new AtlasStitchCache.SpriteDim(sc.name().toString(), sc.width(), sc.height()));
             }
-            AtlasStitchCache.Request request = AtlasStitchCache.buildRequest(
+            AtlasStitchCache.IndexedRequest indexed = AtlasStitchCache.buildIndexedRequest(
                     atlasLocationStr,
                     this.maxSupportedTextureSize,
                     mipLevel,
@@ -132,31 +129,25 @@ public abstract class AtlasStitchCacheMixin {
                     padding,
                     dims
             );
-            if (request == null) {
+            if (indexed == null) {
                 return;
             }
+            AtlasStitchCache.Request request = indexed.request();
 
             Path cacheDir = oalgo$resolveCacheDir();
-            AtlasStitchCache.CachedLayout layout = AtlasStitchCache.tryLoad(cacheDir, request);
+            AtlasStitchCache.FastCachedLayout layout = AtlasStitchCache.tryLoadFast(cacheDir, request);
             if (layout == null) {
                 OALGO_PENDING_SAVE.set(new OalgoPendingStitchSave(cacheDir, request, startNanos));
                 return;
             }
 
+            int[] sortedToOrig = indexed.sortedToOriginalIndex();
             SpriteContents[] matchedSprites = new SpriteContents[spriteCount];
-            int[] xs = new int[spriteCount];
-            int[] ys = new int[spriteCount];
             for (int i = 0; i < spriteCount; i++) {
-                SpriteContents sc = sprites.get(i);
-                AtlasStitchCache.Placement p = layout.placements().get(spriteIds[i]);
-                if (p == null) {
-                    OALGO_PENDING_SAVE.set(new OalgoPendingStitchSave(cacheDir, request, startNanos));
-                    return;
-                }
-                matchedSprites[i] = sc;
-                xs[i] = p.x();
-                ys[i] = p.y();
+                matchedSprites[i] = sprites.get(sortedToOrig[i]);
             }
+            int[] xs = layout.xs();
+            int[] ys = layout.ys();
 
             int effectiveMipLevel = Math.max(0, Math.min(layout.mipLevel(), mipLevel));
             // Pass a CachedLayoutStitcher into vanilla getStitchedSprites so the method runs

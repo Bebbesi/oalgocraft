@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": "latexcraft:aether_elastomer_ingot"
+  },
+  "result": {
+    "id": "latexcraft:aether_elastomer_block",
+    "count": 1
+  }
+}

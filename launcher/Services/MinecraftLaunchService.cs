@@ -722,7 +722,7 @@ public sealed partial class MinecraftLaunchService
             return;
         if (!argumentList.Any(a => a.StartsWith("--enable-native-access", StringComparison.Ordinal)))
             argumentList.Add("--enable-native-access=ALL-UNNAMED");
-        // NeoForge FML 13 loads game and mod modules (minecraft, sodium, kairavk, rsls, oalgocraft_client,
+        // NeoForge FML 13 loads game and mod modules (minecraft, sodium, rsls, oalgocraft_client,
         // dungeonconfig, voicechat, distanthorizons) into a dynamic child ModuleLayer after JVM boot.
         // Boot-layer --enable-native-access=<mod> triggers "WARNING: Unknown module" at startup and does not
         // grant native access to child-layer modules; JEP 472's --illegal-native-access=allow covers all layers

@@ -1,0 +1,20 @@
+{
+  "type": "latexcraft:centrifuging",
+  "input": [
+    "latexcraft:vulcanized_elastium_ore",
+    "latexcraft:abyssal_elastium_ore"
+  ],
+  "primary_output": {
+    "id": "latexcraft:elastium_dust",
+    "count": 3
+  },
+  "byproduct_output": {
+    "id": "latexcraft:carbon_black_dust",
+    "count": 1
+  },
+  "byproduct_chance": 0.5,
+  "process_time": 180,
+  "fe_per_tick": 24,
+  "experience": 0.7,
+  "group": "polymer_centrifuge"
+}

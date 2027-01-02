@@ -1,0 +1,24 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#latexcraft:is_coastal_latex",
+  "spawners": [
+    {
+      "type": "latexcraft:v3_opalescent_koi_shoal",
+      "weight": 28,
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 3,
+        "max_inclusive": 6
+      }
+    },
+    {
+      "type": "latexcraft:v3_abyssal_star_jelly",
+      "weight": 14,
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 3
+      }
+    }
+  ]
+}

@@ -2,6 +2,7 @@ package com.latexcraft.v2.mob.v3.aquatic;
 
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -298,6 +299,18 @@ public final class ObsidianEelSerpentEntity extends Monster {
     }
 
     @Override
+    public int getAmbientSoundInterval() {
+        return 260;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
         return ModSoundsV2.PROWLER_HURT.get();
     }
@@ -314,7 +327,7 @@ public final class ObsidianEelSerpentEntity extends Monster {
 
     @Override
     protected float getSoundVolume() {
-        return 0.78F;
+        return 0.62F;
     }
 
     /** Predatory sinuous chase & lunge goal operating seamlessly in water, liquid latex, and shoreline. */

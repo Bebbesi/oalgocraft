@@ -1,0 +1,15 @@
+{
+  "type": "latexcraft:industrial_vulcanizing",
+  "primary": "minecraft:white_wool",
+  "fluid_kind": "any_latex",
+  "fluid_amount": 500,
+  "min_heat": 120,
+  "result": {
+    "id": "latexcraft:padded_latex_block",
+    "count": 2
+  },
+  "cooking_time": 130,
+  "fe_per_tick": 28,
+  "experience": 0.45,
+  "group": "padded_latex_block"
+}

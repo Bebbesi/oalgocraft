@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:molten_alloying",
+  "primary": "minecraft:iron_ingot",
+  "secondary": "latexcraft:latex_strap",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:molten_foundry_alloy_rod",
+    "count": 2
+  },
+  "cooking_time": 180,
+  "experience": 0.6,
+  "group": "molten_foundry_alloy_rod"
+}

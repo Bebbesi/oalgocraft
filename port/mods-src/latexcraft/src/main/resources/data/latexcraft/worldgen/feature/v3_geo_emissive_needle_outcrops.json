@@ -1,0 +1,90 @@
+{
+  "type": "minecraft:overlay",
+  "features": [
+    {
+      "feature": {
+        "type": "minecraft:disk",
+        "state_provider": {
+          "type": "minecraft:weighted",
+          "entries": [
+            {
+              "data": "latexcraft:v3_geo_rock_gloss_polished",
+              "weight": 3
+            },
+            {
+              "data": "latexcraft:v3_geo_rock_emissive_cracked",
+              "weight": 3
+            },
+            {
+              "data": "latexcraft:v3_geo_rock_obsidian_cobble",
+              "weight": 2
+            }
+          ]
+        },
+        "target": {
+          "type": "minecraft:matching_blocks",
+          "blocks": [
+            "latexcraft:dim_rubber_grass",
+            "latexcraft:glossy_obsidian_turf",
+            "latexcraft:latex_basin_mud",
+            "latexcraft:vulcanized_cobble",
+            "latexcraft:rubber_waste_rock",
+            "latexcraft:citadel_slate_block",
+            "latexcraft:crimson_resin_stone",
+            "latexcraft:vulcanized_basalt",
+            "latexcraft:metallic_rubber_shale",
+            "latexcraft:striated_rubber_strata",
+            "latexcraft:mossy_vulcanized_cobble",
+            "latexcraft:resin_veined_slate",
+            "latexcraft:pearlescent_latex_shale",
+            "latexcraft:goo_infused_basalt",
+            "latexcraft:v3_geo_rock_rough_vulcanized",
+            "latexcraft:v3_geo_rock_fractured_basalt",
+            "latexcraft:v3_geo_rock_ash_dusted",
+            "latexcraft:v3_geo_rock_abyssal_stone"
+          ]
+        },
+        "radius": 2,
+        "half_height": 1
+      },
+      "placement": [
+        {
+          "type": "minecraft:offset",
+          "x": 0,
+          "y": -1,
+          "z": 0
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:block_column",
+        "allowed_placement": {
+          "type": "minecraft:matching_block_tag",
+          "tag": "minecraft:air"
+        },
+        "direction": "up",
+        "prioritize_tip": true,
+        "layers": [
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 1,
+              "max_inclusive": 2
+            },
+            "provider": {
+              "id": "latexcraft:v3_geo_spire_emissive_vein_shaft"
+            }
+          },
+          {
+            "height": 1,
+            "provider": {
+              "id": "latexcraft:v3_geo_spire_emissive_obsidian_needle"
+            }
+          }
+        ]
+      },
+      "placement": []
+    }
+  ]
+}

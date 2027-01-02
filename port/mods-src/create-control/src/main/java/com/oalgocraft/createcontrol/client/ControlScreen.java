@@ -36,10 +36,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /** The /control_create screen. It only shows the rows the server sent; searching, sorting and scrolling ask for new ones. */
-final class ControlScreen extends Screen {
+final class ControlScreen extends Screen implements ControlClient.ActiveScreen {
     private static final int ROW = 20;
     private static final int PADDING = 8;
     private static final int SCROLLBAR = 6;
@@ -144,7 +145,7 @@ final class ControlScreen extends Screen {
         this.deleteButton = null;
         this.teleportButton = null;
         if (this.page.admin()) {
-            int width = Math.min(120, (panelWidth - 2 * PADDING - 12) / 4);
+            int width = adminButtonWidth(panelWidth);
             this.deleteButton = this.addRenderableWidget(Button.builder(Component.empty(), button -> this.confirmDelete(this.selected.values()))
                     .bounds(inner, y, width, 20).build());
             this.teleportButton = this.addRenderableWidget(Button.builder(Component.translatable("create_control.teleport"), button -> this.teleport())
@@ -158,6 +159,10 @@ final class ControlScreen extends Screen {
                 .bounds(this.right - PADDING - 70, y, 70, 20).build());
         this.updateButtons();
         this.sendQuery();
+    }
+
+    static int adminButtonWidth(int panelWidth) {
+        return Math.min(120, Math.max(40, (panelWidth - 2 * PADDING - 70 - 16) / 3));
     }
 
     private void layoutColumns() {
@@ -186,7 +191,8 @@ final class ControlScreen extends Screen {
         this.columns = result;
     }
 
-    void update(MachinePagePayload next) {
+    @Override
+    public void update(MachinePagePayload next) {
         boolean adminChanged = next.admin() != this.page.admin();
         this.page = next;
         // Not next.offset(): that answers an older question when the player scrolls faster than the server replies.
@@ -234,7 +240,7 @@ final class ControlScreen extends Screen {
         if (lang != this.cachedLanguage) {
             List<LocalizedBlock> rebuilt = new ArrayList<>();
             for (Block block : BuiltInRegistries.BLOCK) {
-                if (block instanceof IBE<?>) {
+                if (block instanceof IBE<?> || block instanceof EntityBlock) {
                     rebuilt.add(new LocalizedBlock(BuiltInRegistries.BLOCK.getKey(block),
                             block.getName().getString().toLowerCase(Locale.ROOT)));
                 }
@@ -287,8 +293,8 @@ final class ControlScreen extends Screen {
                         targets.stream().map(MachineEntry::id).toList(), this.dropItems));
                 targets.forEach(machine -> this.selected.remove(machine.id()));
             }
-            this.minecraft.gui.setScreen(this);
             this.confirming = false;
+            this.minecraft.gui.setScreen(this);
         }, Component.translatable("create_control.confirm.title"), message, Component.translatable("create_control.confirm.yes"),
                 CommonComponents.GUI_CANCEL));
     }
@@ -312,13 +318,20 @@ final class ControlScreen extends Screen {
     }
 
     @Override
+    public void clearCaches() {
+        this.confirming = false;
+        this.selected.clear();
+        this.iconCache.clear();
+        this.localizedBlocks = List.of();
+        this.cachedLanguage = null;
+    }
+
+    @Override
     public void removed() {
         super.removed();
         if (!this.confirming && ControlClient.current == this) {
             ControlClient.current = null;
-            this.iconCache.clear();
-            this.localizedBlocks = List.of();
-            this.cachedLanguage = null;
+            this.clearCaches();
             if (this.minecraft.getConnection() != null) {
                 ClientPacketDistributor.sendToServer(new ActionPayload(ActionPayload.Action.CLOSE, List.of(), false));
             }
@@ -517,7 +530,7 @@ final class ControlScreen extends Screen {
             } else if (column.sort == MachineSort.COST) {
                 text = this.page.measuring() ? Component.literal("...") : Component.literal(time(row.micros()));
                 color = costColor(row.micros());
-                if (highest > 0) {
+                if (shouldDrawCostBar(highest, row.micros())) {
                     graphics.fill(column.x, y + ROW - 4, column.x + Math.max(1, Math.round((column.width - 6) * row.micros() / highest)), y + ROW - 2, color);
                 }
             } else {
@@ -595,6 +608,10 @@ final class ControlScreen extends Screen {
             Block block = BuiltInRegistries.BLOCK.getValue(id);
             return new ItemStack(block.asItem() == Items.AIR ? Items.IRON_BLOCK : block.asItem());
         });
+    }
+
+    static boolean shouldDrawCostBar(float highest, float micros) {
+        return highest > 0F && micros > 0F;
     }
 
     private static Component ownerName(MachineEntry row) {

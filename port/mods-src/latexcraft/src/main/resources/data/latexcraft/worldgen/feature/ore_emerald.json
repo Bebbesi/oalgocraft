@@ -4,10 +4,17 @@
   "size": 4,
   "targets": [
     {
-      "state": "minecraft:deepslate_emerald_ore",
+      "state": "latexcraft:vulcanized_emerald_ore",
       "target": {
         "predicate_type": "minecraft:tag_match",
-        "tag": "latexcraft:latex_ore_replaceables"
+        "tag": "latexcraft:vulcanized_ore_replaceables"
+      }
+    },
+    {
+      "state": "latexcraft:abyssal_emerald_ore",
+      "target": {
+        "predicate_type": "minecraft:tag_match",
+        "tag": "latexcraft:abyssal_ore_replaceables"
       }
     }
   ]

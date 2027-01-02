@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:phosphor_crystal"
+  ],
+  "result": {
+    "id": "latexcraft:phosphor_dust",
+    "count": 2
+  }
+}

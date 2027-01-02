@@ -301,8 +301,13 @@ public static partial class PotatoModeService
                     continue;
                 try
                 {
-                    var destPath = Path.Combine(modsDirectory, fileName);
                     ClearReadOnlyIfPresent(backupPath);
+                    if (DeprecatedModCleanup.IsDeprecatedModJar(fileName))
+                    {
+                        File.Delete(backupPath);
+                        continue;
+                    }
+                    var destPath = Path.Combine(modsDirectory, fileName);
                     if (!File.Exists(destPath))
                         File.Move(backupPath, destPath);
                     else

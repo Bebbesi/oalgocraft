@@ -2,6 +2,7 @@ package com.latexcraft.v2.mob.v3.boss;
 
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
@@ -323,7 +324,7 @@ public class CrimsonSeraphHydraEntity extends Monster {
             startAction(CrimsonSeraphHydraMath.ACTION_CRIMSON_NOVA, CrimsonSeraphHydraMath.CRIMSON_NOVA_DURATION_TICKS, 0);
             setSyncedInt(DATA_ROAR_TIMER, CrimsonSeraphHydraMath.CRIMSON_NOVA_TELEGRAPH_TICKS);
             this.getNavigation().stop();
-            level.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 2.1F, 1.18F);
+            level.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 1.04F, 1.18F);
             return;
         }
 
@@ -348,7 +349,7 @@ public class CrimsonSeraphHydraEntity extends Monster {
         if (this.wingGustCooldown <= 0 && distSq <= sq(gustRange + 1.5)) {
             startAction(CrimsonSeraphHydraMath.ACTION_WING_GUST, CrimsonSeraphHydraMath.WING_GUST_DURATION_TICKS, 0);
             this.getNavigation().stop();
-            level.playSound(null, this.blockPosition(), ModSoundsV2.SWOOPER_SWOOP.get(), SoundSource.HOSTILE, 1.85F, 0.78F);
+            level.playSound(null, this.blockPosition(), ModSoundsV2.SWOOPER_SWOOP.get(), SoundSource.HOSTILE, 0.99F, 0.78F);
         }
     }
 
@@ -396,7 +397,7 @@ public class CrimsonSeraphHydraEntity extends Monster {
         setSyncedInt(DATA_PHASE, 1);
         setSyncedInt(DATA_ROAR_TIMER, CrimsonSeraphHydraMath.ROAR_DURATION_TICKS);
 
-        level.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 2.4F, 0.85F);
+        level.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 1.11F, 0.85F);
         if (level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 72.0)) {
             spawnCrimsonRing(level, 4.5, 32, true);
             level.sendParticles(ParticleTypes.FLAME, this.getX(), this.getY() + 2.4, this.getZ(), 42, 1.4, 1.2, 1.4, 0.14);
@@ -419,7 +420,7 @@ public class CrimsonSeraphHydraEntity extends Monster {
             float dmg = CrimsonSeraphHydraMath.wingGustDamage(this.currentPhaseIndex);
             double kb = CrimsonSeraphHydraMath.wingGustKnockback(this.currentPhaseIndex);
 
-            level.playSound(null, this.blockPosition(), ModSoundsV2.SWOOPER_SWOOP.get(), SoundSource.HOSTILE, 2.2F, 0.62F);
+            level.playSound(null, this.blockPosition(), ModSoundsV2.SWOOPER_SWOOP.get(), SoundSource.HOSTILE, 1.06F, 0.62F);
             if (level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 72.0)) {
                 spawnCrimsonRing(level, radius * 0.78, 30, true);
                 level.sendParticles(ParticleTypes.CRIMSON_SPORE, this.getX(), this.getY() + 1.8, this.getZ(), 40, 2.5, 0.9, 2.5, 0.15);
@@ -452,7 +453,7 @@ public class CrimsonSeraphHydraEntity extends Monster {
                 case 3 -> 1.05F;
                 default -> 0.82F;
             };
-            level.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(), SoundSource.HOSTILE, 1.55F, pitch);
+            level.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(), SoundSource.HOSTILE, 0.92F, pitch);
 
             double reach = CrimsonSeraphHydraMath.TRIPLE_BITE_REACH;
             double reachSq = sq(reach);
@@ -491,8 +492,8 @@ public class CrimsonSeraphHydraEntity extends Monster {
             return;
         }
         if (this.activeActionElapsed == CrimsonSeraphHydraMath.CRIMSON_NOVA_TELEGRAPH_TICKS) {
-            level.playSound(null, this.blockPosition(), ModSoundsV2.SENTINEL_BEAM.get(), SoundSource.HOSTILE, 2.2F, 0.72F);
-            level.playSound(null, this.blockPosition(), ModSoundsV2.JUGGERNAUT_SLAM.get(), SoundSource.HOSTILE, 2.0F, 0.90F);
+            level.playSound(null, this.blockPosition(), ModSoundsV2.SENTINEL_BEAM.get(), SoundSource.HOSTILE, 1.06F, 0.72F);
+            level.playSound(null, this.blockPosition(), ModSoundsV2.JUGGERNAUT_SLAM.get(), SoundSource.HOSTILE, 1.02F, 0.90F);
             if (level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 72.0)) {
                 spawnCrimsonRing(level, CrimsonSeraphHydraMath.CRIMSON_NOVA_RADIUS * 0.5, 28, true);
                 spawnCrimsonRing(level, CrimsonSeraphHydraMath.CRIMSON_NOVA_RADIUS * 0.9, 40, true);
@@ -526,7 +527,7 @@ public class CrimsonSeraphHydraEntity extends Monster {
         this.diveAimY = target.getY();
         this.diveAimZ = target.getZ();
         startAction(CrimsonSeraphHydraMath.ACTION_HOVER_ASCENT, CrimsonSeraphHydraMath.HOVER_ASCENT_TICKS, 0);
-        level.playSound(null, this.blockPosition(), ModSoundsV2.SWOOPER_SWOOP.get(), SoundSource.HOSTILE, 2.0F, 1.15F);
+        level.playSound(null, this.blockPosition(), ModSoundsV2.SWOOPER_SWOOP.get(), SoundSource.HOSTILE, 1.02F, 1.15F);
     }
 
     private void tickHoverAscent(ServerLevel level, LivingEntity target, int remaining) {
@@ -559,7 +560,7 @@ public class CrimsonSeraphHydraEntity extends Monster {
             double len = Math.max(0.5, Math.sqrt(dvx * dvx + dvy * dvy + dvz * dvz));
             double scale = CrimsonSeraphHydraMath.DIVE_SPEED / len;
             this.setDeltaMovement(dvx * scale, dvy * scale, dvz * scale);
-            level.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 2.0F, 1.28F);
+            level.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 1.02F, 1.28F);
         }
     }
 
@@ -579,7 +580,7 @@ public class CrimsonSeraphHydraEntity extends Monster {
 
         if (impacted) {
             this.setNoGravity(false);
-            level.playSound(null, this.blockPosition(), ModSoundsV2.JUGGERNAUT_SLAM.get(), SoundSource.HOSTILE, 2.3F, 0.80F);
+            level.playSound(null, this.blockPosition(), ModSoundsV2.JUGGERNAUT_SLAM.get(), SoundSource.HOSTILE, 1.09F, 0.80F);
             if (level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 72.0)) {
                 spawnCrimsonRing(level, CrimsonSeraphHydraMath.DIVE_IMPACT_RADIUS, 32, true);
                 level.sendParticles(ParticleTypes.EXPLOSION, this.getX(), this.getY() + 0.6, this.getZ(), 4, 1.2, 0.4, 1.2, 0.0);
@@ -653,7 +654,7 @@ public class CrimsonSeraphHydraEntity extends Monster {
                     this.blockPosition(),
                     ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(),
                     SoundSource.HOSTILE,
-                    1.35F,
+                    0.88F,
                     1.08F
             );
         }
@@ -676,7 +677,7 @@ public class CrimsonSeraphHydraEntity extends Monster {
         resetActiveAction();
         if (this.level() instanceof ServerLevel serverLevel) {
             clearBossBar();
-            serverLevel.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 2.5F, 0.70F);
+            serverLevel.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 1.13F, 0.70F);
             if (serverLevel.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 80.0)) {
                 serverLevel.sendParticles(CRIMSON_SERAPH_DUST, this.getX(), this.getY() + 2.2, this.getZ(), 72, 2.0, 1.8, 2.0, 0.20);
                 serverLevel.sendParticles(ROSE_HALO_DUST, this.getX(), this.getY() + 2.5, this.getZ(), 48, 1.8, 1.4, 1.8, 0.16);
@@ -780,6 +781,23 @@ public class CrimsonSeraphHydraEntity extends Monster {
     @Override
     protected SoundEvent getAmbientSound() {
         return ModSoundsV2.LEVIATHAN_ROAR.get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 360;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.85F;
     }
 
     @Override

@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_str_md_abyssal_research_pod",
+    "latexcraft:v3_str_md_breached_containment_bunker",
+    "latexcraft:v3_str_md_canopy_treehouse_sanctuary",
+    "latexcraft:v3_str_md_chrome_telemetry_tower",
+    "latexcraft:v3_str_md_fanatic_wayside_chapel",
+    "latexcraft:v3_str_md_molten_crucible_smithy",
+    "latexcraft:v3_str_md_obsidian_bell_shrine",
+    "latexcraft:v3_str_md_obsidian_lava_bridge",
+    "latexcraft:v3_str_md_pressurized_pump_station",
+    "latexcraft:v3_str_md_prismatic_crystal_observatory",
+    "latexcraft:v3_str_md_rubber_vulcanizing_outpost",
+    "latexcraft:v3_str_md_spire_watch_bastion",
+    "latexcraft:v3_str_md_stained_latex_oratory",
+    "latexcraft:v3_str_md_sulfur_condenser_rig",
+    "latexcraft:v3_str_md_sunken_reef_pavilion",
+    "latexcraft:v3_str_md_zealot_ritual_cloister"
+  ]
+}

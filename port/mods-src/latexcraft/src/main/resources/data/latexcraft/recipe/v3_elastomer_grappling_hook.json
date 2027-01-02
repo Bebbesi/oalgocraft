@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "CEC",
+    "BPE",
+    "V B"
+  ],
+  "key": {
+    "C": "latexcraft:chrome_ferrite_plate",
+    "E": "latexcraft:elastium_ingot",
+    "B": "latexcraft:polymer_extruder_elastic_band",
+    "P": "latexcraft:polymer_extruder_cable",
+    "V": "latexcraft:vulcanite_ingot"
+  },
+  "result": {
+    "id": "latexcraft:v3_elastomer_grappling_hook",
+    "count": 1
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:v3_struct_vulcanized_ashlar_bricks",
+  "result": {
+    "id": "latexcraft:v3_struct_vulcanized_ashlar_stairs",
+    "count": 1
+  }
+}

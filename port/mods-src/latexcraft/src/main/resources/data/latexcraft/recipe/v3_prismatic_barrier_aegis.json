@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AGA",
+    "BSB",
+    "AGA"
+  ],
+  "key": {
+    "A": "latexcraft:aether_elastomer_ingot",
+    "G": "latexcraft:prismatic_amber_gem",
+    "B": "latexcraft:silicone_beryl_crystal",
+    "S": "latexcraft:v3_ferro_polymer_riot_shield"
+  },
+  "result": {
+    "id": "latexcraft:v3_prismatic_barrier_aegis",
+    "count": 1
+  }
+}

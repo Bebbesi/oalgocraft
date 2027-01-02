@@ -1,0 +1,89 @@
+{
+  "type": "minecraft:weighted_random_selector",
+  "features": [
+    {
+      "data": {
+        "feature": {
+          "type": "minecraft:block_column",
+          "allowed_placement": {
+            "type": "minecraft:matching_block_tag",
+            "tag": "minecraft:air"
+          },
+          "direction": "down",
+          "layers": [
+            {
+              "height": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 6
+              },
+              "provider": {
+                "id": "latexcraft:weeping_crystal_curtain",
+                "properties": {
+                  "waterlogged": "false"
+                }
+              }
+            }
+          ],
+          "prioritize_tip": false
+        },
+        "placement": []
+      },
+      "weight": 5
+    },
+    {
+      "data": {
+        "feature": {
+          "type": "minecraft:block_column",
+          "allowed_placement": {
+            "type": "minecraft:matching_block_tag",
+            "tag": "minecraft:air"
+          },
+          "direction": "down",
+          "layers": [
+            {
+              "height": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 5
+              },
+              "provider": {
+                "id": "latexcraft:hanging_goo_tendril",
+                "properties": {
+                  "tip": "false"
+                }
+              }
+            },
+            {
+              "height": 1,
+              "provider": {
+                "id": "latexcraft:hanging_goo_tendril",
+                "properties": {
+                  "tip": "true"
+                }
+              }
+            }
+          ],
+          "prioritize_tip": true
+        },
+        "placement": []
+      },
+      "weight": 4
+    },
+    {
+      "data": {
+        "feature": {
+          "type": "minecraft:simple_block",
+          "to_place": {
+            "id": "latexcraft:glowing_spore_blossom_hanging",
+            "properties": {
+              "waterlogged": "false"
+            }
+          }
+        },
+        "placement": []
+      },
+      "weight": 2
+    }
+  ]
+}

@@ -143,7 +143,7 @@ public final class LatexCelestialFxV9 {
     private static final byte[] STAR_PALETTE = new byte[MAX_ACTIVE_STARS];
     private static final boolean[] STAR_ACTIVE = new boolean[MAX_ACTIVE_STARS];
 
-    private static final int MIN_STAR_CHIME_INTERVAL = 120;
+    private static final int MIN_STAR_CHIME_INTERVAL = 220;
 
     private static final AtomicBoolean REGISTERED = new AtomicBoolean(false);
 
@@ -442,7 +442,7 @@ public final class LatexCelestialFxV9 {
             SoundEvent chime = resolveShootingStarChime();
             if (chime != null) {
                 lastStarChimeTick = gameTime;
-                float vol = 0.14f + rand.nextFloat() * 0.08f;
+                float vol = 0.10f + rand.nextFloat() * 0.06f;
                 float pitch = 1.18f + rand.nextFloat() * 0.24f;
                 level.playLocalSound(px, py + 12.0, pz, chime, SoundSource.AMBIENT, vol, pitch, false);
             }

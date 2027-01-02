@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/v3_ferro_polymer_sentinel_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -9142118
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -3874770
+      }
+    ]
+  }
+}
