@@ -19025,6 +19025,118 @@
         "--apply",
         "{mods}/JEI-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_lithium_cbinfo_26_4.py",
+      "jars": [
+        "lithium-neoforge-0.27.0+mc26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/lithium-neoforge-0.27.0+mc26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/lithium-neoforge-0.27.0+mc26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_gpu_native_leaks_26_4.py",
+      "jars": [
+        "AE2-Suite-26.4.jar",
+        "AlexsCaves-Suite-26.4.jar",
+        "TechPower-Suite-26.4.jar",
+        "ETF-EMF-Suite-26.4.jar",
+        "IronsSpellbooks-Suite-26.4.jar",
+        "journeymap-neoforge-26.4-6.0.12.jar"
+      ],
+      "check": [
+        "--check",
+        "--mods",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "--mods",
+        "{mods}"
+      ]
+    },
+    {
+      "script": "patch_leaks_retention_threads_26_4.py",
+      "jars": [
+        "Gnetum-4.8.0+26.4.1-neoforge.jar",
+        "Immersive-Suite-26.4.jar",
+        "SuperMartijn642-Suite-26.4.jar",
+        "Draconic-Suite-26.4.jar",
+        "celestech-26.4.jar",
+        "FancyMenu-Suite-26.4.jar",
+        "Firearms-Suite-26.4.jar",
+        "neruina-3.3.5+26.4-neoforge.jar",
+        "TechPower-Suite-26.4.jar",
+        "IronsSpellbooks-Suite-26.4.jar",
+        "TaCZ-Suite-26.4.jar",
+        "VoiceChat-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "--mods",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "--mods",
+        "{mods}"
+      ]
+    },
+    {
+      "script": "patch_server_saveddata_tick_26_4.py",
+      "jars": [
+        "Balm-Suite-26.4.jar",
+        "EnderIO-Suite-26.4.jar",
+        "TechPower-Suite-26.4.jar",
+        "Eldritch-Suite-26.4.jar",
+        "SharedLibs-Suite-26.4.jar",
+        "Aether-Suite-26.4.jar",
+        "Supplementaries-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "--mods",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "--mods",
+        "{mods}"
+      ]
+    },
+    {
+      "script": "patch_worldgen_and_log_blitz_26_4.py",
+      "jars": [
+        "AlexsCaves-Suite-26.4.jar",
+        "Quark-Suite-26.4.jar",
+        "Abnormals-Suite-26.4.jar",
+        "Worldgen-Suite-26.4.jar",
+        "Eldritch-Suite-26.4.jar",
+        "Yungs-Suite-26.4.jar",
+        "Moogs-Suite-26.4.jar",
+        "Cataclysm-Suite-26.4.jar",
+        "Magic-Suite-26.4.jar",
+        "Dimensions-Suite-26.4.jar",
+        "InventoryProfilesNext-Suite-26.4.jar",
+        "iris-neoforge-1.12.5+mc26.4.1.jar",
+        "TechPower-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "--mods",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "--mods",
+        "{mods}"
+      ]
     }
   ],
   "old": [
