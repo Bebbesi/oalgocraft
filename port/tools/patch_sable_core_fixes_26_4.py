@@ -3,7 +3,7 @@
 bugfix & zero-alloc patcher for Wave 6 (`iris-neoforge-1.12.5+mc26.4.1.jar` and
 `sable-neoforge-26.4-2.0.7.jar`).
 
-Fixes 9 strictly disjoint classes across 2 JARs (zero overlap with Wave 6
+Fixes 10 strictly disjoint classes across 2 JARs (zero overlap with Wave 6
 perf/render/net-mem patchers; zero fields or methods added to any @Mixin class):
 
 1. `iris-neoforge-1.12.5+mc26.4.1.jar`:
@@ -48,8 +48,20 @@ perf/render/net-mem patchers; zero fields or methods added to any @Mixin class):
      * `sable$raycast`: fast-paths directly to `original.call(...)` when
        `mc.level == null || SubLevelContainer.oalgo$isEmpty(mc.level)`.
    - `dev/ryanhcode/sable/mixin/plot/ClientChunkCacheMixin` (@Mixin class):
-     * `getChunk`: replaces `new ChunkPos(x, z)` + `container.getChunk(ChunkPos)`
-       with zero-alloc `container.oalgo$getChunk(x, z)`.
+     * `getChunk`: null-guards `SubLevelContainer.getContainer(this.level)` so
+       wrapped/fake client levels return early instead of throwing
+       `IllegalStateException("Plot container not found in level")`, and
+       replaces `new ChunkPos(x, z)` + `container.getChunk(ChunkPos)` with
+       zero-alloc `container.oalgo$getChunk(x, z)`.
+     * `drop`, `replaceBiomes`, `replaceWithPacketData`: null-guard
+       `SubLevelContainer.getContainer(this.level)` cleanly.
+   - `dev/ryanhcode/sable/mixin/plot/ServerChunkCacheMixin` (@Mixin class):
+     * `getChunkNow`, `getChunkFutureMainThread`, `hasChunk`,
+       `getChunkForLighting`, `isPositionTicking`, `getFullChunk`,
+       `getVisibleChunkIfPresent`, `addRegionTicket`: null-guard
+       `SubLevelContainer.getContainer(this.level)` so wrapped/fake server
+       levels return early cleanly instead of throwing
+       `IllegalStateException("Plot container not found in level")`.
    - `dev/ryanhcode/sable/mixin/plot/lighting/LevelChunkMixin` (@Mixin class):
      * `sable$getLightEngine`: guards `!container.oalgo$isEmptySelf()` and uses
        `inBounds(pos.x(), pos.z())` + `getPlot(pos.x(), pos.z())`.
@@ -61,11 +73,11 @@ perf/render/net-mem patchers; zero fields or methods added to any @Mixin class):
        `RaycastHelper.rayTraceUntil(from, to, predicate)` when
        `SubLevelContainer.oalgo$isEmpty(level)` (avoids `BiPredicate` lambda alloc).
 
-Uses OW2 ASM 9.x `ClassReader.EXPAND_FRAMES` + `ClassWriter(COMPUTE_MAXS)` (no
-`COMPUTE_FRAMES`), explicit `F_NEW` stack-map frames, `CheckClassAdapter` +
-`BasicVerifier` + duplicate `(name, desc)` + `major <= 69` verification, strips
-stale JAR signatures, preserves `ZIP_STORED` on nested JiJ JARs, and writes
-atomically.
+Uses OW2 ASM 9.x `ClassReader.accept(cn, 0)` + `ClassWriter(cr, COMPUTE_MAXS)`
+(no `COMPUTE_FRAMES` or `EXPAND_FRAMES`), explicit `F_FULL` stack-map frames,
+`CheckClassAdapter` + `BasicVerifier` + duplicate `(name, desc)` + `major <= 69`
+verification, strips stale JAR signatures, preserves `ZIP_STORED` on nested JiJ
+JARs, and writes atomically.
 
 Usage:
   py -3 -B port/tools/patch_sable_core_fixes_26_4.py --check [--mods <dir> | <jar_or_dir>...] [--asm-dir <path>]
@@ -110,6 +122,7 @@ TARGETS_BY_JAR: dict[str, list[tuple[str, str]]] = {
         ("entity_getter_mixin", "dev/ryanhcode/sable/mixin/block_placement/EntityGetterMixin.class"),
         ("game_renderer_mixin", "dev/ryanhcode/sable/mixin/clip_overwrite/GameRendererMixin.class"),
         ("client_chunk_cache_mixin", "dev/ryanhcode/sable/mixin/plot/ClientChunkCacheMixin.class"),
+        ("server_chunk_cache_mixin", "dev/ryanhcode/sable/mixin/plot/ServerChunkCacheMixin.class"),
         ("lighting_level_chunk_mixin", "dev/ryanhcode/sable/mixin/plot/lighting/LevelChunkMixin.class"),
         ("sable_raycast_helper", "dev/ryanhcode/sable/neoforge/mixinhelper/compatibility/create/raycasts/SableRaycastHelper.class"),
     ],
@@ -155,6 +168,8 @@ public final class PatchSableCoreFixes264 {
     static final String IRIS_PLATFORM_HELPERS = "net/irisshaders/iris/platform/IrisPlatformHelpers";
 
     static final String SLC = "dev/ryanhcode/sable/api/sublevel/SubLevelContainer";
+    static final String CLIENT_SLC = "dev/ryanhcode/sable/api/sublevel/ClientSubLevelContainer";
+    static final String SERVER_SLC = "dev/ryanhcode/sable/api/sublevel/ServerSubLevelContainer";
     static final String SABLE = "dev/ryanhcode/sable/Sable";
     static final String COMPANION = "dev/ryanhcode/sable/ActiveSableCompanion";
     static final String SUBLEVEL = "dev/ryanhcode/sable/sublevel/SubLevel";
@@ -189,6 +204,10 @@ public final class PatchSableCoreFixes264 {
     static final String BOOLEAN_OP = "net/minecraft/world/phys/shapes/BooleanOp";
     static final String MINECRAFT = "net/minecraft/client/Minecraft";
     static final String CIR = "org/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable";
+    static final String CI = "org/spongepowered/asm/mixin/injection/callback/CallbackInfo";
+    static final String FRIENDLY_BUF = "net/minecraft/network/FriendlyByteBuf";
+    static final String CHUNK_PKT_DATA = "net/minecraft/network/protocol/game/ClientboundLevelChunkPacketData";
+    static final String TICKET_TYPE = "net/minecraft/server/level/TicketType";
     static final String OPERATION = "com/llamalad7/mixinextras/injector/wrapoperation/Operation";
     static final String RAYCAST_HELPER = "com/simibubi/create/foundation/utility/RaycastHelper";
     static final String PRED_TRACE_RESULT = "com/simibubi/create/foundation/utility/RaycastHelper$PredicateTraceResult";
@@ -292,13 +311,55 @@ public final class PatchSableCoreFixes264 {
         return slots;
     }
 
-    static FrameNode frameNew(Object[] locals, Object[] stack) {
-        return new FrameNode(Opcodes.F_NEW, locals.length, locals, stack.length, stack);
+    static FrameNode frameFull(Object[] locals, Object[] stack) {
+        return new FrameNode(Opcodes.F_FULL, locals.length, locals, stack.length, stack);
     }
 
-    static FrameNode frameNew(List<Object> locals, Object[] stack) {
+    static FrameNode frameFull(List<Object> locals, Object[] stack) {
         Object[] arr = locals.toArray(new Object[0]);
-        return new FrameNode(Opcodes.F_NEW, arr.length, arr, stack.length, stack);
+        return new FrameNode(Opcodes.F_FULL, arr.length, arr, stack.length, stack);
+    }
+
+    static void convertFramesToFull(ClassNode cn, MethodNode m) {
+        List<Object> cur = new ArrayList<>();
+        if ((m.access & Opcodes.ACC_STATIC) == 0) {
+            cur.add("<init>".equals(m.name) ? Opcodes.UNINITIALIZED_THIS : cn.name);
+        }
+        for (Type t : Type.getArgumentTypes(m.desc)) {
+            cur.add(switch (t.getSort()) {
+                case Type.BOOLEAN, Type.BYTE, Type.CHAR, Type.SHORT, Type.INT -> Opcodes.INTEGER;
+                case Type.FLOAT -> Opcodes.FLOAT;
+                case Type.LONG -> Opcodes.LONG;
+                case Type.DOUBLE -> Opcodes.DOUBLE;
+                default -> t.getInternalName();
+            });
+        }
+        for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof FrameNode fn) {
+                List<Object> stack;
+                switch (fn.type) {
+                    case Opcodes.F_NEW, Opcodes.F_FULL -> {
+                        cur = new ArrayList<>(fn.local != null ? fn.local : List.of());
+                        stack = new ArrayList<>(fn.stack != null ? fn.stack : List.of());
+                    }
+                    case Opcodes.F_APPEND -> {
+                        if (fn.local != null) cur.addAll(fn.local);
+                        stack = new ArrayList<>();
+                    }
+                    case Opcodes.F_CHOP -> {
+                        int chop = fn.local != null ? fn.local.size() : 0;
+                        for (int i = 0; i < chop && !cur.isEmpty(); i++) cur.remove(cur.size() - 1);
+                        stack = new ArrayList<>();
+                    }
+                    case Opcodes.F_SAME -> stack = new ArrayList<>();
+                    case Opcodes.F_SAME1 -> stack = new ArrayList<>(fn.stack != null ? fn.stack : List.of());
+                    default -> throw new IllegalStateException("Unexpected frame type: " + fn.type);
+                }
+                fn.type = Opcodes.F_FULL;
+                fn.local = new ArrayList<>(cur);
+                fn.stack = stack;
+            }
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -338,7 +399,7 @@ public final class PatchSableCoreFixes264 {
         il.add(new InsnNode(Opcodes.ICONST_1));
         il.add(new InsnNode(Opcodes.IRETURN));
         il.add(lFalse);
-        il.add(frameNew(new Object[]{cn.name, "java/lang/String", "java/lang/String"}, new Object[0]));
+        il.add(frameFull(new Object[]{cn.name, "java/lang/String", "java/lang/String"}, new Object[0]));
         il.add(new InsnNode(Opcodes.ICONST_0));
         il.add(new InsnNode(Opcodes.IRETURN));
         return true;
@@ -442,10 +503,13 @@ public final class PatchSableCoreFixes264 {
         }
         LabelNode elseLabel = j2.label;
 
-        // 3) Allocate a fresh local slot for ignoreMainLevel
+        // 3) Convert existing compressed frames in this method to explicit F_FULL before adding ignoreSlot
+        convertFramesToFull(cn, mn);
+
+        // 4) Allocate a fresh local slot for ignoreMainLevel
         int ignoreSlot = computeMaxLocals(mn);
 
-        // 4) Insert capture sequence immediately after ASTORE 5
+        // 5) Insert capture sequence immediately after ASTORE 5
         InsnList capture = new InsnList();
         LabelNode afterCapture = new LabelNode();
         capture.add(new InsnNode(Opcodes.ICONST_0));
@@ -469,11 +533,11 @@ public final class PatchSableCoreFixes264 {
             capLocals.add(Opcodes.TOP);
         }
         capLocals.add(Opcodes.INTEGER);
-        FrameNode capFrame = frameNew(capLocals, new Object[0]);
+        FrameNode capFrame = frameFull(capLocals, new Object[0]);
         capture.add(capFrame);
         mn.instructions.insert(storePred, capture);
 
-        // 5) Replace the 9-insn late check with ILOAD ignoreSlot; IFEQ elseLabel
+        // 6) Replace the 9-insn late check with ILOAD ignoreSlot; IFEQ elseLabel
         //    (preserve any LabelNode/LineNumberNode inside the range just in case)
         VarInsnNode loadIgnore = new VarInsnNode(Opcodes.ILOAD, ignoreSlot);
         JumpInsnNode branchElse = new JumpInsnNode(Opcodes.IFEQ, elseLabel);
@@ -486,11 +550,11 @@ public final class PatchSableCoreFixes264 {
             mn.instructions.remove(r);
         }
 
-        // 6) Pad every FrameNode strictly between capFrame and loadIgnore with ignoreSlot = INTEGER
+        // 7) Pad every FrameNode strictly between capFrame and loadIgnore with ignoreSlot = INTEGER
         for (AbstractInsnNode n = capFrame.getNext(); n != null && n != loadIgnore; n = n.getNext()) {
             if (n instanceof FrameNode fn) {
-                if (fn.type != Opcodes.F_NEW && fn.type != Opcodes.F_FULL) {
-                    throw new IllegalStateException("Expected expanded frame in BlockGetterMixin.clip, got " + fn.type);
+                if (fn.type != Opcodes.F_FULL) {
+                    throw new IllegalStateException("Expected F_FULL frame in BlockGetterMixin.clip, got " + fn.type);
                 }
                 List<Object> locs = new ArrayList<>(fn.local != null ? fn.local : List.of());
                 int curSlots = frameLocalSlotCount(locs);
@@ -660,7 +724,7 @@ public final class PatchSableCoreFixes264 {
                 il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, LEVEL_PLOT, "onBlockChange",
                         "(L" + BLOCK_POS + ";L" + BLOCK_STATE + ";)V", false));
                 il.add(lClear);
-                il.add(frameNew(new Object[]{cn.name, BLOCK_POS, BLOCK_STATE, Opcodes.INTEGER, CIR}, new Object[0]));
+                il.add(frameFull(new Object[]{cn.name, BLOCK_POS, BLOCK_STATE, Opcodes.INTEGER, CIR}, new Object[0]));
                 il.add(new VarInsnNode(Opcodes.ALOAD, 0));
                 il.add(new InsnNode(Opcodes.ACONST_NULL));
                 il.add(new FieldInsnNode(Opcodes.PUTFIELD, cn.name, "sable$blockSet", "L" + BLOCK_POS + ";"));
@@ -774,7 +838,7 @@ public final class PatchSableCoreFixes264 {
 
         // Iterator<Entity> it = this.getEntities(ignoreEntity, shape.bounds()).iterator();
         il.add(lNotEmpty);
-        il.add(frameNew(new Object[]{cn.name, ENTITY, VOXEL_SHAPE}, new Object[0]));
+        il.add(frameFull(new Object[]{cn.name, ENTITY, VOXEL_SHAPE}, new Object[0]));
         il.add(new VarInsnNode(Opcodes.ALOAD, 0));
         il.add(new VarInsnNode(Opcodes.ALOAD, 1));
         il.add(new VarInsnNode(Opcodes.ALOAD, 2));
@@ -786,7 +850,7 @@ public final class PatchSableCoreFixes264 {
 
         // while (it.hasNext())
         il.add(lOuterLoop);
-        il.add(frameNew(new Object[]{cn.name, ENTITY, VOXEL_SHAPE, "java/util/Iterator"}, new Object[0]));
+        il.add(frameFull(new Object[]{cn.name, ENTITY, VOXEL_SHAPE, "java/util/Iterator"}, new Object[0]));
         il.add(new VarInsnNode(Opcodes.ALOAD, 3));
         il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "hasNext", "()Z", true));
         il.add(new JumpInsnNode(Opcodes.IFEQ, lRetTrue));
@@ -812,7 +876,7 @@ public final class PatchSableCoreFixes264 {
 
         // Main-world check with immediate early-return false on hit
         il.add(lCheckMain);
-        il.add(frameNew(new Object[]{cn.name, ENTITY, VOXEL_SHAPE, "java/util/Iterator", ENTITY}, new Object[0]));
+        il.add(frameFull(new Object[]{cn.name, ENTITY, VOXEL_SHAPE, "java/util/Iterator", ENTITY}, new Object[0]));
         il.add(new VarInsnNode(Opcodes.ALOAD, 4));
         il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ENTITY, "getBoundingBox", "()L" + AABB + ";", false));
         il.add(new VarInsnNode(Opcodes.ASTORE, 5));
@@ -829,7 +893,7 @@ public final class PatchSableCoreFixes264 {
 
         // Empty-dimension fast path: skip BoundingBox3d + getAllIntersecting when 0 sublevels
         il.add(lNotMainHit);
-        il.add(frameNew(new Object[]{cn.name, ENTITY, VOXEL_SHAPE, "java/util/Iterator", ENTITY, AABB}, new Object[0]));
+        il.add(frameFull(new Object[]{cn.name, ENTITY, VOXEL_SHAPE, "java/util/Iterator", ENTITY, AABB}, new Object[0]));
         il.add(new VarInsnNode(Opcodes.ALOAD, 4));
         il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ENTITY, "level", "()L" + LEVEL + ";", false));
         il.add(new VarInsnNode(Opcodes.ASTORE, 6));
@@ -858,7 +922,7 @@ public final class PatchSableCoreFixes264 {
 
         // while (subIt.hasNext())
         il.add(lSubLoop);
-        il.add(frameNew(new Object[]{cn.name, ENTITY, VOXEL_SHAPE, "java/util/Iterator", ENTITY, AABB, LEVEL, BBOX3D, "java/util/Iterator"}, new Object[0]));
+        il.add(frameFull(new Object[]{cn.name, ENTITY, VOXEL_SHAPE, "java/util/Iterator", ENTITY, AABB, LEVEL, BBOX3D, "java/util/Iterator"}, new Object[0]));
         il.add(new VarInsnNode(Opcodes.ALOAD, 8));
         il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "hasNext", "()Z", true));
         il.add(new JumpInsnNode(Opcodes.IFEQ, lOuterLoop));
@@ -896,7 +960,7 @@ public final class PatchSableCoreFixes264 {
 
         // return true;
         il.add(lRetTrue);
-        il.add(frameNew(new Object[]{cn.name, ENTITY, VOXEL_SHAPE, "java/util/Iterator"}, new Object[0]));
+        il.add(frameFull(new Object[]{cn.name, ENTITY, VOXEL_SHAPE, "java/util/Iterator"}, new Object[0]));
         il.add(new InsnNode(Opcodes.ICONST_1));
         il.add(new InsnNode(Opcodes.IRETURN));
         return true;
@@ -964,7 +1028,7 @@ public final class PatchSableCoreFixes264 {
                 guard.add(new JumpInsnNode(Opcodes.IFEQ, lSlow));
 
                 guard.add(lFast);
-                guard.add(frameNew(entryLocals, new Object[0]));
+                guard.add(frameFull(entryLocals, new Object[0]));
                 guard.add(new VarInsnNode(Opcodes.ALOAD, 3));
                 guard.add(new InsnNode(Opcodes.ICONST_2));
                 guard.add(new TypeInsnNode(Opcodes.ANEWARRAY, "java/lang/Object"));
@@ -982,7 +1046,7 @@ public final class PatchSableCoreFixes264 {
                 guard.add(new InsnNode(Opcodes.ARETURN));
 
                 guard.add(lSlow);
-                guard.add(frameNew(entryLocals, new Object[0]));
+                guard.add(frameFull(entryLocals, new Object[0]));
                 mRay.instructions.insert(guard);
             }
             changed = true;
@@ -991,57 +1055,170 @@ public final class PatchSableCoreFixes264 {
     }
 
     // -------------------------------------------------------------------------
-    // Target 7: dev/ryanhcode/sable/mixin/plot/ClientChunkCacheMixin
+    // Shared helper: null-guard SubLevelContainer.getContainer(this.level) in
+    // ClientChunkCacheMixin / ServerChunkCacheMixin instead of sable$getPlotContainer
     // -------------------------------------------------------------------------
-    static boolean patchClientChunkCacheMixin(ClassNode cn, boolean apply) {
-        MethodNode mn = requireMethod(cn, "getChunk", "(IIL" + CHUNK_STATUS + ";ZL" + CIR + ";)V");
-        boolean already = hasMethodCall(mn, SLC, "oalgo$getChunk", "(II)L" + LEVEL_CHUNK + ";")
-                && !hasMethodCall(mn, SLC, "getChunk", "(L" + CHUNK_POS + ";)L" + LEVEL_CHUNK + ";");
-        if (already) return false;
-        if (!hasMethodCall(mn, SLC, "getChunk", "(L" + CHUNK_POS + ";)L" + LEVEL_CHUNK + ";")) {
-            throw new IllegalStateException("Unexpected ClientChunkCacheMixin.getChunk bytecode");
+    static boolean nullGuardPlotContainerMethod(
+            ClassNode cn, MethodNode mn, String levelInternal, String containerInternal, boolean apply) {
+        String getContDesc = "(L" + levelInternal + ";)L" + containerInternal + ";";
+        boolean hasOld = hasMethodCall(mn, cn.name, "sable$getPlotContainer", "()L" + SLC + ";");
+        boolean hasNew = hasMethodCall(mn, SLC, "getContainer", getContDesc);
+        if (!hasOld && hasNew) {
+            return false;
+        }
+        MethodInsnNode getPlotCall = null;
+        for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof MethodInsnNode mi
+                    && cn.name.equals(mi.owner)
+                    && "sable$getPlotContainer".equals(mi.name)
+                    && ("()L" + SLC + ";").equals(mi.desc)) {
+                getPlotCall = mi;
+                break;
+            }
+        }
+        if (getPlotCall == null) {
+            throw new IllegalStateException("Missing sable$getPlotContainer call in " + cn.name + "." + mn.name + mn.desc);
+        }
+        AbstractInsnNode loadThis = prevReal(getPlotCall.getPrevious());
+        AbstractInsnNode storeCont = nextReal(getPlotCall.getNext());
+        if (!(loadThis instanceof VarInsnNode vt && vt.getOpcode() == Opcodes.ALOAD && vt.var == 0)
+                || !(storeCont instanceof VarInsnNode vst && vst.getOpcode() == Opcodes.ASTORE)) {
+            throw new IllegalStateException("Unexpected sable$getPlotContainer store shape in " + cn.name + "." + mn.name + mn.desc);
+        }
+        int contSlot = vst.var;
+
+        JumpInsnNode exitJump = null;
+        for (AbstractInsnNode n = storeCont.getNext(); n != null; n = n.getNext()) {
+            if (n instanceof MethodInsnNode mi && SLC.equals(mi.owner) && "inBounds".equals(mi.name)) {
+                AbstractInsnNode nxt = nextReal(mi.getNext());
+                if (nxt instanceof JumpInsnNode ji && ji.getOpcode() == Opcodes.IFEQ) {
+                    exitJump = ji;
+                    break;
+                }
+            }
+        }
+        if (exitJump == null) {
+            throw new IllegalStateException("Missing inBounds + IFEQ exit jump in " + cn.name + "." + mn.name + mn.desc);
         }
         if (!apply) return true;
 
-        mn.instructions.clear();
-        if (mn.tryCatchBlocks != null) mn.tryCatchBlocks.clear();
-        if (mn.localVariables != null) mn.localVariables.clear();
+        InsnList replCall = new InsnList();
+        replCall.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "level", "L" + levelInternal + ";"));
+        replCall.add(new MethodInsnNode(Opcodes.INVOKESTATIC, SLC, "getContainer", getContDesc, false));
+        mn.instructions.insertBefore(getPlotCall, replCall);
+        mn.instructions.remove(getPlotCall);
 
-        InsnList il = mn.instructions;
-        LabelNode lNull = new LabelNode();
-        LabelNode lRet = new LabelNode();
-
-        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, cn.name, "sable$getPlotContainer", "()L" + SLC + ";", false));
-        il.add(new VarInsnNode(Opcodes.ASTORE, 6));
-        il.add(new VarInsnNode(Opcodes.ALOAD, 6));
-        il.add(new VarInsnNode(Opcodes.ILOAD, 1));
-        il.add(new VarInsnNode(Opcodes.ILOAD, 2));
-        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, SLC, "inBounds", "(II)Z", false));
-        il.add(new JumpInsnNode(Opcodes.IFEQ, lRet));
-        il.add(new VarInsnNode(Opcodes.ALOAD, 6));
-        il.add(new VarInsnNode(Opcodes.ILOAD, 1));
-        il.add(new VarInsnNode(Opcodes.ILOAD, 2));
-        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, SLC, "oalgo$getChunk", "(II)L" + LEVEL_CHUNK + ";", false));
-        il.add(new VarInsnNode(Opcodes.ASTORE, 7));
-        il.add(new VarInsnNode(Opcodes.ALOAD, 7));
-        il.add(new JumpInsnNode(Opcodes.IFNULL, lNull));
-        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
-        il.add(new VarInsnNode(Opcodes.ALOAD, 7));
-        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, CIR, "setReturnValue", "(Ljava/lang/Object;)V", false));
-        il.add(new JumpInsnNode(Opcodes.GOTO, lRet));
-
-        il.add(lNull);
-        il.add(frameNew(new Object[]{cn.name, Opcodes.INTEGER, Opcodes.INTEGER, CHUNK_STATUS, Opcodes.INTEGER, CIR, SLC, LEVEL_CHUNK}, new Object[0]));
-        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
-        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        il.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "emptyChunk", "L" + LEVEL_CHUNK + ";"));
-        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, CIR, "setReturnValue", "(Ljava/lang/Object;)V", false));
-
-        il.add(lRet);
-        il.add(frameNew(new Object[]{cn.name, Opcodes.INTEGER, Opcodes.INTEGER, CHUNK_STATUS, Opcodes.INTEGER, CIR, SLC}, new Object[0]));
-        il.add(new InsnNode(Opcodes.RETURN));
+        InsnList nullGuard = new InsnList();
+        nullGuard.add(new VarInsnNode(Opcodes.ALOAD, contSlot));
+        nullGuard.add(new JumpInsnNode(Opcodes.IFNULL, exitJump.label));
+        mn.instructions.insert(storeCont, nullGuard);
         return true;
+    }
+
+    // -------------------------------------------------------------------------
+    // Target 7: dev/ryanhcode/sable/mixin/plot/ClientChunkCacheMixin
+    // -------------------------------------------------------------------------
+    static boolean patchClientChunkCacheMixin(ClassNode cn, boolean apply) {
+        boolean changed = false;
+
+        // 7A) getChunk: null-guard SubLevelContainer.getContainer(this.level) + zero-alloc oalgo$getChunk(x, z)
+        MethodNode mn = requireMethod(cn, "getChunk", "(IIL" + CHUNK_STATUS + ";ZL" + CIR + ";)V");
+        String clientGetContDesc = "(L" + CLIENT_LEVEL + ";)L" + CLIENT_SLC + ";";
+        boolean getChunkAlready = hasMethodCall(mn, SLC, "oalgo$getChunk", "(II)L" + LEVEL_CHUNK + ";")
+                && !hasMethodCall(mn, SLC, "getChunk", "(L" + CHUNK_POS + ";)L" + LEVEL_CHUNK + ";")
+                && !hasMethodCall(mn, cn.name, "sable$getPlotContainer", "()L" + SLC + ";")
+                && hasMethodCall(mn, SLC, "getContainer", clientGetContDesc);
+        if (!getChunkAlready) {
+            if (!hasMethodCall(mn, SLC, "getChunk", "(L" + CHUNK_POS + ";)L" + LEVEL_CHUNK + ";")
+                    && !hasMethodCall(mn, cn.name, "sable$getPlotContainer", "()L" + SLC + ";")) {
+                throw new IllegalStateException("Unexpected ClientChunkCacheMixin.getChunk bytecode");
+            }
+            if (apply) {
+                mn.instructions.clear();
+                if (mn.tryCatchBlocks != null) mn.tryCatchBlocks.clear();
+                if (mn.localVariables != null) mn.localVariables.clear();
+
+                InsnList il = mn.instructions;
+                LabelNode lNull = new LabelNode();
+                LabelNode lRet = new LabelNode();
+
+                il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                il.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "level", "L" + CLIENT_LEVEL + ";"));
+                il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, SLC, "getContainer", clientGetContDesc, false));
+                il.add(new VarInsnNode(Opcodes.ASTORE, 6));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 6));
+                il.add(new JumpInsnNode(Opcodes.IFNULL, lRet));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 6));
+                il.add(new VarInsnNode(Opcodes.ILOAD, 1));
+                il.add(new VarInsnNode(Opcodes.ILOAD, 2));
+                il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, SLC, "inBounds", "(II)Z", false));
+                il.add(new JumpInsnNode(Opcodes.IFEQ, lRet));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 6));
+                il.add(new VarInsnNode(Opcodes.ILOAD, 1));
+                il.add(new VarInsnNode(Opcodes.ILOAD, 2));
+                il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, SLC, "oalgo$getChunk", "(II)L" + LEVEL_CHUNK + ";", false));
+                il.add(new VarInsnNode(Opcodes.ASTORE, 7));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 7));
+                il.add(new JumpInsnNode(Opcodes.IFNULL, lNull));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 7));
+                il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, CIR, "setReturnValue", "(Ljava/lang/Object;)V", false));
+                il.add(new JumpInsnNode(Opcodes.GOTO, lRet));
+
+                il.add(lNull);
+                il.add(frameFull(new Object[]{cn.name, Opcodes.INTEGER, Opcodes.INTEGER, CHUNK_STATUS, Opcodes.INTEGER, CIR, CLIENT_SLC, LEVEL_CHUNK}, new Object[0]));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                il.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "emptyChunk", "L" + LEVEL_CHUNK + ";"));
+                il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, CIR, "setReturnValue", "(Ljava/lang/Object;)V", false));
+
+                il.add(lRet);
+                il.add(frameFull(new Object[]{cn.name, Opcodes.INTEGER, Opcodes.INTEGER, CHUNK_STATUS, Opcodes.INTEGER, CIR, CLIENT_SLC}, new Object[0]));
+                il.add(new InsnNode(Opcodes.RETURN));
+            }
+            changed = true;
+        }
+
+        // 7B) drop, replaceBiomes, replaceWithPacketData: null-guard SubLevelContainer.getContainer(this.level)
+        if (nullGuardPlotContainerMethod(cn,
+                requireMethod(cn, "drop", "(L" + CHUNK_POS + ";L" + CI + ";)V"),
+                CLIENT_LEVEL, CLIENT_SLC, apply)) {
+            changed = true;
+        }
+        if (nullGuardPlotContainerMethod(cn,
+                requireMethod(cn, "replaceBiomes", "(IIL" + FRIENDLY_BUF + ";L" + CI + ";)V"),
+                CLIENT_LEVEL, CLIENT_SLC, apply)) {
+            changed = true;
+        }
+        if (nullGuardPlotContainerMethod(cn,
+                requireMethod(cn, "replaceWithPacketData", "(IIL" + CHUNK_PKT_DATA + ";L" + CIR + ";)V"),
+                CLIENT_LEVEL, CLIENT_SLC, apply)) {
+            changed = true;
+        }
+        return changed;
+    }
+
+    // -------------------------------------------------------------------------
+    // Target 7b: dev/ryanhcode/sable/mixin/plot/ServerChunkCacheMixin
+    // -------------------------------------------------------------------------
+    static boolean patchServerChunkCacheMixin(ClassNode cn, boolean apply) {
+        String[][] methods = new String[][]{
+            {"getChunkNow", "(IIL" + CIR + ";)V"},
+            {"getChunkFutureMainThread", "(IIL" + CHUNK_STATUS + ";ZL" + CIR + ";)V"},
+            {"hasChunk", "(ZII)Z"},
+            {"getChunkForLighting", "(IIL" + CIR + ";)V"},
+            {"isPositionTicking", "(ZJ)Z"},
+            {"getFullChunk", "(JLjava/util/function/Consumer;L" + CI + ";)V"},
+            {"getVisibleChunkIfPresent", "(JL" + CIR + ";)V"},
+            {"addRegionTicket", "(L" + TICKET_TYPE + ";L" + CHUNK_POS + ";IL" + CI + ";)V"},
+        };
+        boolean changed = false;
+        for (String[] spec : methods) {
+            if (nullGuardPlotContainerMethod(cn, requireMethod(cn, spec[0], spec[1]), SERVER_LEVEL, SERVER_SLC, apply)) {
+                changed = true;
+            }
+        }
+        return changed;
     }
 
     // -------------------------------------------------------------------------
@@ -1106,7 +1283,7 @@ public final class PatchSableCoreFixes264 {
         il.add(new InsnNode(Opcodes.ARETURN));
 
         il.add(lFallback);
-        il.add(frameNew(new Object[]{cn.name, CHUNK_SOURCE, SLC}, new Object[0]));
+        il.add(frameFull(new Object[]{cn.name, CHUNK_SOURCE, SLC}, new Object[0]));
         il.add(new VarInsnNode(Opcodes.ALOAD, 1));
         il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, CHUNK_SOURCE, "getLightEngine", "()L" + LIGHT_ENGINE + ";", false));
         il.add(new InsnNode(Opcodes.ARETURN));
@@ -1136,7 +1313,7 @@ public final class PatchSableCoreFixes264 {
                         "(L" + VEC3 + ";L" + VEC3 + ";Ljava/util/function/Predicate;)L" + PRED_TRACE_RESULT + ";", false));
                 guard.add(new InsnNode(Opcodes.ARETURN));
                 guard.add(lCont);
-                guard.add(frameNew(new Object[]{LEVEL, VEC3, VEC3, "java/util/function/Predicate"}, new Object[0]));
+                guard.add(frameFull(new Object[]{LEVEL, VEC3, VEC3, "java/util/function/Predicate"}, new Object[0]));
                 m4.instructions.insert(guard);
             }
             changed = true;
@@ -1200,6 +1377,8 @@ public final class PatchSableCoreFixes264 {
             }
 
             if (apply) {
+                convertFramesToFull(cn, m5);
+
                 // Part 1: empty-dimension early return right after ASTORE 5
                 InsnList emptyGuard = new InsnList();
                 LabelNode lHasSub = new LabelNode();
@@ -1209,7 +1388,7 @@ public final class PatchSableCoreFixes264 {
                 emptyGuard.add(new VarInsnNode(Opcodes.ALOAD, 5));
                 emptyGuard.add(new InsnNode(Opcodes.ARETURN));
                 emptyGuard.add(lHasSub);
-                emptyGuard.add(frameNew(new Object[]{LEVEL, VEC3, VEC3, "java/util/function/Predicate", "java/util/function/BiPredicate", PRED_TRACE_RESULT}, new Object[0]));
+                emptyGuard.add(frameFull(new Object[]{LEVEL, VEC3, VEC3, "java/util/function/Predicate", "java/util/function/BiPredicate", PRED_TRACE_RESULT}, new Object[0]));
                 m5.instructions.insert(storeMain, emptyGuard);
 
                 // Part 2: cache Pose3dc once per sublevel iteration
@@ -1233,12 +1412,12 @@ public final class PatchSableCoreFixes264 {
                 cachedPose.add(new JumpInsnNode(Opcodes.GOTO, lHavePose));
 
                 cachedPose.add(lLogical);
-                cachedPose.add(frameNew(loopLocals, new Object[0]));
+                cachedPose.add(frameFull(loopLocals, new Object[0]));
                 cachedPose.add(new VarInsnNode(Opcodes.ALOAD, 10));
                 cachedPose.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, SUBLEVEL, "logicalPose", "()L" + POSE3D + ";", false));
 
                 cachedPose.add(lHavePose);
-                cachedPose.add(frameNew(loopLocals, new Object[]{POSE3DC}));
+                cachedPose.add(frameFull(loopLocals, new Object[]{POSE3DC}));
                 cachedPose.add(new VarInsnNode(Opcodes.ASTORE, poseSlot));
                 cachedPose.add(new VarInsnNode(Opcodes.ALOAD, poseSlot));
                 cachedPose.add(new VarInsnNode(Opcodes.ALOAD, 1));
@@ -1269,12 +1448,12 @@ public final class PatchSableCoreFixes264 {
     // -------------------------------------------------------------------------
     // Write + Verify + Driver
     // -------------------------------------------------------------------------
-    static byte[] writeAndVerify(ClassNode cn) throws Exception {
+    static byte[] writeAndVerify(ClassReader origCr, ClassNode cn) throws Exception {
         int major = cn.version & 0xFFFF;
         if (major > 69) {
             throw new IllegalStateException("Class major version > 69: " + cn.name + " major=" + major);
         }
-        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        ClassWriter cw = new ClassWriter(origCr, ClassWriter.COMPUTE_MAXS);
         cn.accept(cw);
         byte[] bytes = cw.toByteArray();
 
@@ -1285,7 +1464,7 @@ public final class PatchSableCoreFixes264 {
 
         // 2) Duplicate (name, desc) method/field check + BasicVerifier on every non-abstract method
         ClassNode check = new ClassNode();
-        new ClassReader(bytes).accept(check, ClassReader.EXPAND_FRAMES);
+        new ClassReader(bytes).accept(check, 0);
         Set<String> seenMethods = new HashSet<>();
         for (MethodNode m : check.methods) {
             if (!seenMethods.add(m.name + m.desc)) {
@@ -1322,6 +1501,7 @@ public final class PatchSableCoreFixes264 {
             case "entity_getter_mixin" -> patchEntityGetterMixin(cn, apply);
             case "game_renderer_mixin" -> patchGameRendererMixin(cn, apply);
             case "client_chunk_cache_mixin" -> patchClientChunkCacheMixin(cn, apply);
+            case "server_chunk_cache_mixin" -> patchServerChunkCacheMixin(cn, apply);
             case "lighting_level_chunk_mixin" -> patchLightingLevelChunkMixin(cn, apply);
             case "sable_raycast_helper" -> patchSableRaycastHelper(cn, apply);
             default -> throw new IllegalArgumentException("Unknown mode: " + mode);
@@ -1348,14 +1528,16 @@ public final class PatchSableCoreFixes264 {
             Path inPath = Path.of(parts[1]);
             Path outPath = Path.of(parts[2]);
 
+            byte[] rawBytes = Files.readAllBytes(inPath);
+            ClassReader origCr = new ClassReader(rawBytes);
             ClassNode cn = new ClassNode();
-            new ClassReader(Files.readAllBytes(inPath)).accept(cn, ClassReader.EXPAND_FRAMES);
+            origCr.accept(cn, 0);
             boolean needs = dispatch(mode, cn, apply);
             if (!apply) {
                 System.out.println((needs ? "PENDING " : "OK      ") + mode + " " + cn.name);
                 if (needs) pending++;
             } else if (needs) {
-                byte[] outBytes = writeAndVerify(cn);
+                byte[] outBytes = writeAndVerify(origCr, cn);
                 Files.write(outPath, outBytes);
                 System.out.println("PATCHED " + mode + " " + cn.name + " (" + outBytes.length + " bytes)");
                 patched++;

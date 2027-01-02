@@ -80,8 +80,8 @@ Nested Veil JiJ JAR (`META-INF/jarjar/veil-neoforge-26.4-4.4.1.jar`, ZIP_STORED)
      - close(): interrupts watchThread and uses bounded join(2000L) instead of unbounded join().
 
 Strict OW2 ASM 9.x invariants:
-  - ClassReader.EXPAND_FRAMES + ClassWriter(COMPUTE_MAXS) ONLY (never COMPUTE_FRAMES)
-  - Explicit F_NEW FrameNodes on every added branch target / exception handler
+  - ClassReader.accept(cn, 0) + ClassWriter(cr, COMPUTE_MAXS) ONLY (never COMPUTE_FRAMES or EXPAND_FRAMES)
+  - Explicit F_FULL FrameNodes on every added branch target / exception handler
   - CheckClassAdapter + BasicVerifier + unique (name, desc) check on every class
   - Preserves ZIP_STORED on nested JiJ JARs, strips signatures, deterministic & idempotent
 
@@ -322,9 +322,40 @@ public final class PatchSableNetMem264 {
         Type[] args = Type.getArgumentTypes(m.desc);
         Object[] out = new Object[args.length + (isStatic ? 0 : 1)];
         int idx = 0;
-        if (!isStatic) out[idx++] = cn.name;
+        if (!isStatic) out[idx++] = "<init>".equals(m.name) ? Opcodes.UNINITIALIZED_THIS : cn.name;
         for (Type t : args) out[idx++] = asmTypeToFrame(t);
         return out;
+    }
+
+    static void convertFramesToFull(ClassNode cn, MethodNode m) {
+        List<Object> cur = new ArrayList<>();
+        for (Object o : entryLocals(cn, m)) cur.add(o);
+        for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof FrameNode fn) {
+                List<Object> stack;
+                switch (fn.type) {
+                    case Opcodes.F_NEW, Opcodes.F_FULL -> {
+                        cur = new ArrayList<>(fn.local != null ? fn.local : List.of());
+                        stack = new ArrayList<>(fn.stack != null ? fn.stack : List.of());
+                    }
+                    case Opcodes.F_APPEND -> {
+                        if (fn.local != null) cur.addAll(fn.local);
+                        stack = new ArrayList<>();
+                    }
+                    case Opcodes.F_CHOP -> {
+                        int chop = fn.local != null ? fn.local.size() : 0;
+                        for (int i = 0; i < chop && !cur.isEmpty(); i++) cur.remove(cur.size() - 1);
+                        stack = new ArrayList<>();
+                    }
+                    case Opcodes.F_SAME -> stack = new ArrayList<>();
+                    case Opcodes.F_SAME1 -> stack = new ArrayList<>(fn.stack != null ? fn.stack : List.of());
+                    default -> throw new IllegalStateException("Unexpected frame type: " + fn.type);
+                }
+                fn.type = Opcodes.F_FULL;
+                fn.local = new ArrayList<>(cur);
+                fn.stack = stack;
+            }
+        }
     }
 
     static InsnNode requireSingleReturn(MethodNode m, int retOpcode) {
@@ -367,7 +398,7 @@ public final class PatchSableNetMem264 {
         epilogue.add(new InsnNode(Opcodes.ARETURN));
 
         epilogue.add(lCatch);
-        epilogue.add(new FrameNode(Opcodes.F_NEW, 4,
+        epilogue.add(new FrameNode(Opcodes.F_FULL, 4,
             new Object[] { VEC3, VEC3, "java/util/function/Predicate", MINECRAFT },
             1, new Object[] { "java/lang/Throwable" }));
         epilogue.add(new VarInsnNode(Opcodes.ASTORE, 5));
@@ -439,7 +470,7 @@ public final class PatchSableNetMem264 {
             };
 
             il.add(lLoop);
-            il.add(new FrameNode(Opcodes.F_NEW, loopLocals.length, loopLocals, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, loopLocals.length, loopLocals, 0, new Object[0]));
             il.add(new VarInsnNode(Opcodes.ILOAD, 4));
             il.add(new VarInsnNode(Opcodes.ILOAD, 5));
             il.add(new JumpInsnNode(Opcodes.IF_ICMPGE, lRet));
@@ -461,7 +492,7 @@ public final class PatchSableNetMem264 {
             il.add(new JumpInsnNode(Opcodes.GOTO, lNext));
 
             il.add(lCatch);
-            il.add(new FrameNode(Opcodes.F_NEW, loopLocals.length, loopLocals, 1, new Object[] { "java/lang/Throwable" }));
+            il.add(new FrameNode(Opcodes.F_FULL, loopLocals.length, loopLocals, 1, new Object[] { "java/lang/Throwable" }));
             il.add(new VarInsnNode(Opcodes.ASTORE, 7));
             il.add(new FieldInsnNode(Opcodes.GETSTATIC, SABLE, "LOGGER", "L" + LOGGER + ";"));
             il.add(new LdcInsnNode("Failed to unload client sub-level on disconnect/dimension switch"));
@@ -469,12 +500,12 @@ public final class PatchSableNetMem264 {
             il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, LOGGER, "debug", "(Ljava/lang/String;Ljava/lang/Throwable;)V", true));
 
             il.add(lNext);
-            il.add(new FrameNode(Opcodes.F_NEW, loopLocals.length, loopLocals, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, loopLocals.length, loopLocals, 0, new Object[0]));
             il.add(new IincInsnNode(4, 1));
             il.add(new JumpInsnNode(Opcodes.GOTO, lLoop));
 
             il.add(lRet);
-            il.add(new FrameNode(Opcodes.F_NEW, 1, new Object[] { CLIENT_LEVEL }, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, 1, new Object[] { CLIENT_LEVEL }, 0, new Object[0]));
             il.add(new InsnNode(Opcodes.RETURN));
 
             unload.tryCatchBlocks.add(new TryCatchBlockNode(lTryStart, lTryEnd, lCatch, "java/lang/Throwable"));
@@ -496,7 +527,7 @@ public final class PatchSableNetMem264 {
             il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, NET_LOOP, "clear", "()V", false));
 
             il.add(lAfterNet);
-            il.add(new FrameNode(Opcodes.F_NEW, 0, new Object[0], 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, 0, new Object[0], 0, new Object[0]));
             il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MINECRAFT, "getInstance", "()L" + MINECRAFT + ";", false));
             il.add(new VarInsnNode(Opcodes.ASTORE, 0));
 
@@ -511,7 +542,7 @@ public final class PatchSableNetMem264 {
             il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, GIZMO_HANDLER, "stop", "()V", false));
 
             il.add(lAfterGizmo);
-            il.add(new FrameNode(Opcodes.F_NEW, 1, new Object[] { MINECRAFT }, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, 1, new Object[] { MINECRAFT }, 0, new Object[0]));
             il.add(new FieldInsnNode(Opcodes.GETSTATIC, FLYWHEEL_COMPAT, "FLYWHEEL_LOADED", "Z"));
             il.add(new JumpInsnNode(Opcodes.IFEQ, lAfterFlw));
             il.add(new InsnNode(Opcodes.ACONST_NULL));
@@ -519,7 +550,7 @@ public final class PatchSableNetMem264 {
             il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, FLYWHEEL_COMPAT, "preVisualizationFrame", "(L" + LEVEL + ";F)V", false));
 
             il.add(lAfterFlw);
-            il.add(new FrameNode(Opcodes.F_NEW, 1, new Object[] { MINECRAFT }, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, 1, new Object[] { MINECRAFT }, 0, new Object[0]));
             il.add(new VarInsnNode(Opcodes.ALOAD, 0));
             il.add(new JumpInsnNode(Opcodes.IFNULL, lDone));
             il.add(new VarInsnNode(Opcodes.ALOAD, 0));
@@ -527,7 +558,7 @@ public final class PatchSableNetMem264 {
             il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, "oalgo$unloadClientSubLevels", "(L" + CLIENT_LEVEL + ";)V", false));
 
             il.add(lDone);
-            il.add(new FrameNode(Opcodes.F_NEW, 1, new Object[] { MINECRAFT }, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, 1, new Object[] { MINECRAFT }, 0, new Object[0]));
             il.add(new InsnNode(Opcodes.RETURN));
             cn.methods.add(disc);
         }
@@ -582,11 +613,11 @@ public final class PatchSableNetMem264 {
             il.add(new JumpInsnNode(Opcodes.GOTO, lHavePrev));
 
             il.add(lRefNull);
-            il.add(new FrameNode(Opcodes.F_NEW, 3, new Object[] { cn.name, WEAK_REF, CLIENT_LEVEL }, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, 3, new Object[] { cn.name, WEAK_REF, CLIENT_LEVEL }, 0, new Object[0]));
             il.add(new InsnNode(Opcodes.ACONST_NULL));
 
             il.add(lHavePrev);
-            il.add(new FrameNode(Opcodes.F_NEW, 3, new Object[] { cn.name, WEAK_REF, CLIENT_LEVEL }, 1, new Object[] { CLIENT_LEVEL }));
+            il.add(new FrameNode(Opcodes.F_FULL, 3, new Object[] { cn.name, WEAK_REF, CLIENT_LEVEL }, 1, new Object[] { CLIENT_LEVEL }));
             il.add(new VarInsnNode(Opcodes.ASTORE, 3));
 
             Object[] loc4 = new Object[] { cn.name, WEAK_REF, CLIENT_LEVEL, CLIENT_LEVEL };
@@ -601,7 +632,7 @@ public final class PatchSableNetMem264 {
             il.add(new JumpInsnNode(Opcodes.IFNONNULL, lCurNull)); // returns early when prev==cur && cur!=null (steady in world)
 
             il.add(lTransition);
-            il.add(new FrameNode(Opcodes.F_NEW, 4, loc4, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, 4, loc4, 0, new Object[0]));
             // Only clear previous world's state if ref != null (skip on null -> first world join!)
             il.add(new VarInsnNode(Opcodes.ALOAD, 1));
             il.add(new JumpInsnNode(Opcodes.IFNULL, lUpdateRef));
@@ -613,14 +644,14 @@ public final class PatchSableNetMem264 {
                 "(L" + CLIENT_LEVEL + ";)V", false));
 
             il.add(lAfterUnload);
-            il.add(new FrameNode(Opcodes.F_NEW, 4, loc4, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, 4, loc4, 0, new Object[0]));
             il.add(new FieldInsnNode(Opcodes.GETSTATIC, SABLE_CLIENT, "NETWORK_EVENT_LOOP", "L" + NET_LOOP + ";"));
             il.add(new JumpInsnNode(Opcodes.IFNULL, lAfterNet));
             il.add(new FieldInsnNode(Opcodes.GETSTATIC, SABLE_CLIENT, "NETWORK_EVENT_LOOP", "L" + NET_LOOP + ";"));
             il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, NET_LOOP, "clear", "()V", false));
 
             il.add(lAfterNet);
-            il.add(new FrameNode(Opcodes.F_NEW, 4, loc4, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, 4, loc4, 0, new Object[0]));
             il.add(new FieldInsnNode(Opcodes.GETSTATIC, FLYWHEEL_COMPAT, "FLYWHEEL_LOADED", "Z"));
             il.add(new JumpInsnNode(Opcodes.IFEQ, lAfterFlw));
             il.add(new InsnNode(Opcodes.ACONST_NULL));
@@ -629,11 +660,11 @@ public final class PatchSableNetMem264 {
                 "(L" + LEVEL + ";F)V", false));
 
             il.add(lAfterFlw);
-            il.add(new FrameNode(Opcodes.F_NEW, 4, loc4, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, 4, loc4, 0, new Object[0]));
             il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, VEIL_PERSP, "free", "()V", false));
 
             il.add(lUpdateRef);
-            il.add(new FrameNode(Opcodes.F_NEW, 4, loc4, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, 4, loc4, 0, new Object[0]));
             LabelNode lSetNull = new LabelNode();
             il.add(new VarInsnNode(Opcodes.ALOAD, 2));
             il.add(new JumpInsnNode(Opcodes.IFNULL, lSetNull));
@@ -646,13 +677,13 @@ public final class PatchSableNetMem264 {
             il.add(new InsnNode(Opcodes.RETURN));
 
             il.add(lSetNull);
-            il.add(new FrameNode(Opcodes.F_NEW, 4, loc4, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, 4, loc4, 0, new Object[0]));
             il.add(new VarInsnNode(Opcodes.ALOAD, 0));
             il.add(new InsnNode(Opcodes.ACONST_NULL));
             il.add(new FieldInsnNode(Opcodes.PUTFIELD, cn.name, "oalgo$lastLevel", "L" + WEAK_REF + ";"));
 
             il.add(lCurNull);
-            il.add(new FrameNode(Opcodes.F_NEW, 4, loc4, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, 4, loc4, 0, new Object[0]));
             il.add(new InsnNode(Opcodes.RETURN));
             cn.methods.add(chk);
         }
@@ -714,7 +745,7 @@ public final class PatchSableNetMem264 {
             il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Queue", "add", "(Ljava/lang/Object;)Z", true));
             il.add(new InsnNode(Opcodes.POP));
             il.add(lDrop);
-            il.add(new FrameNode(Opcodes.F_NEW, 2, new Object[] { cn.name, "java/lang/Runnable" }, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, 2, new Object[] { cn.name, "java/lang/Runnable" }, 0, new Object[0]));
             il.add(new InsnNode(Opcodes.RETURN));
         }
 
@@ -738,7 +769,7 @@ public final class PatchSableNetMem264 {
             il.add(new InsnNode(Opcodes.IRETURN));
 
             il.add(lRun);
-            il.add(new FrameNode(Opcodes.F_NEW, 2, new Object[] { cn.name, "java/lang/Runnable" }, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, 2, new Object[] { cn.name, "java/lang/Runnable" }, 0, new Object[0]));
             il.add(new VarInsnNode(Opcodes.ALOAD, 0));
             il.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "oalgo$queued", "L" + ATOMIC_INT + ";"));
             il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ATOMIC_INT, "decrementAndGet", "()I", false));
@@ -749,7 +780,7 @@ public final class PatchSableNetMem264 {
             il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ATOMIC_INT, "set", "(I)V", false));
 
             il.add(lDoRun);
-            il.add(new FrameNode(Opcodes.F_NEW, 2, new Object[] { cn.name, "java/lang/Runnable" }, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, 2, new Object[] { cn.name, "java/lang/Runnable" }, 0, new Object[0]));
             il.add(new VarInsnNode(Opcodes.ALOAD, 0));
             il.add(new VarInsnNode(Opcodes.ALOAD, 1));
             il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, cn.name, "doRunTask", "(Ljava/lang/Runnable;)V", false));
@@ -778,6 +809,7 @@ public final class PatchSableNetMem264 {
         if (hasField(cn, MARKER)) return false;
         MethodNode m = requireMethod(cn, "decode",
             "(L" + CTX + ";L" + DATAGRAM_PKT + ";Ljava/util/List;)V");
+        convertFramesToFull(cn, m);
 
         // 5a. Replace `new IOException(...) ... athrow` for unknown packet ID with DEBUG + return
         AbstractInsnNode newIo = null;
@@ -856,7 +888,7 @@ public final class PatchSableNetMem264 {
         guard.add(new JumpInsnNode(Opcodes.IFNE, lSenderOk));
         guard.add(new InsnNode(Opcodes.RETURN));
         guard.add(lSenderOk);
-        guard.add(new FrameNode(Opcodes.F_NEW, 10, new Object[] {
+        guard.add(new FrameNode(Opcodes.F_FULL, 10, new Object[] {
             cn.name, CTX, DATAGRAM_PKT, "java/util/List", BYTEBUF,
             Opcodes.INTEGER, Opcodes.INTEGER, UDP_PKT_TYPE, UDP_PKT, SOCK_ADDR
         }, 0, new Object[0]));
@@ -915,7 +947,7 @@ public final class PatchSableNetMem264 {
             il.add(new InsnNode(Opcodes.RETURN));
 
             il.add(lCatch);
-            il.add(new FrameNode(Opcodes.F_NEW, 4,
+            il.add(new FrameNode(Opcodes.F_FULL, 4,
                 new Object[] { cn.name, MC_SERVER, INET_SOCK_ADDR, UDP_SERVER },
                 1, new Object[] { "java/lang/IllegalArgumentException" }));
             il.add(new InsnNode(Opcodes.POP));
@@ -925,7 +957,7 @@ public final class PatchSableNetMem264 {
             il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, LOGGER, "debug", "(Ljava/lang/String;Ljava/lang/Object;)V", true));
 
             il.add(lRet);
-            il.add(new FrameNode(Opcodes.F_NEW, 4,
+            il.add(new FrameNode(Opcodes.F_FULL, 4,
                 new Object[] { cn.name, MC_SERVER, INET_SOCK_ADDR, UDP_SERVER }, 0, new Object[0]));
             il.add(new InsnNode(Opcodes.RETURN));
 
@@ -1001,7 +1033,7 @@ public final class PatchSableNetMem264 {
             il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, CHANNEL, "isOpen", "()Z", true));
             il.add(new InsnNode(Opcodes.IRETURN));
             il.add(lFalse);
-            il.add(new FrameNode(Opcodes.F_NEW, 1, new Object[] { cn.name }, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, 1, new Object[] { cn.name }, 0, new Object[0]));
             il.add(new InsnNode(Opcodes.ICONST_0));
             il.add(new InsnNode(Opcodes.IRETURN));
             cn.methods.add(isOpenFn);
@@ -1032,7 +1064,7 @@ public final class PatchSableNetMem264 {
                 "(Ljava/lang/Object;Ljava/lang/Object;)Z", false));
             il.add(new InsnNode(Opcodes.POP));
             il.add(lRet);
-            il.add(new FrameNode(Opcodes.F_NEW, 2, new Object[] { cn.name, "java/lang/Object" }, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, 2, new Object[] { cn.name, "java/lang/Object" }, 0, new Object[0]));
             il.add(new InsnNode(Opcodes.RETURN));
             cn.methods.add(unindexFn);
         }
@@ -1063,7 +1095,7 @@ public final class PatchSableNetMem264 {
             il.add(new InsnNode(Opcodes.POP));
 
             il.add(lAfterRm);
-            il.add(new FrameNode(Opcodes.F_NEW, 4,
+            il.add(new FrameNode(Opcodes.F_FULL, 4,
                 new Object[] { cn.name, UDP_AUTH_STATE, INET_SOCK_ADDR, INET_SOCK_ADDR }, 0, new Object[0]));
             il.add(new VarInsnNode(Opcodes.ALOAD, 1));
             il.add(new VarInsnNode(Opcodes.ALOAD, 2));
@@ -1080,7 +1112,7 @@ public final class PatchSableNetMem264 {
             il.add(new InsnNode(Opcodes.POP));
 
             il.add(lDone);
-            il.add(new FrameNode(Opcodes.F_NEW, 4,
+            il.add(new FrameNode(Opcodes.F_FULL, 4,
                 new Object[] { cn.name, UDP_AUTH_STATE, INET_SOCK_ADDR, INET_SOCK_ADDR }, 0, new Object[0]));
             il.add(new InsnNode(Opcodes.RETURN));
             cn.methods.add(assignFn);
@@ -1209,7 +1241,7 @@ public final class PatchSableNetMem264 {
             il.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "pingIndex", "I"));
             il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, UDP_AUTH_STATE, "setLastAlivePingIndex", "(I)V", false));
             il.add(lRet);
-            il.add(new FrameNode(Opcodes.F_NEW, 2, new Object[] { cn.name, INET_SOCK_ADDR }, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, 2, new Object[] { cn.name, INET_SOCK_ADDR }, 0, new Object[0]));
             il.add(new InsnNode(Opcodes.RETURN));
         }
 
@@ -1217,6 +1249,7 @@ public final class PatchSableNetMem264 {
         {
             MethodNode su = requireMethod(cn, "sendUDPPacket",
                 "(L" + SERVER_PLAYER + ";L" + UDP_PKT + ";Z)Z");
+            convertFramesToFull(cn, su);
             // Entry: skip inEventLoop check if this.channel == null (jumps to the existing `ifeq 27` target!)
             JumpInsnNode firstIfeq = null;
             for (AbstractInsnNode n = su.instructions.getFirst(); n != null; n = n.getNext()) {
@@ -1254,7 +1287,7 @@ public final class PatchSableNetMem264 {
             openGuard.add(new InsnNode(Opcodes.ICONST_0));
             openGuard.add(new InsnNode(Opcodes.IRETURN));
             openGuard.add(lOpen);
-            openGuard.add(new FrameNode(Opcodes.F_NEW, 5,
+            openGuard.add(new FrameNode(Opcodes.F_FULL, 5,
                 new Object[] { cn.name, SERVER_PLAYER, UDP_PKT, Opcodes.INTEGER, CONNECTION }, 0, new Object[0]));
             su.instructions.insertBefore(aloadThis, openGuard);
         }
@@ -1273,7 +1306,7 @@ public final class PatchSableNetMem264 {
             g.add(new JumpInsnNode(Opcodes.IFNE, lGo));
             g.add(new InsnNode(Opcodes.RETURN));
             g.add(lGo);
-            g.add(new FrameNode(Opcodes.F_NEW, locals.length, locals, 0, new Object[0]));
+            g.add(new FrameNode(Opcodes.F_FULL, locals.length, locals, 0, new Object[0]));
             lm.instructions.insertBefore(lm.instructions.getFirst(), g);
         }
 
@@ -1302,7 +1335,7 @@ public final class PatchSableNetMem264 {
         il.add(new JumpInsnNode(Opcodes.IFEQ, lError));
 
         il.add(lDebug);
-        il.add(new FrameNode(Opcodes.F_NEW, 3, new Object[] { cn.name, CTX, "java/lang/Throwable" }, 0, new Object[0]));
+        il.add(new FrameNode(Opcodes.F_FULL, 3, new Object[] { cn.name, CTX, "java/lang/Throwable" }, 0, new Object[0]));
         il.add(new FieldInsnNode(Opcodes.GETSTATIC, SABLE, "LOGGER", "L" + LOGGER + ";"));
         il.add(new LdcInsnNode("Server UDP channel transient exception"));
         il.add(new VarInsnNode(Opcodes.ALOAD, 2));
@@ -1310,7 +1343,7 @@ public final class PatchSableNetMem264 {
         il.add(new InsnNode(Opcodes.RETURN));
 
         il.add(lError);
-        il.add(new FrameNode(Opcodes.F_NEW, 3, new Object[] { cn.name, CTX, "java/lang/Throwable" }, 0, new Object[0]));
+        il.add(new FrameNode(Opcodes.F_FULL, 3, new Object[] { cn.name, CTX, "java/lang/Throwable" }, 0, new Object[0]));
         il.add(new FieldInsnNode(Opcodes.GETSTATIC, SABLE, "LOGGER", "L" + LOGGER + ";"));
         il.add(new LdcInsnNode("Server UDP channel caught exception"));
         il.add(new VarInsnNode(Opcodes.ALOAD, 2));
@@ -1375,7 +1408,7 @@ public final class PatchSableNetMem264 {
         guard.add(new JumpInsnNode(Opcodes.IFEQ, lRun));
         guard.add(new InsnNode(Opcodes.RETURN));
         guard.add(lRun);
-        guard.add(new FrameNode(Opcodes.F_NEW, locEntry.length, locEntry, 0, new Object[0]));
+        guard.add(new FrameNode(Opcodes.F_FULL, locEntry.length, locEntry, 0, new Object[0]));
         loc.instructions.insertBefore(loc.instructions.getFirst(), guard);
 
         List<MethodInsnNode> syncCalls = new ArrayList<>();
@@ -1423,7 +1456,7 @@ public final class PatchSableNetMem264 {
             il.add(new InsnNode(Opcodes.ICONST_1));
             il.add(new InsnNode(Opcodes.IRETURN));
             il.add(lFalse);
-            il.add(new FrameNode(Opcodes.F_NEW, 1, new Object[] { "java/util/Iterator" }, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, 1, new Object[] { "java/util/Iterator" }, 0, new Object[0]));
             il.add(new InsnNode(Opcodes.ICONST_0));
             il.add(new InsnNode(Opcodes.IRETURN));
             cn.methods.add(lastFn);
@@ -1565,7 +1598,7 @@ public final class PatchSableNetMem264 {
             il.add(new JumpInsnNode(Opcodes.GOTO, lRet));
 
             il.add(lCatch);
-            il.add(new FrameNode(Opcodes.F_NEW, 2, new Object[] { FILE_CH, "java/lang/Throwable" },
+            il.add(new FrameNode(Opcodes.F_FULL, 2, new Object[] { FILE_CH, "java/lang/Throwable" },
                 1, new Object[] { "java/lang/Throwable" }));
             il.add(new VarInsnNode(Opcodes.ASTORE, 2));
             il.add(new VarInsnNode(Opcodes.ALOAD, 1));
@@ -1574,7 +1607,7 @@ public final class PatchSableNetMem264 {
                 "(Ljava/lang/Throwable;)V", false));
 
             il.add(lRet);
-            il.add(new FrameNode(Opcodes.F_NEW, 2, new Object[] { FILE_CH, "java/lang/Throwable" }, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, 2, new Object[] { FILE_CH, "java/lang/Throwable" }, 0, new Object[0]));
             il.add(new InsnNode(Opcodes.RETURN));
 
             closeQ.tryCatchBlocks.add(new TryCatchBlockNode(lTryStart, lTryEnd, lCatch, "java/lang/Throwable"));
@@ -1614,7 +1647,7 @@ public final class PatchSableNetMem264 {
             Object[] catchLocals = new Object[] { NIO_PATH, NIO_PATH, BITSET, Opcodes.INTEGER, Opcodes.INTEGER, "java/lang/Throwable" };
 
             il.add(lMoveCatch);
-            il.add(new FrameNode(Opcodes.F_NEW, baseLocals.length, baseLocals, 1, new Object[] { "java/lang/Throwable" }));
+            il.add(new FrameNode(Opcodes.F_FULL, baseLocals.length, baseLocals, 1, new Object[] { "java/lang/Throwable" }));
             il.add(new VarInsnNode(Opcodes.ASTORE, 5));
 
             il.add(lDelStart);
@@ -1625,7 +1658,7 @@ public final class PatchSableNetMem264 {
             il.add(new JumpInsnNode(Opcodes.GOTO, lAfterDel));
 
             il.add(lDelCatch);
-            il.add(new FrameNode(Opcodes.F_NEW, catchLocals.length, catchLocals, 1, new Object[] { "java/lang/Throwable" }));
+            il.add(new FrameNode(Opcodes.F_FULL, catchLocals.length, catchLocals, 1, new Object[] { "java/lang/Throwable" }));
             il.add(new VarInsnNode(Opcodes.ASTORE, 6));
             il.add(new VarInsnNode(Opcodes.ALOAD, 5));
             il.add(new VarInsnNode(Opcodes.ALOAD, 6));
@@ -1633,7 +1666,7 @@ public final class PatchSableNetMem264 {
                 "(Ljava/lang/Throwable;)V", false));
 
             il.add(lAfterDel);
-            il.add(new FrameNode(Opcodes.F_NEW, catchLocals.length, catchLocals, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, catchLocals.length, catchLocals, 0, new Object[0]));
             il.add(new VarInsnNode(Opcodes.ALOAD, 2));
             il.add(new VarInsnNode(Opcodes.ILOAD, 3));
             il.add(new VarInsnNode(Opcodes.ILOAD, 3));
@@ -1666,7 +1699,7 @@ public final class PatchSableNetMem264 {
             il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, NIO_FILES, "deleteIfExists", "(L" + NIO_PATH + ";)Z", false));
             il.add(new InsnNode(Opcodes.POP));
             il.add(lRet);
-            il.add(new FrameNode(Opcodes.F_NEW, 2, new Object[] { NIO_PATH, NIO_PATH }, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, 2, new Object[] { NIO_PATH, NIO_PATH }, 0, new Object[0]));
             il.add(new InsnNode(Opcodes.RETURN));
             cn.methods.add(delExt);
         }
@@ -1735,7 +1768,7 @@ public final class PatchSableNetMem264 {
             il.add(new InsnNode(Opcodes.ARETURN));
 
             il.add(lNull);
-            il.add(new FrameNode(Opcodes.F_NEW, 2, new Object[] { NIO_PATH, NIO_PATH }, 0, new Object[0]));
+            il.add(new FrameNode(Opcodes.F_FULL, 2, new Object[] { NIO_PATH, NIO_PATH }, 0, new Object[0]));
             il.add(new InsnNode(Opcodes.ACONST_NULL));
             il.add(new InsnNode(Opcodes.ARETURN));
             cn.methods.add(legacyFn);
@@ -1764,7 +1797,7 @@ public final class PatchSableNetMem264 {
 
             InsnList handler = new InsnList();
             handler.add(lCatch);
-            handler.add(new FrameNode(Opcodes.F_NEW, 4,
+            handler.add(new FrameNode(Opcodes.F_FULL, 4,
                 new Object[] { cn.name, NIO_PATH, NIO_PATH, Opcodes.INTEGER },
                 1, new Object[] { "java/lang/Throwable" }));
             handler.add(new VarInsnNode(Opcodes.ASTORE, 13));
@@ -1818,6 +1851,7 @@ public final class PatchSableNetMem264 {
         //      guard inline deleteIfExists with Files.isDirectory(externalFileDir)
         {
             MethodNode wr = requireMethod(cn, "write", "(ILjava/nio/ByteBuffer;)V");
+            convertFramesToFull(cn, wr);
             // Anchor 1: `aload_0; getfield sectorSpans` after the inline/external write merge (offset 123)
             FieldInsnNode putSpanField = null;
             int seenSectorSpans = 0;
@@ -1874,7 +1908,7 @@ public final class PatchSableNetMem264 {
             preHeader.add(new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, "oalgo$moveExternal",
                 "(L" + NIO_PATH + ";L" + NIO_PATH + ";L" + BITSET + ";II)V", false));
             preHeader.add(lSkipMove);
-            preHeader.add(new FrameNode(Opcodes.F_NEW, locals12.length, locals12, 0, new Object[0]));
+            preHeader.add(new FrameNode(Opcodes.F_FULL, locals12.length, locals12, 0, new Object[0]));
             wr.instructions.insertBefore(aloadThisSpan, preHeader);
 
             // Replace everything strictly between `writeHeader()` and the instruction after `delPop`
@@ -1914,6 +1948,7 @@ public final class PatchSableNetMem264 {
         // 12d. createExternalSubLevelInputStream(int): fallback to legacy r.<x>.<z>.r/<idx>.slvlo
         {
             MethodNode ce = requireMethod(cn, "createExternalSubLevelInputStream", "(I)Ljava/io/InputStream;");
+            convertFramesToFull(cn, ce);
             TypeInsnNode newIo = null;
             for (AbstractInsnNode n = ce.instructions.getFirst(); n != null; n = n.getNext()) {
                 if (n instanceof TypeInsnNode ti && ti.getOpcode() == Opcodes.NEW && "java/io/IOException".equals(ti.desc)) {
@@ -1947,7 +1982,7 @@ public final class PatchSableNetMem264 {
                 "(L" + NIO_PATH + ";[L" + OPEN_OPT + ";)Ljava/io/InputStream;", false));
             fb.add(new InsnNode(Opcodes.ARETURN));
             fb.add(lNotFound);
-            fb.add(new FrameNode(Opcodes.F_NEW, 4,
+            fb.add(new FrameNode(Opcodes.F_FULL, 4,
                 new Object[] { cn.name, Opcodes.INTEGER, NIO_PATH, NIO_PATH }, 0, new Object[0]));
             ce.instructions.insertBefore(newIo, fb);
             ce.localVariables = null;
@@ -2035,7 +2070,7 @@ public final class PatchSableNetMem264 {
         il.add(new InsnNode(Opcodes.ARETURN));
 
         il.add(lNull);
-        il.add(new FrameNode(Opcodes.F_NEW, 1, new Object[] { IDENTIFIER }, 0, new Object[0]));
+        il.add(new FrameNode(Opcodes.F_FULL, 1, new Object[] { IDENTIFIER }, 0, new Object[0]));
         il.add(new InsnNode(Opcodes.ACONST_NULL));
         il.add(new InsnNode(Opcodes.ARETURN));
     }
@@ -2186,8 +2221,12 @@ public final class PatchSableNetMem264 {
         }
     }
 
-    static void verifyAndWrite(ClassNode cn, Path outPath) throws Exception {
-        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+    static void verifyAndWrite(ClassReader origCr, ClassNode cn, Path outPath) throws Exception {
+        int major = cn.version & 0xFFFF;
+        if (major > 69) {
+            throw new IllegalStateException("Class major version > 69: " + cn.name + " major=" + major);
+        }
+        ClassWriter cw = new ClassWriter(origCr, ClassWriter.COMPUTE_MAXS);
         cn.accept(cw);
         byte[] bytes = cw.toByteArray();
 
@@ -2195,7 +2234,7 @@ public final class PatchSableNetMem264 {
         cr.accept(new CheckClassAdapter(new ClassWriter(0), true), 0);
 
         ClassNode vcn = new ClassNode();
-        new ClassReader(bytes).accept(vcn, ClassReader.EXPAND_FRAMES);
+        new ClassReader(bytes).accept(vcn, 0);
         checkUniqueMembers(vcn);
         Analyzer<BasicValue> analyzer = new Analyzer<>(new BasicVerifier());
         for (MethodNode m : vcn.methods) {
@@ -2227,8 +2266,10 @@ public final class PatchSableNetMem264 {
             String mode = p[0];
             Path inPath = Path.of(p[1]);
             Path outPath = p.length > 2 ? Path.of(p[2]) : null;
+            byte[] rawBytes = Files.readAllBytes(inPath);
+            ClassReader origCr = new ClassReader(rawBytes);
             ClassNode cn = new ClassNode();
-            new ClassReader(Files.readAllBytes(inPath)).accept(cn, ClassReader.EXPAND_FRAMES);
+            origCr.accept(cn, 0);
             if ("check".equals(action)) {
                 if (!hasField(cn, MARKER)) {
                     System.out.println("PENDING " + mode + " " + cn.name);
@@ -2236,7 +2277,7 @@ public final class PatchSableNetMem264 {
                 }
             } else if ("apply".equals(action)) {
                 if (applyOne(mode, cn)) {
-                    verifyAndWrite(cn, outPath);
+                    verifyAndWrite(origCr, cn, outPath);
                     System.out.println("PATCHED " + mode + " " + cn.name);
                     patched++;
                 }
