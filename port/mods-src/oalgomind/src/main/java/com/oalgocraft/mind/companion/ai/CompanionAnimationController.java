@@ -3503,7 +3503,7 @@ public final class CompanionAnimationController {
         o.addProperty("blendSec", reportedBlendSec);
         o.addProperty("durationSec", safeDur);
         o.addProperty("phase", immediatePerform ? "performing" : "approaching");
-        o.addProperty("expressionHint", clip.expressionHint().isEmpty() ? "Blush" : clip.expressionHint());
+        o.addProperty("expressionHint", clip.expressionHint().isEmpty() ? "Smile" : clip.expressionHint());
         o.addProperty("standX", round3(align.standX()));
         o.addProperty("standY", round3(align.standY()));
         o.addProperty("standZ", round3(align.standZ()));
@@ -3631,7 +3631,7 @@ public final class CompanionAnimationController {
 
         String exprHint = !social.clip.expressionHint().isEmpty()
                 ? social.clip.expressionHint()
-                : (social.kind == SocialKind.HUG ? "Blush" : "Soft Smile");
+                : (social.kind == SocialKind.HUG ? "Happy" : "Smile");
 
         float[] lookAngles = computeFacingAngles(
                 companion.getX(), companion.getEyeY(), companion.getZ(),
@@ -4881,7 +4881,7 @@ public final class CompanionAnimationController {
                 "abbraccio da dietro", "abbraccio alle spalle", "abbraccio a sorpresa", "alle spalle",
                 "abbraccio alla vita", "hug from behind", "back hug", "behind hug", "surprise back hug",
                 "waist hug", "sneak hug", "hug behind", "abbracciami da dietro");
-        add(m, "hug_comfort", "Comforting Soothing Hug", "affection", "hug", 5.0f, true, 0.38f, LAYER_FULL_BODY, "Soft Smile",
+        add(m, "hug_comfort", "Comforting Soothing Hug", "affection", "hug", 5.0f, true, 0.38f, LAYER_FULL_BODY, "Smile",
                 "abbraccio di conforto", "abbraccio consolatorio", "consolami", "conforto", "va tutto bene",
                 "abbraccio protettivo", "abbraccio rassicurante", "comfort hug", "comforting hug", "soothing hug",
                 "reassuring hug", "consoling hug", "pat back hug", "protective hug");
@@ -4889,7 +4889,7 @@ public final class CompanionAnimationController {
                 "abbraccio girotondo", "abbraccio rotante", "abbraccio gioioso", "giravolta abbraccio",
                 "abbraccio con giro", "abbraccio ballando", "spin hug", "twirl hug", "joyful spin hug",
                 "swing hug", "happy spin hug", "dizzy hug", "lift spin hug", "abbraccio giro");
-        add(m, "hug_cradle", "Gentle Cradle Hold", "affection", "hug", 4.8f, true, 0.38f, LAYER_FULL_BODY, "Soft Smile",
+        add(m, "hug_cradle", "Gentle Cradle Hold", "affection", "hug", 4.8f, true, 0.38f, LAYER_FULL_BODY, "Smile",
                 "culla", "abbraccio culla", "tieni in braccio", "cullami", "abbraccio dolcissimo",
                 "tienimi in braccio", "cradle hug", "cradle hold", "gentle cradle", "hold close", "rocking hug",
                 "lullaby hug", "tender hold", "gentle embrace", "abbraccio cullato");
@@ -5165,7 +5165,7 @@ public final class CompanionAnimationController {
                 "spin shuffle", "footwork spin", "running man spin", "pivot spin", "shuffle 360");
 
         // Pack 9: VanillaLocomotionPack (16)
-        add(m, "idle_relaxed_breathe", "Relaxed Breathing Idle", "locomotion", "idle", 4.0f, true, 0.35f, LAYER_FULL_BODY, "Soft Smile",
+        add(m, "idle_relaxed_breathe", "Relaxed Breathing Idle", "locomotion", "idle", 4.0f, true, 0.35f, LAYER_FULL_BODY, "Smile",
                 "idle", "ferma", "riposo", "respiro", "respiro rilassato", "relaxed idle", "breathe", "breathing",
                 "standing", "in piedi", "calma", "ferma rilassata");
         add(m, "idle_curious_shift", "Curious Weight Shift", "locomotion", "idle", 3.4f, false, 0.35f, LAYER_FULL_BODY, "Curious",
@@ -5183,7 +5183,7 @@ public final class CompanionAnimationController {
         add(m, "idle_look_around", "Look Around Idle", "locomotion", "idle", 3.6f, false, 0.35f, LAYER_FULL_BODY, "Curious",
                 "guardati intorno", "guarda intorno", "osserva", "look around", "esplora", "cerca", "scanning",
                 "curious look", "guarda", "perlustra");
-        add(m, "walk_natural", "Natural Walk", "locomotion", "move", 1.2f, true, 0.25f, LAYER_FULL_BODY, "Soft Smile",
+        add(m, "walk_natural", "Natural Walk", "locomotion", "move", 1.2f, true, 0.25f, LAYER_FULL_BODY, "Smile",
                 "cammina", "camminata", "walk", "walking", "passeggia", "passeggiata", "passo", "natural walk",
                 "andatura");
         add(m, "jog_brisk", "Brisk Jog", "locomotion", "move", 0.9f, true, 0.25f, LAYER_FULL_BODY, "Happy",
@@ -5339,7 +5339,7 @@ public final class CompanionAnimationController {
         add(m, "surv_eat_crunch", "Eat & Crunch", "survival", "survival", 1.6f, false, 0.25f, LAYER_UPPER_BODY, "Happy",
                 "eat", "eating", "crunch", "munch", "snack", "food", "bite", "eat food", "mangia", "mangiare",
                 "sgranocchia", "spuntino", "cibo", "morso", "gnam");
-        add(m, "surv_drink_potion", "Drink Potion", "survival", "survival", 1.6f, false, 0.25f, LAYER_UPPER_BODY, "Soft Smile",
+        add(m, "surv_drink_potion", "Drink Potion", "survival", "survival", 1.6f, false, 0.25f, LAYER_UPPER_BODY, "Smile",
                 "drink", "drinking", "potion", "sip", "gulp", "bottle", "elixir", "drink potion", "bevi", "bere",
                 "pozione", "sorso", "bevi pozione", "fiala", "elisir");
         add(m, "surv_sleep_breathe", "Sleep & Breathe", "survival", "survival", 4.5f, true, 0.40f, LAYER_FULL_BODY, "Sleepy",
@@ -5349,16 +5349,16 @@ public final class CompanionAnimationController {
                 "wake", "wake up", "wake stretch", "morning stretch", "big stretch", "stretch", "morning wake",
                 "stretch awake", "svegliati", "sveglia", "stiracchiati", "stiracchiamento", "buongiorno",
                 "stirarsi");
-        add(m, "surv_heal_glow", "Heal & Regeneration Glow", "survival", "survival", 2.5f, false, 0.30f, LAYER_FULL_BODY, "Soft Smile",
+        add(m, "surv_heal_glow", "Heal & Regeneration Glow", "survival", "survival", 2.5f, false, 0.30f, LAYER_FULL_BODY, "Happy",
                 "heal", "healing", "regen", "regeneration", "heal glow", "recover", "restore", "blessing", "cure",
                 "cura", "curati", "guarigione", "rigenerazione", "guarisci", "luce curativa");
         add(m, "surv_shiver_cold", "Shiver in the Cold", "survival", "survival", 3.2f, false, 0.35f, LAYER_FULL_BODY, "Sad",
                 "shiver", "cold", "freezing", "chilly", "tremble", "rain cold", "shiver cold", "brividi", "freddo",
                 "trema", "tremare", "ho freddo", "infreddolita", "pioggia");
-        add(m, "surv_wipe_sweat", "Wipe Forehead Sweat", "survival", "survival", 2.2f, false, 0.28f, LAYER_UPPER_BODY, "Soft Smile",
+        add(m, "surv_wipe_sweat", "Wipe Forehead Sweat", "survival", "survival", 2.2f, false, 0.28f, LAYER_UPPER_BODY, "Smile",
                 "wipe sweat", "sweat", "phew", "tired wipe", "hot", "forehead wipe", "asciuga sudore", "sudore",
                 "uff", "caldo", "fatica", "che fatica", "asciugati", "whew", "fiuuu");
-        add(m, "surv_read_book_map", "Read Book or Map", "survival", "survival", 4.0f, true, 0.32f, LAYER_UPPER_BODY, "Soft Smile",
+        add(m, "surv_read_book_map", "Read Book or Map", "survival", "survival", 4.0f, true, 0.32f, LAYER_UPPER_BODY, "Smile",
                 "read", "read book", "read map", "book", "map", "study", "check map", "codex", "guide", "leggi",
                 "leggere", "libro", "mappa", "studia", "guarda mappa", "codice");
         add(m, "surv_drop_toss_item", "Drop / Toss Item", "survival", "survival", 1.0f, false, 0.20f, LAYER_UPPER_BODY, "Smile",
