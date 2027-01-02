@@ -54,6 +54,15 @@ ALLOWED_CATEGORIES = [
 ]
 TASK_TYPES = {"item", "checkmark", "kill", "dimension", "structure", "advancement", "observation", "biome", "xp"}
 REWARD_TYPES = {"item", "xp", "xp_levels", "choice", "random", "command"}
+# Dimensions exempt from requiring an FTB Quests dimension-visit task:
+# spawn dimension, internal practice arena, and non-visitable Quantum Quarry simulation mocks.
+EXEMPT_QUEST_DIMENSIONS = frozenset({
+    "minecraft:overworld",
+    "wcwt:practice",
+    "quantum_quarry:overworld_dimension_mock",
+    "quantum_quarry:nether_dimension_mock",
+    "quantum_quarry:end_dimension_mock",
+})
 GEAR = ["pickaxe", "axe", "shovel", "hoe", "sword", "spear", "dagger", "greatsword", "halberd", "battle_axe",
         "helmet", "chestplate", "leggings", "boots"]
 ATTUNEMENT_AGES = [7, 9, 13, 14, 15, 16]
@@ -1283,7 +1292,7 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
         if len(gear_used) < 4:
             errors.append(f"{fn}: only {len(gear_used)} OalgoCraft Age {n} gear pieces appear in tasks (need >= 4)")
         dims_cfg = [d for d, a in (resolver.cfg.get("dimensions") or {}).items()
-                    if a == n and d not in ("minecraft:overworld", "wcwt:practice")]
+                    if a == n and d not in EXEMPT_QUEST_DIMENSIONS]
         dims_used = {t.get("dimension") for q in quests for t in q.get("tasks", []) if t.get("type") == "dimension"}
         for d in dims_cfg:
             if d in idx.dimensions and d not in dims_used:

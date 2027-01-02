@@ -1465,6 +1465,54 @@
       ]
     },
     {
+      "id": "0AE9FBE1037A9D64",
+      "x": 16.0,
+      "y": -3.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "creatingspace:big_rocket_engine",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "5085E5E0BAD356C4"
+      ],
+      "tasks": [
+        {
+          "id": "3C410262BB85A15C",
+          "type": "dimension",
+          "dimension": "creatingspace:earth_orbit"
+        },
+        {
+          "id": "722DF1C407D08802",
+          "type": "dimension",
+          "dimension": "creatingspace:the_moon"
+        },
+        {
+          "id": "5C7437E8AD9902A2",
+          "type": "dimension",
+          "dimension": "creatingspace:moon_orbit"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "66D190A730FD3F28",
+          "type": "item",
+          "item": {
+            "id": "creatingspace:aluminum_ingot",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "652191F11FCB6209",
+          "type": "xp",
+          "xp": 220
+        }
+      ]
+    },
+    {
       "id": "286C861B2424C7A8",
       "x": 19.6,
       "y": 6.0,
