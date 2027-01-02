@@ -3,6 +3,7 @@ package com.oalgocraft.mind.companion.debug;
 import com.google.gson.JsonObject;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
+import com.oalgocraft.mind.perception.OalgoMindLogNoiseFilter;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -244,61 +245,97 @@ public final class CompanionDebugEngine {
             return it ? "[Debug] Companion non attivo sul server." : "[Debug] Companion is not in a server level.";
         }
         String text = rawCommand == null ? "" : rawCommand.trim();
-        String lower = text.toLowerCase(Locale.ROOT);
-        String[] parts = text.isEmpty() ? new String[0] : text.split("\\s+");
-        String cmd = parts.length > 0 ? parts[0].toLowerCase(Locale.ROOT) : "perf";
-        String arg = parts.length > 1 ? parts[1] : "";
+        int len = text.length();
 
-        if (cmd.equals("perf") || cmd.equals("lag") || lower.contains("tps") || lower.contains("mspt")) {
+        // Zero-regex whitespace extraction of up to 3 tokens: cmd, arg, arg2.
+        String cmd = "perf";
+        String arg = "";
+        String arg2 = "";
+        if (len > 0) {
+            int p = 0;
+            int cmdEnd = skipNonWhitespace(text, p, len);
+            cmd = text.substring(p, cmdEnd).toLowerCase(Locale.ROOT);
+            p = skipWhitespace(text, cmdEnd, len);
+            if (p < len) {
+                int argEnd = skipNonWhitespace(text, p, len);
+                arg = text.substring(p, argEnd);
+                p = skipWhitespace(text, argEnd, len);
+                if (p < len) {
+                    int arg2End = skipNonWhitespace(text, p, len);
+                    arg2 = text.substring(p, arg2End);
+                }
+            }
+        }
+
+        if ("perf".equals(cmd)
+                || "lag".equals(cmd)
+                || OalgoMindLogNoiseFilter.containsIgnoreCaseAscii(text, "tps")
+                || OalgoMindLogNoiseFilter.containsIgnoreCaseAscii(text, "mspt")) {
             return serverPerfChat(level.getServer(), lang);
         }
-        if (cmd.equals("logs") || cmd.equals("log") || cmd.equals("errori") || cmd.equals("errors")) {
-            return serverLogsChat(0L, 10, "WARN", null, lang);
-        }
-        if (cmd.equals("area") || cmd.equals("scan")) {
-            int radius = parseIntSafe(arg, WorldInspector.DEFAULT_AREA_RADIUS);
-            return inspectAreaChat(level, companion.blockPosition(), radius, lang);
-        }
-        if (cmd.equals("inspect") || cmd.equals("ispeziona")) {
-            BlockPos below = companion.blockPosition().below();
-            return inspectBlockChat(level, below, lang);
-        }
-        if (cmd.equals("audit") && !arg.isEmpty()) {
-            return auditModChat(level, arg, lang);
-        }
-        if ((cmd.equals("test_block") || cmd.equals("testblock")) && !arg.isEmpty()) {
-            return testBlockChat(companion, arg, companion.blockPosition().offset(2, 0, 0), true, true, null, lang);
-        }
-        if ((cmd.equals("test_item") || cmd.equals("testitem")) && !arg.isEmpty()) {
-            String action = parts.length > 2 ? parts[2] : "inspect";
-            return testItemChat(companion, arg, action, null, lang);
-        }
-        if ((cmd.equals("test_recipe") || cmd.equals("testrecipe")) && !arg.isEmpty()) {
-            return testRecipeChat(level, arg, lang);
-        }
-        if ((cmd.equals("test_entity") || cmd.equals("testentity")) && !arg.isEmpty()) {
-            return testEntityChat(companion, arg, true, null, lang);
-        }
-        if (cmd.equals("test") || cmd.equals("testa")) {
-            if (arg.isEmpty()) {
-                return inspectAreaChat(level, companion.blockPosition(), WorldInspector.DEFAULT_AREA_RADIUS, lang);
+        return switch (cmd) {
+            case "logs", "log", "errori", "errors" -> serverLogsChat(0L, 10, "WARN", null, lang);
+            case "area", "scan" -> {
+                int radius = parseIntSafe(arg, WorldInspector.DEFAULT_AREA_RADIUS);
+                yield inspectAreaChat(level, companion.blockPosition(), radius, lang);
             }
-            if (arg.contains(":")) {
-                return testRecipeChat(level, arg, lang);
+            case "inspect", "ispeziona" -> inspectBlockChat(level, companion.blockPosition().below(), lang);
+            case "audit" -> !arg.isEmpty()
+                    ? auditModChat(level, arg, lang)
+                    : usageMessage(it);
+            case "test_block", "testblock" -> !arg.isEmpty()
+                    ? testBlockChat(companion, arg, companion.blockPosition().offset(2, 0, 0), true, true, null, lang)
+                    : usageMessage(it);
+            case "test_item", "testitem" -> !arg.isEmpty()
+                    ? testItemChat(companion, arg, arg2.isEmpty() ? "inspect" : arg2, null, lang)
+                    : usageMessage(it);
+            case "test_recipe", "testrecipe" -> !arg.isEmpty()
+                    ? testRecipeChat(level, arg, lang)
+                    : usageMessage(it);
+            case "test_entity", "testentity" -> !arg.isEmpty()
+                    ? testEntityChat(companion, arg, true, null, lang)
+                    : usageMessage(it);
+            case "test", "testa" -> {
+                if (arg.isEmpty()) {
+                    yield inspectAreaChat(level, companion.blockPosition(), WorldInspector.DEFAULT_AREA_RADIUS, lang);
+                }
+                if (arg.indexOf(':') >= 0) {
+                    yield testRecipeChat(level, arg, lang);
+                }
+                yield auditModChat(level, arg, lang);
             }
-            return auditModChat(level, arg, lang);
-        }
+            default -> usageMessage(it);
+        };
+    }
+
+    private static String usageMessage(boolean it) {
         return it
                 ? "[Debug] Comandi: inspect, area [r], perf, logs, audit <mod>, test_block/item/recipe/entity <id>"
                 : "[Debug] Commands: inspect, area [r], perf, logs, audit <mod>, test_block/item/recipe/entity <id>";
+    }
+
+    private static int skipNonWhitespace(String s, int pos, int len) {
+        while (pos < len && !Character.isWhitespace(s.charAt(pos))) {
+            pos++;
+        }
+        return pos;
+    }
+
+    private static int skipWhitespace(String s, int pos, int len) {
+        while (pos < len && Character.isWhitespace(s.charAt(pos))) {
+            pos++;
+        }
+        return pos;
     }
 
     private static boolean detectItalianHint(String raw) {
         if (raw == null || raw.isBlank()) {
             return false;
         }
-        String l = raw.toLowerCase(Locale.ROOT);
-        return l.contains("ispeziona") || l.contains("testa") || l.contains("errori") || l.contains("controlla");
+        return OalgoMindLogNoiseFilter.containsIgnoreCaseAscii(raw, "ispeziona")
+                || OalgoMindLogNoiseFilter.containsIgnoreCaseAscii(raw, "testa")
+                || OalgoMindLogNoiseFilter.containsIgnoreCaseAscii(raw, "errori")
+                || OalgoMindLogNoiseFilter.containsIgnoreCaseAscii(raw, "controlla");
     }
 
     private static int parseIntSafe(String raw, int fallback) {
